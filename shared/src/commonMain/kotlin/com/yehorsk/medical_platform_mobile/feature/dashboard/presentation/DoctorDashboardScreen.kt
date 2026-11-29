@@ -12,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yehorsk.medical_platform_mobile.core.domain.model.User
 import com.yehorsk.medical_platform_mobile.core.ui.AppState
@@ -28,10 +30,15 @@ fun DoctorDashboardScreen(
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = koinViewModel(),
     navigateToChatScreen: () -> Unit = {},
-    navigateToConversation: (String) -> Unit = {}
+    navigateToConversation: (String) -> Unit = {},
+    navigateToNotifications: () -> Unit = {}
 ){
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.onResume()
+    }
 
     DoctorDashboardScreenRoot(
         modifier = modifier,
@@ -40,9 +47,10 @@ fun DoctorDashboardScreen(
             when (action) {
                 DashboardAction.OnNavigateToChatScreen -> navigateToChatScreen()
                 is DashboardAction.OnConversationClick -> navigateToConversation(action.conversationId)
-                // Patient-only entries
+                DashboardAction.OnNavigateToNotifications -> navigateToNotifications()
                 DashboardAction.OnNavigateToDoctorsScreen,
-                DashboardAction.OnNavigateToAppointmentsScreen -> Unit
+                DashboardAction.OnNavigateToAppointmentsScreen,
+                is DashboardAction.OnAppointmentClick -> Unit
             }
         }
     )
@@ -62,9 +70,9 @@ fun DoctorDashboardScreenRoot(
         DashboardTopBar(
             state = AppState(
                 user = state.user,
-                notificationCount = 23
+                notificationCount = state.unreadNotificationCount
             ),
-            navigateToNotifications = {}
+            navigateToNotifications = { onAction(DashboardAction.OnNavigateToNotifications) }
         )
         RecentConversationsBlock(
             modifier = Modifier

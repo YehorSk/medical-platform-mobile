@@ -473,4 +473,17 @@
     <string name="auth_device_app">Medical Platform app</string>
     <string name="auth_device_browser">%1$s on %2$s</string>
 
+    <string name="notifications">Notifications</string>
+    <string name="notifications_empty">No notifications yet</string>
+    <string name="notifications_mark_all_read">Mark all read</string>
+    <string name="notification_new">New</string>
+    <string name="notification_new_message">New message</string>
+    <string name="notification_appointment_requested">Appointment requested</string>
+    <string name="notification_appointment_rescheduled">Appointment rescheduled</string>
+    <string name="notification_appointment_confirmed">Appointment confirmed</string>
+    <string name="notification_appointment_rejected">Appointment rejected</string>
+    <string name="notification_appointment_cancelled">Appointment cancelled</string>
+    <string name="notification_appointment_reminder">Appointment reminder</string>
+    <string name="notification_attachment_scan_failed">Attachment failed the security scan</string>
+
 </resources>

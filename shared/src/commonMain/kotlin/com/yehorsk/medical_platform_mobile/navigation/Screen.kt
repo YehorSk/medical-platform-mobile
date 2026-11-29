@@ -64,4 +64,6 @@ sealed interface Screen {
 
     @Serializable data object AccountActivity: Screen
 
+    @Serializable data object Notifications: Screen
+
 }

@@ -1,5 +1,7 @@
 package com.yehorsk.medical_platform_mobile.core.di
 
+import com.yehorsk.medical_platform_mobile.core.data.database.LocalDatabaseCleaner
+import com.yehorsk.medical_platform_mobile.core.data.database.getRoomDatabase
 import com.yehorsk.medical_platform_mobile.core.data.datastore.PinDataStore
 import com.yehorsk.medical_platform_mobile.core.data.datastore.SessionDataStore
 import com.yehorsk.medical_platform_mobile.core.data.datastore.SettingsDataStore
@@ -58,4 +60,6 @@ val coreDataModule = module {
     singleOf(::PendingPushNavigation)
     single<MainLogger> { KermitLogger }
     single { AuthEventManager }
+    single { getRoomDatabase(get()) }
+    singleOf(::LocalDatabaseCleaner) { createdAtStart() }
 }

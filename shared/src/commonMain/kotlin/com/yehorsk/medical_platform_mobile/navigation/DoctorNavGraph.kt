@@ -22,6 +22,7 @@ import com.yehorsk.medical_platform_mobile.feature.connections.presentation.main
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.main.navigation.ConnectionsMainDestination
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.DoctorDashboardScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.create_medical_record.CreateMedicalRecordScreen
+import com.yehorsk.medical_platform_mobile.feature.notifications.presentation.notifications.NotificationsScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.SettingsScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.account_activity.AccountActivityScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.doctor_schedule.DoctorScheduleScreen
@@ -37,8 +38,9 @@ fun NavGraphBuilder.doctorNavGraph(
         composable<Screen.Home> {
             DoctorDashboardScreen(
                 modifier = modifier,
-                navigateToChatScreen = { navController.navigate(Screen.Chat) },
-                navigateToConversation = { id -> navController.navigate(Screen.ChatDetails(id)) }
+                navigateToChatScreen = { navController.navigateToTab(Screen.Chat) },
+                navigateToConversation = { id -> navController.navigate(Screen.ChatDetails(id)) },
+                navigateToNotifications = { navController.navigate(Screen.Notifications) }
             )
         }
         composable<Screen.Connect> {
@@ -133,6 +135,18 @@ fun NavGraphBuilder.doctorNavGraph(
                     .fillMaxSize(),
                 onGoBackClicked = {
                     navController.popBackStack()
+                }
+            )
+        }
+        composable<Screen.Notifications>{
+            NotificationsScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                },
+                navigateTo = { target ->
+                    navController.navigate(target.toScreen()) { launchSingleTop = true }
                 }
             )
         }

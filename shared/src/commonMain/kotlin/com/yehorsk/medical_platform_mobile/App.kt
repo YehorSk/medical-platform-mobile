@@ -80,7 +80,8 @@ fun App(
                     navController = navController,
                     isAuthenticated = state.isLoggedIn,
                     userId = state.userId,
-                    userRole = state.userRole
+                    userRole = state.userRole,
+                    unreadMessageCount = state.unreadMessageCount
                 )
                 PushNavigationEffect(
                     navController = navController,

@@ -11,9 +11,12 @@ import com.yehorsk.medical_platform_mobile.core.util.onFailure
 import com.yehorsk.medical_platform_mobile.core.util.onSuccess
 import com.yehorsk.medical_platform_mobile.feature.auth.data.mappers.toAuthDataDto
 import com.yehorsk.medical_platform_mobile.feature.auth.domain.AuthService
+import com.yehorsk.medical_platform_mobile.feature.chat.domain.service.ChatConnectionClient
+import com.yehorsk.medical_platform_mobile.feature.notifications.domain.NotificationRepository
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -26,7 +29,9 @@ import kotlinx.coroutines.launch
 class MainViewModel(
     private val sessionStorage: SessionStorage,
     private val authService: AuthService,
-    private val appLockManager: AppLockManager
+    private val appLockManager: AppLockManager,
+    private val notificationRepository: NotificationRepository,
+    private val connectionClient: ChatConnectionClient
 ): ViewModel() {
 
     private val eventChannel = Channel<MainEvent>()
@@ -69,6 +74,16 @@ class MainViewModel(
                     eventChannel.send(MainEvent.OnAppLocked(userId, userRole))
                 }
             }
+            .launchIn(viewModelScope)
+
+        notificationRepository
+            .observeUnreadMessageCount()
+            .onEach { count -> _uiState.update { it.copy(unreadMessageCount = count) } }
+            .launchIn(viewModelScope)
+
+        connectionClient.chatMessages
+            .filter { it.sender.userId != _uiState.value.userId }
+            .onEach { notificationRepository.refresh() }
             .launchIn(viewModelScope)
     }
 

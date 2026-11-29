@@ -28,6 +28,7 @@ import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.Patien
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_card.MedicalCardScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_main.MedicalMainDestination
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_main.MedicalMainScreen
+import com.yehorsk.medical_platform_mobile.feature.notifications.presentation.notifications.NotificationsScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.ProfileScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.SettingsScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.account_activity.AccountActivityScreen
@@ -47,9 +48,11 @@ fun NavGraphBuilder.patientNavGraph(
             PatientDashboardScreen(
                 modifier = modifier,
                 navigateToDoctorsScreen = { navController.navigate(Screen.FindDoctor) },
-                navigateToChatScreen = { navController.navigate(Screen.Chat) },
+                navigateToChatScreen = { navController.navigateToTab(Screen.Chat) },
                 navigateToAppointmentsScreen = { navController.navigate(Screen.MyAppointments) },
                 navigateToConversation = { id -> navController.navigate(Screen.ChatDetails(id)) },
+                navigateToAppointmentDetails = { id -> navController.navigate(Screen.AppointmentDetails(id)) },
+                navigateToNotifications = { navController.navigate(Screen.Notifications) }
             )
         }
         composable<Screen.Connect> {
@@ -153,6 +156,18 @@ fun NavGraphBuilder.patientNavGraph(
                     .fillMaxSize(),
                 onGoBackClicked = {
                     navController.popBackStack()
+                }
+            )
+        }
+        composable<Screen.Notifications>{
+            NotificationsScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                },
+                navigateTo = { target ->
+                    navController.navigate(target.toScreen()) { launchSingleTop = true }
                 }
             )
         }

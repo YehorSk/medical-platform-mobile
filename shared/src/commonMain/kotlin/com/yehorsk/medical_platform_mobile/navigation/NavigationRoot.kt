@@ -11,6 +11,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
+import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.BottomBarScreen
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.MainScaffold
 import com.yehorsk.medical_platform_mobile.core.util.LocalSnackbarHostState
 import kotlinx.serialization.Serializable
@@ -21,7 +22,8 @@ fun NavigationRoot(
     startDestination: Graph = Graph.Authentication,
     isAuthenticated: Boolean,
     userId: String?,
-    userRole: UserRole?
+    userRole: UserRole?,
+    unreadMessageCount: Int = 0
 ){
     val authStartDestination = remember {
         if (isAuthenticated && userId != null && userRole != null) {
@@ -39,6 +41,7 @@ fun NavigationRoot(
         snackbarHostState = snackbarHostState,
         userRole = userRole,
         hideNavigation = isChatFullScreen,
+        badgeCounts = mapOf(BottomBarScreen.Chat to unreadMessageCount),
         screenContent = {
             NavHost(
                 navController = navController,
@@ -67,6 +70,16 @@ fun NavController.navigateToLogin() {
             inclusive = true
         }
         launchSingleTop = true
+    }
+}
+
+fun NavController.navigateToTab(screen: Screen, keepState: Boolean = true) {
+    navigate(screen) {
+        popUpTo<Screen.Home> {
+            saveState = keepState
+        }
+        launchSingleTop = true
+        restoreState = keepState
     }
 }
 

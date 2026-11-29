@@ -1,38 +1,28 @@
 package com.yehorsk.medical_platform_mobile.feature.dashboard.presentation
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yehorsk.medical_platform_mobile.core.domain.model.User
 import com.yehorsk.medical_platform_mobile.core.ui.AppState
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.DashboardTopBar
-import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.ContentBlock
-import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.DashChatItem
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.FindDoctorsButton
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.RecentConversationsBlock
+import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.UpcomingAppointmentsBlock
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardAction
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardState
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardViewModel
 import com.yehorsk.theme.AppTheme
-import medicalplatformmobile.shared.generated.resources.UiRes
-import medicalplatformmobile.shared.generated.resources.no_recent_messages
-import medicalplatformmobile.shared.generated.resources.recent_messages
-import medicalplatformmobile.shared.generated.resources.upcoming_appointments
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 
@@ -43,10 +33,16 @@ fun PatientDashboardScreen(
     navigateToDoctorsScreen: () -> Unit,
     navigateToChatScreen: () -> Unit,
     navigateToAppointmentsScreen: () -> Unit,
-    navigateToConversation: (String) -> Unit
+    navigateToConversation: (String) -> Unit,
+    navigateToAppointmentDetails: (String) -> Unit,
+    navigateToNotifications: () -> Unit
 ){
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.onResume()
+    }
 
     PatientDashboardScreenRoot(
         modifier = modifier,
@@ -56,7 +52,9 @@ fun PatientDashboardScreen(
                 DashboardAction.OnNavigateToAppointmentsScreen -> { navigateToAppointmentsScreen() }
                 DashboardAction.OnNavigateToChatScreen -> { navigateToChatScreen() }
                 DashboardAction.OnNavigateToDoctorsScreen -> { navigateToDoctorsScreen() }
+                DashboardAction.OnNavigateToNotifications -> { navigateToNotifications() }
                 is DashboardAction.OnConversationClick -> { navigateToConversation(action.conversationId) }
+                is DashboardAction.OnAppointmentClick -> { navigateToAppointmentDetails(action.appointmentId) }
             }
         }
     )
@@ -76,9 +74,9 @@ fun PatientDashboardScreenRoot(
         DashboardTopBar(
             state = AppState(
                 user = state.user,
-                notificationCount = 23
+                notificationCount = state.unreadNotificationCount
             ),
-            navigateToNotifications = {}
+            navigateToNotifications = { onAction(DashboardAction.OnNavigateToNotifications) }
         )
         FindDoctorsButton(
             modifier = Modifier
@@ -107,32 +105,15 @@ fun PatientDashboardScreenRoot(
                 onAction(DashboardAction.OnConversationClick(id))
             }
         )
-        ContentBlock(
+        UpcomingAppointmentsBlock(
             modifier = Modifier
                 .padding(horizontal = 12.dp),
-            title = stringResource(UiRes.string.upcoming_appointments),
-            seeAllButtonClicked = {
+            state = state,
+            onSeeAllClick = {
                 onAction(DashboardAction.OnNavigateToAppointmentsScreen)
             },
-            content = {
-//                if (appointments.isEmpty()) {
-//                    Text(
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .padding(vertical = 12.dp),
-//                        textAlign = TextAlign.Center,
-//                        text = stringResource(UiRes.string.no_appointments),
-//                        fontSize = 14.sp
-//                    )
-//                }else{
-//                    appointments.forEach { appointment ->
-//                        DashAppointmentItem(
-//                            appointment = appointment,
-//                            onClick = {}
-//                        )
-//                        Spacer(modifier = Modifier.height(8.dp))
-//                    }
-//                }
+            onAppointmentClick = { id ->
+                onAction(DashboardAction.OnAppointmentClick(id))
             }
         )
     }

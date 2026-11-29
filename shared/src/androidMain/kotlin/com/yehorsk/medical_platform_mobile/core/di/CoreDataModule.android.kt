@@ -2,6 +2,7 @@ package com.yehorsk.medical_platform_mobile.core.di
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import com.yehorsk.medical_platform_mobile.core.data.database.getDatabaseBuilder
 import com.yehorsk.medical_platform_mobile.core.data.datastore.createDataStore
 import com.yehorsk.medical_platform_mobile.core.data.lifecycle.AppLifecycleObserver
 import com.yehorsk.medical_platform_mobile.core.data.network.ConnectionErrorHandler
@@ -22,4 +23,5 @@ actual val platformCoreDataModule = module {
     singleOf(::ConnectivityObserver)
     singleOf(::ConnectionErrorHandler)
     singleOf(::PushTokenProvider)
+    single { getDatabaseBuilder(androidContext()) }
 }

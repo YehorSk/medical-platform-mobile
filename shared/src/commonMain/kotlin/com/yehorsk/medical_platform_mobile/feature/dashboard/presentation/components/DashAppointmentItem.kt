@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,10 +22,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.yehorsk.medical_platform_mobile.core.domain.model.Specialization
-import com.yehorsk.medical_platform_mobile.core.domain.model.User
-import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Appointment
+import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentDoctor
+import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentStatus
+import com.yehorsk.theme.AppTheme
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlin.time.Clock
 
 @Composable
 fun DashAppointmentItem(
@@ -41,66 +45,65 @@ fun DashAppointmentItem(
                 shape = RoundedCornerShape(12.dp)
             )
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-//        Column(modifier = Modifier.weight(1f)) {
-//            Text(
-//                text = "${appointment.doctor.title} ${appointment.doctor.firstName} ${appointment.doctor.lastName}",
-//                fontWeight = FontWeight.SemiBold,
-//                fontSize = 16.sp,
-//                maxLines = 1,
-//                overflow = TextOverflow.Ellipsis
-//            )
-//            Text(
-//                text = appointment.doctor.doctor.specialization,
-//                fontSize = 14.sp,
-//                color = Color(0xFF717182),
-//                maxLines = 1,
-//                overflow = TextOverflow.Ellipsis
-//            )
-//            Spacer(modifier = Modifier.height(2.dp))
-//            Text(
-//                text = "${extractDate(appointment.datetime.toString())} ${extractTime(appointment.datetime.toString())}",
-//                fontSize = 14.sp,
-//                color = Color(0xFF717182),
-//                maxLines = 1,
-//                overflow = TextOverflow.Ellipsis
-//            )
-//        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = appointment.doctor?.fullName.orEmpty(),
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 16.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = appointment.doctor?.specialization.orEmpty(),
+                fontSize = 14.sp,
+                color = Color(0xFF717182),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = "${appointment.date} ${appointment.time.hhMm()}",
+                fontSize = 14.sp,
+                color = Color(0xFF717182),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Spacer(modifier = Modifier.width(8.dp))
         StatusBox(
             status = appointment.status
         )
     }
 }
 
-//@Preview(showBackground = true)
-//@Composable
-//private fun DashAppointmentItemPreview() {
-//    val appointment = Appointment(
-//        id = 1,
-//        datetime = "2026-06-03T10:30:00Z",
-//        status = AppointmentStatus.CONFIRMED,
-//        note = "Regular checkup",
-//        createdAt = "2026-06-03T10:30:00Z",
-//        updatedAt = "2026-06-03T10:30:00Z",
-//        specialization = Specialization(
-//            id = 1,
-//            name = "Cardiology"
-//        ),
-//        doctor = User(
-//            id = 1,
-//            email = "doctor@example.com",
-//            firstName = "John",
-//            lastName = "Doe",
-//            role = UserRole.DOCTOR,
-//            title = "MUDr."
-//        )
-//    )
-//
-//    AppTheme {
-//        DashAppointmentItem(
-//            appointment = appointment,
-//            onClick = {}
-//        )
-//    }
-//}
+private fun LocalTime.hhMm(): String =
+    "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
+
+@Preview(showBackground = true)
+@Composable
+private fun DashAppointmentItemPreview() {
+    AppTheme {
+        DashAppointmentItem(
+            appointment = Appointment(
+                id = "1",
+                doctor = AppointmentDoctor(
+                    id = "1",
+                    firstName = "John",
+                    lastName = "Doe",
+                    title = "MUDr.",
+                    specialization = "Cardiology"
+                ),
+                status = AppointmentStatus.CONFIRMED,
+                note = "Regular checkup",
+                date = LocalDate(2026, 12, 3),
+                time = LocalTime(10, 30),
+                createdAt = Clock.System.now(),
+                updatedAt = Clock.System.now()
+            ),
+            onClick = {}
+        )
+    }
+}

@@ -65,7 +65,6 @@ class AppointmentsListViewModel(
                 if (isCalendarVisible == action.visible) return
                 isCalendarVisible = action.visible
                 if (action.visible) loadDoctorSchedule(force = false)
-                // List filters don't apply to the calendar, so reload when switching between them
                 if (_uiState.value.filter.isActive && hasLoadedOnce) getAllAppointments(isRefresh = true)
             }
             AppointmentsListAction.OnFiltersClicked -> _uiState.update {

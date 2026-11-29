@@ -22,6 +22,7 @@ import kotlin.time.Instant
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.service.ChatConnectionClient
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.service.ConversationService
 import com.yehorsk.medical_platform_mobile.feature.chat.presentation.chat_list.mappers.toUiList
+import com.yehorsk.medical_platform_mobile.feature.notifications.domain.NotificationRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +42,7 @@ class ChatDetailViewModel(
     private val conversationService: ConversationService,
     private val sessionStorage: SessionStorage,
     private val connectionClient: ChatConnectionClient,
+    private val notificationRepository: NotificationRepository,
     private val logger: MainLogger
 ) : ViewModel() {
 
@@ -168,8 +170,21 @@ class ChatDetailViewModel(
         _restBlock.value = null
         _state.value = ChatDetailState(chatId = chatId, isLoading = chatId != null)
 
-        if (chatId != null) startLoading(chatId)
-        else cancelLoading()
+        if (chatId != null) {
+            startLoading(chatId)
+            markConversationAsRead(chatId, refreshFirst = false)
+        } else {
+            cancelLoading()
+        }
+    }
+
+    private fun markConversationAsRead(chatId: String, refreshFirst: Boolean) {
+        viewModelScope.launch {
+            if (refreshFirst) notificationRepository.refresh()
+            notificationRepository
+                .markConversationAsRead(chatId)
+                .onFailure { logger.debug("Mark conversation $chatId as read failed -> $it") }
+        }
     }
 
     private fun retry() {
@@ -191,6 +206,7 @@ class ChatDetailViewModel(
             .onEach { message ->
                 logger.debug("WS new message -> ${message.id}")
                 _messages.update { it.mergeWith(listOf(message)) }
+                markConversationAsRead(message.conversationId, refreshFirst = true)
             }
             .launchIn(viewModelScope)
     }

@@ -8,6 +8,10 @@ sealed interface DashboardAction {
 
     data object OnNavigateToAppointmentsScreen: DashboardAction
 
+    data object OnNavigateToNotifications: DashboardAction
+
     data class OnConversationClick(val conversationId: String): DashboardAction
+
+    data class OnAppointmentClick(val appointmentId: String): DashboardAction
 
 }

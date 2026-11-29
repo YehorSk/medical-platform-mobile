@@ -12,11 +12,14 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
@@ -32,7 +35,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.AutoResizedText
 import com.yehorsk.medical_platform_mobile.navigation.Graph
-import com.yehorsk.medical_platform_mobile.navigation.Screen
+import com.yehorsk.medical_platform_mobile.navigation.navigateToTab
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -43,7 +46,8 @@ fun MainScaffold(
     snackbarHostState: SnackbarHostState,
     screenContent: @Composable () -> Unit,
     userRole: UserRole?,
-    hideNavigation: Boolean = false
+    hideNavigation: Boolean = false,
+    badgeCounts: Map<BottomBarScreen, Int> = emptyMap()
 ) {
     val screens = listOf(
         BottomBarScreen.Home,
@@ -85,21 +89,24 @@ fun MainScaffold(
                         selected = isSelected,
                         onClick = {
                             if(!isSelected){
-                                navController.navigate(screen.screen){
-                                    popUpTo<Screen.Home> {
-                                        saveState = showNavigation
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = showNavigation
-                                }
+                                navController.navigateToTab(screen.screen, keepState = showNavigation)
                             }
                         },
                         icon = {
-                            Icon(
-                                painter = painterResource(screen.icon),
-                                contentDescription = stringResource(screen.title),
-                                tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            val count = badgeCounts[screen] ?: 0
+                            BadgedBox(
+                                badge = {
+                                    if (count > 0) {
+                                        Badge { Text(if (count > 99) "99+" else count.toString()) }
+                                    }
+                                }
+                            ) {
+                                Icon(
+                                    painter = painterResource(screen.icon),
+                                    contentDescription = stringResource(screen.title),
+                                    tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         },
                         label = {
                             AutoResizedText(

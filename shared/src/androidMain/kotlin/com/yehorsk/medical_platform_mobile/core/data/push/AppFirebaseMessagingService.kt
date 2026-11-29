@@ -27,7 +27,6 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
         if (!notificationManager.areNotificationsEnabled()) return
 
         val data = message.data
-        // The user is looking at this chat; the message already arrives over the WebSocket.
         val conversationId = data[PushPayload.KEY_CONVERSATION_ID]
         if (conversationId != null && ActiveChatTracker.isChatActive(conversationId)) return
 
