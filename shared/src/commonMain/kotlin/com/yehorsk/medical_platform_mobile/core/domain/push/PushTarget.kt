@@ -13,10 +13,11 @@ object PushPayload {
     const val KEY_CONVERSATION_ID = "conversationId"
     const val KEY_APPOINTMENT_ID = "appointmentId"
     const val KEY_MEDICAL_RECORD_ID = "medicalRecordId"
+    const val KEY_NOTIFICATION_ID = "notificationId"
 
-    private const val TYPE_NEW_MESSAGE = "new_message"
-    private const val TYPE_ATTACHMENT_SCAN_FAILED = "attachment_scan_failed"
-    private const val APPOINTMENT_TYPE_PREFIX = "appointment_"
+    private const val TYPE_NEW_MESSAGE = "NEW_MESSAGE"
+    private const val TYPE_ATTACHMENT_SCAN_FAILED = "ATTACHMENT_SCAN_FAILED"
+    private const val APPOINTMENT_TYPE_PREFIX = "APPOINTMENT_"
 
     private val uuidRegex = Regex(
         "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -49,6 +50,6 @@ object PushPayload {
         return null
     }
 
-    private fun isUuid(value: String): Boolean = uuidRegex.matches(value)
+    internal fun isUuid(value: String): Boolean = uuidRegex.matches(value)
 
 }

@@ -45,7 +45,7 @@ fun ConversationItem(
         UserRole.DOCTOR -> conversation.patient
     }
 
-    val participantName = "${participant.title} ${participant.firstName} ${participant.lastName}"
+    val participantName = "${participant.title ?: ""} ${participant.firstName} ${participant.lastName}"
     val participantInitial = participant.firstName
         .firstOrNull()
         ?.uppercaseChar()

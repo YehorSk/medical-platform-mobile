@@ -26,8 +26,8 @@ object NotificationChannels {
     }
 
     fun forType(type: String?): String = when {
-        type == "new_message" -> MESSAGES
-        type == "attachment_scan_failed" -> MEDICAL_RECORDS
+        type == "NEW_MESSAGE" -> MESSAGES
+        type == "ATTACHMENT_SCAN_FAILED" -> MEDICAL_RECORDS
         else -> APPOINTMENTS
     }
 

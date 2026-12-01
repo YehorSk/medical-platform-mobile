@@ -9,12 +9,19 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.yehorsk.medical_platform_mobile.core.domain.push.PushPayload
 import com.yehorsk.medical_platform_mobile.core.util.ActiveChatTracker
+import com.yehorsk.medical_platform_mobile.feature.notifications.data.mappers.toNotificationOrNull
+import com.yehorsk.medical_platform_mobile.feature.notifications.domain.NotificationRepository
 import com.yehorsk.medical_platform_mobile.shared.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
+import kotlin.time.Clock
 
 class AppFirebaseMessagingService : FirebaseMessagingService() {
 
     private val pushTokenManager: PushTokenManager by inject()
+    private val notificationRepository: NotificationRepository by inject()
+    private val applicationScope: CoroutineScope by inject()
 
     override fun onNewToken(token: String) {
         pushTokenManager.onNewToken(token)
@@ -23,12 +30,16 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
     @SuppressLint("MissingPermission")
     override fun onMessageReceived(message: RemoteMessage) {
         val notification = message.notification ?: return
-        val notificationManager = NotificationManagerCompat.from(this)
-        if (!notificationManager.areNotificationsEnabled()) return
-
         val data = message.data
         val conversationId = data[PushPayload.KEY_CONVERSATION_ID]
         if (conversationId != null && ActiveChatTracker.isChatActive(conversationId)) return
+
+        data.toNotificationOrNull(Clock.System.now())?.let { received ->
+            applicationScope.launch { notificationRepository.save(received) }
+        }
+
+        val notificationManager = NotificationManagerCompat.from(this)
+        if (!notificationManager.areNotificationsEnabled()) return
 
         val groupKey = PushPayload.groupKey(data)
 

@@ -27,6 +27,9 @@ class OfflineFirstNotificationRepository(
     override fun observeUnreadMessageCount(): Flow<Int> =
         dao.observeUnreadCountByType(NotificationType.NEW_MESSAGE.name)
 
+    override suspend fun save(notification: Notification): EmptyResult<DataError.Local> =
+        safeDbCall { dao.upsertAll(listOf(notification.toEntity())) }
+
     override suspend fun refresh(): EmptyResult<DataError> {
         return when (val remote = service.getMyNotifications()) {
             is Result.Failure -> remote

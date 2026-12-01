@@ -9,6 +9,7 @@ interface NotificationRepository {
     fun observeNotifications(): Flow<List<Notification>>
     fun observeUnreadCount(): Flow<Int>
     fun observeUnreadMessageCount(): Flow<Int>
+    suspend fun save(notification: Notification): EmptyResult<DataError.Local>
     suspend fun refresh(): EmptyResult<DataError>
     suspend fun markAsRead(id: String): EmptyResult<DataError>
     suspend fun markAllAsRead(): EmptyResult<DataError>
