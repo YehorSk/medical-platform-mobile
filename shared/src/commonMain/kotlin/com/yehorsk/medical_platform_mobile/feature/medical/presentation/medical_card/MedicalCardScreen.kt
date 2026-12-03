@@ -1,9 +1,11 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_card
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,6 +28,7 @@ import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.Default
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultDropdownTextField
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
 import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.DestructiveConfirmationDialog
+import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.BloodType
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Gender
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.InsuranceCompany
@@ -80,25 +83,12 @@ fun MedicalCardScreenRoot(
     onAction: (MedicalCardAction) -> Unit,
     state: MedicalCardState
 ){
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-    ) {
-        AppTopBar(
-            title = stringResource(UiRes.string.medical_card),
-            showGoBackButton = true,
-            onGoBackClicked = { onAction(MedicalCardAction.OnGoBackClicked) }
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp)
-        ) {
-            Column {
+    val isExpanded = currentWindowLayout().isExpanded
+
+    val cards = listOf<@Composable (Modifier) -> Unit>(
+            { cardModifier ->
                 DefaultContentCard(
-                    modifier = Modifier
-                        .padding(vertical = 12.dp),
+                    modifier = cardModifier,
                     title = stringResource(UiRes.string.date_of_birth_title),
                     content = {
                         DefaultDatePicker(
@@ -108,16 +98,17 @@ fun MedicalCardScreenRoot(
                         )
                     }
                 )
+            },
+            { cardModifier ->
                 DefaultContentCard(
-                    modifier = Modifier
-                        .padding(vertical = 12.dp),
+                    modifier = cardModifier,
                     title = stringResource(UiRes.string.gender_title),
                     content = {
                         FlowRow(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp),
-                            maxItemsInEachRow = 2,
+                            maxItemsInEachRow = if (isExpanded) 3 else 2,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
@@ -137,9 +128,10 @@ fun MedicalCardScreenRoot(
                         }
                     }
                 )
+            },
+            { cardModifier ->
                 DefaultContentCard(
-                    modifier = Modifier
-                        .padding(vertical = 12.dp),
+                    modifier = cardModifier,
                     title = stringResource(UiRes.string.blood_type_title),
                     content = {
                         FlowRow(
@@ -165,9 +157,10 @@ fun MedicalCardScreenRoot(
                         }
                     }
                 )
+            },
+            { cardModifier ->
                 DefaultContentCard(
-                    modifier = Modifier
-                        .padding(vertical = 12.dp),
+                    modifier = cardModifier,
                     leadingIcon = painterResource(UiRes.drawable.shield_24px),
                     title = stringResource(UiRes.string.insurance_title),
                     content = {
@@ -199,18 +192,41 @@ fun MedicalCardScreenRoot(
                         }
                     }
                 )
-                DefaultButton(
-                    modifier = Modifier
-                        .padding(vertical = 12.dp),
-                    text = stringResource(UiRes.string.save_medical_card),
-                    loading = state.isLoading,
-                    onClick = {
-                        onAction(
-                            MedicalCardAction.ShowSaveConfirmationDialog
-                        )
-                    }
-                )
             }
+    )
+
+    Column(modifier = modifier.fillMaxSize()) {
+        AppTopBar(
+            title = stringResource(UiRes.string.medical_card),
+            showGoBackButton = true,
+            onGoBackClicked = { onAction(MedicalCardAction.OnGoBackClicked) }
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            cards.chunked(if (isExpanded) 2 else 1).forEach { rowCards ->
+                Row(
+                    modifier = Modifier.height(IntrinsicSize.Max),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    rowCards.forEach { card ->
+                        card(Modifier.weight(1f).fillMaxHeight())
+                    }
+                }
+            }
+            DefaultButton(
+                text = stringResource(UiRes.string.save_medical_card),
+                loading = state.isLoading,
+                onClick = {
+                    onAction(
+                        MedicalCardAction.ShowSaveConfirmationDialog
+                    )
+                }
+            )
         }
     }
     if(state.showUpdateConfirmation) {
