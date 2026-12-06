@@ -71,7 +71,6 @@ class AppointmentDetailsViewModel(
                 val status = _uiState.value.pendingStatusChange ?: return
                 _uiState.update { it.copy(pendingStatusChange = null) }
                 when (status) {
-                    // Cancel has its own endpoint (patients can cancel too)
                     AppointmentStatus.CANCELLED -> cancelAppointment()
                     else -> updateStatus(status)
                 }

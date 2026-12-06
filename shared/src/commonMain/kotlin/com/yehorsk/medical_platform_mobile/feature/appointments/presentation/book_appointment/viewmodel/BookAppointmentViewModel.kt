@@ -42,6 +42,9 @@ class BookAppointmentViewModel(
 
     private val appointmentId = savedStateHandle.get<String>("appointmentId")
 
+    // Note as loaded from the backend; unchanged note is sent as null on reschedule
+    private var originalNote: String? = null
+
     private val _uiState = MutableStateFlow(BookAppointmentState())
     val uiState = _uiState
         .onStart {
@@ -89,7 +92,8 @@ class BookAppointmentViewModel(
             }
 
             BookAppointmentAction.OnCreateAppointmentClicked -> {
-                createAppointment()
+                if (appointmentId != null) rescheduleAppointment(appointmentId)
+                else createAppointment()
             }
         }
     }
@@ -106,12 +110,13 @@ class BookAppointmentViewModel(
                 .getAppointmentById(appointmentId)
                 .onSuccess { data ->
                     mainLogger.debug("Appointment ${data.data}")
+                    originalNote = data.data.note
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             form = it.form.copy(
                                 appointmentId = appointmentId,
-                                doctorId = data.data.doctor!!.id,
+                                doctorId = data.data.doctor?.id ?: it.form.doctorId,
                                 selectedTime = data.data.time.toString(),
                                 selectedDate = data.data.date.toString(),
                                 note = data.data.note
@@ -134,9 +139,41 @@ class BookAppointmentViewModel(
     private fun onNoteChanged(note: String) {
         _uiState.update { it.copy(
             form = it.form.copy(
-                note = note
+                note = note.take(MAX_NOTE_LENGTH)
             )
         ) }
+    }
+
+    private fun rescheduleAppointment(appointmentId: String) {
+        val form = _uiState.value.form
+        val time = form.selectedTime ?: return
+        if (_uiState.value.isLoading) return
+        val note = form.note.trim().takeIf { it != originalNote?.trim() }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            appointmentService
+                .rescheduleAppointment(
+                    appointmentId = appointmentId,
+                    date = form.selectedDate,
+                    time = time,
+                    note = note
+                )
+                .onSuccess { response ->
+                    SnackbarController.sendEvent(
+                        SnackbarEvent(message = response.message)
+                    )
+                    _uiState.update { it.copy(isLoading = false) }
+                    eventChannel.send(BookAppointmentEvent.Success)
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(isLoading = false) }
+                    SnackbarController.sendEvent(
+                        SnackbarEvent(error = error)
+                    )
+                }
+        }
     }
 
     private fun onGoBackClicked() {
@@ -235,6 +272,10 @@ class BookAppointmentViewModel(
                 _uiState.update { it.copy(isConnected = connected) }
             }
             .launchIn(viewModelScope)
+    }
+
+    private companion object {
+        const val MAX_NOTE_LENGTH = 1000 // backend @Size(max = 1000)
     }
 
     private fun getWeekSchedule() {

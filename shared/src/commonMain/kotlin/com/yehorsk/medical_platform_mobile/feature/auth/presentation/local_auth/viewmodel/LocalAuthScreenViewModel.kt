@@ -70,6 +70,7 @@ class LocalAuthScreenViewModel(
             is LocalAuthAction.OnConfirmPinChanged -> onConfirmPinChanged(action.value)
             LocalAuthAction.OnCheckPinClicked -> onCheckClicked()
             LocalAuthAction.OnRetrySessionCheck -> checkPinExists()
+            LocalAuthAction.OnForgotPinConfirmed -> onForgotPinConfirmed()
         }
     }
 
@@ -182,6 +183,20 @@ class LocalAuthScreenViewModel(
         }
     }
 
+    // Same wipe as a lockout: the only way back in is a full login with the password
+    private fun onForgotPinConfirmed() {
+        if (isSubmitting) return
+        isSubmitting = true
+
+        viewModelScope.launch {
+            try {
+                lockOut(LocalAuthEvent.PinForgotten)
+            } finally {
+                isSubmitting = false
+            }
+        }
+    }
+
     private suspend fun submit(id: String) {
         when(_uiState.value.localAuthType){
             // Still checking whether a PIN exists: nothing to submit yet
@@ -280,13 +295,15 @@ class LocalAuthScreenViewModel(
      * Too many wrong PINs: revoke the session on the server (best effort) and wipe
      * the local tokens and PIN, so restarting the app can't grant more attempts.
      */
-    private suspend fun lockOut() {
+    private suspend fun lockOut(
+        event: LocalAuthEvent = LocalAuthEvent.TooManyFailedAttempts
+    ) {
         _uiState.update { it.copy(isLoading = true) }
         authService.logout()
         sessionStorage.clearAuthData()
         pinStorage.clearPin()
         _uiState.update { it.copy(isLoading = false) }
-        eventChannel.send(LocalAuthEvent.TooManyFailedAttempts)
+        eventChannel.send(event)
     }
 
     private fun isPinValid(pin: String): Boolean {

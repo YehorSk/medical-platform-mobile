@@ -262,6 +262,9 @@
     <string name="pin_create_description">Create a PIN to protect your account</string>
     <string name="pin_confirm_description">Enter your PIN again to confirm</string>
     <string name="pin_enter_description">Enter your PIN to continue</string>
+    <string name="pin_forgot_button">Forgot PIN?</string>
+    <string name="pin_forgot_title">Reset PIN?</string>
+    <string name="pin_forgot_description">You will be logged out. Log in again with your password to create a new PIN.</string>
 
     <string name="continue_button">Continue</string>
     <string name="confirm_button">Confirm</string>

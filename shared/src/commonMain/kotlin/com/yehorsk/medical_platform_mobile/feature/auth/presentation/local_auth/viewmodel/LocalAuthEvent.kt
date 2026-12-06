@@ -8,4 +8,6 @@ sealed interface LocalAuthEvent {
 
     data object SessionExpired: LocalAuthEvent
 
+    data object PinForgotten: LocalAuthEvent
+
 }

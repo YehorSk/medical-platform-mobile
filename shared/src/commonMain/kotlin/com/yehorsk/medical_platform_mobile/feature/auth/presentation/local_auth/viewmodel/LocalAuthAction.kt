@@ -10,4 +10,6 @@ sealed interface LocalAuthAction {
 
     data object OnRetrySessionCheck: LocalAuthAction
 
+    data object OnForgotPinConfirmed: LocalAuthAction
+
 }

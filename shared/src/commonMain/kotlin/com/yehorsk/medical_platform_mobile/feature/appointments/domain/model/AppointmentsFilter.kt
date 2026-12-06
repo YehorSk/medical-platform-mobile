@@ -9,7 +9,6 @@ data class AppointmentsFilter(
     val upcoming: Boolean = false,
     val sortDirection: SortDirection = SortDirection.ASC
 ) {
-    // Sort order alone doesn't hide anything, so it doesn't count as an active filter
     val isActive: Boolean
         get() = statuses.isNotEmpty() || from != null || to != null || upcoming
 

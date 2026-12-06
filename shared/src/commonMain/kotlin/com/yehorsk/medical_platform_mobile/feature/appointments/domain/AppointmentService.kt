@@ -22,6 +22,13 @@ interface AppointmentService {
         status: AppointmentStatus
     ): Result<ApiResponseWithData<Appointment>, DataError.Remote>
 
+    suspend fun rescheduleAppointment(
+        appointmentId: String,
+        date: String,
+        time: String,
+        note: String?
+    ): Result<ApiResponseWithData<Appointment>, DataError.Remote>
+
     suspend fun getMyAppointments(
         filter: AppointmentsFilter,
         page: Int,

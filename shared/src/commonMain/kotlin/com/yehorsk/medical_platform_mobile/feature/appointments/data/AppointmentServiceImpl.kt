@@ -1,7 +1,5 @@
 package com.yehorsk.medical_platform_mobile.feature.appointments.data
 
-import com.yehorsk.medical_platform_mobile.core.data.mappers.toDoctor
-import com.yehorsk.medical_platform_mobile.core.data.mappers.toSchedule
 import com.yehorsk.medical_platform_mobile.core.data.network.delete
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.ApiResponseWithData
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.PagedResponseDto
@@ -15,15 +13,12 @@ import com.yehorsk.medical_platform_mobile.core.util.Result
 import com.yehorsk.medical_platform_mobile.core.util.map
 import com.yehorsk.medical_platform_mobile.feature.appointments.data.dto.mappers.toAppointment
 import com.yehorsk.medical_platform_mobile.feature.appointments.data.dto.request.CreateAppointmentRequestDto
+import com.yehorsk.medical_platform_mobile.feature.appointments.data.dto.request.RescheduleAppointmentRequestDto
 import com.yehorsk.medical_platform_mobile.feature.appointments.data.dto.request.UpdateAppointmentStatusRequestDto
 import com.yehorsk.medical_platform_mobile.feature.appointments.data.dto.response.AppointmentResponseDto
-import com.yehorsk.medical_platform_mobile.feature.appointments.data.dto.response.AvailableTimesResponseDto
-import com.yehorsk.medical_platform_mobile.feature.appointments.data.dto.response.DoctorScheduleResponseDto
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.AppointmentService
-import com.yehorsk.medical_platform_mobile.core.domain.service.ScheduleService
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Appointment
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentStatus
-import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.DoctorSchedule
 import io.ktor.client.HttpClient
 
 class AppointmentServiceImpl(
@@ -82,6 +77,27 @@ class AppointmentServiceImpl(
         }
     }
 
+    override suspend fun rescheduleAppointment(
+        appointmentId: String,
+        date: String,
+        time: String,
+        note: String?
+    ): Result<ApiResponseWithData<Appointment>, DataError.Remote> {
+        return httpClient.post<RescheduleAppointmentRequestDto, ApiResponseWithData<AppointmentResponseDto>>(
+            route = "appointments/$appointmentId/reschedule",
+            body = RescheduleAppointmentRequestDto(
+                date = date,
+                time = time,
+                note = note
+            )
+        ).map { response ->
+            ApiResponseWithData(
+                data = response.data.toAppointment(),
+                message = response.message
+            )
+        }
+    }
+
     override suspend fun getMyAppointments(
         filter: AppointmentsFilter,
         page: Int,
@@ -93,7 +109,6 @@ class AppointmentServiceImpl(
             queryParams = mapOf(
                 "page" to page,
                 "size" to size,
-                // The backend ignores sortDirection from the body when paging, so it's sent here too
                 "sort" to "dateTime,${filter.sortDirection.name.lowercase()}"
             )
         ).map { response ->

@@ -7,6 +7,7 @@ import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
 import com.yehorsk.medical_platform_mobile.core.util.onSuccess
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.AppointmentService
+import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentStatus
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentsFilter
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.model.Conversation
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.model.Message
@@ -54,7 +55,6 @@ class DashboardViewModel(
 
     fun onAction(action: DashboardAction) = null
 
-    // Called on every ON_RESUME (first show and each return), so the blocks stay fresh
     fun onResume() {
         loadRecentConversations()
         loadUpcomingAppointments()
@@ -112,7 +112,10 @@ class DashboardViewModel(
             _uiState.update { it.copy(isLoadingAppointments = true) }
             appointmentService
                 .getMyAppointments(
-                    filter = AppointmentsFilter(upcoming = true),
+                    filter = AppointmentsFilter(
+                        upcoming = true,
+                        statuses = setOf(AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED)
+                    ),
                     page = 0,
                     size = UPCOMING_APPOINTMENTS_COUNT
                 )
@@ -131,13 +134,11 @@ class DashboardViewModel(
         }
     }
 
-    // New messages (including our own echo) move their conversation to the top with a fresh preview
     private fun observeIncomingMessages() {
         connectionClient.chatMessages
             .onEach { message ->
                 val isKnown = _uiState.value.recentConversations.any { it.id == message.conversationId }
                 if (!isKnown) {
-                    // Outside the top few, so refetch to get it with its details
                     loadRecentConversations()
                     return@onEach
                 }
@@ -158,7 +159,6 @@ class DashboardViewModel(
     private fun List<Conversation>.withNewMessage(message: Message): List<Conversation> {
         val conversation = first { it.id == message.conversationId }
         val previous = conversation.lastMessage
-        // Ignore duplicates and messages older than the current preview
         if (previous != null && (previous.id == message.id || previous.createdAt > message.createdAt)) {
             return this
         }

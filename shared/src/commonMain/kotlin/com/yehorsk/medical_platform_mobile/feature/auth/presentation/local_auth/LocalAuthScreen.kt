@@ -19,8 +19,13 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.DestructiveConfirmationDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,6 +53,11 @@ import com.yehorsk.theme.AppTheme
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.confirm_button
 import medicalplatformmobile.shared.generated.resources.continue_button
+import medicalplatformmobile.shared.generated.resources.cancel_btn
+import medicalplatformmobile.shared.generated.resources.logout
+import medicalplatformmobile.shared.generated.resources.pin_forgot_button
+import medicalplatformmobile.shared.generated.resources.pin_forgot_description
+import medicalplatformmobile.shared.generated.resources.pin_forgot_title
 import medicalplatformmobile.shared.generated.resources.error_pin_incorrect
 import medicalplatformmobile.shared.generated.resources.pin_confirm_description
 import medicalplatformmobile.shared.generated.resources.pin_confirm_input
@@ -88,7 +98,8 @@ fun LocalAuthScreen(
         when (event) {
             LocalAuthEvent.Success -> onPinIsCorrect(state.userRole!!)
             LocalAuthEvent.TooManyFailedAttempts,
-            LocalAuthEvent.SessionExpired -> onPinIsIncorrect()
+            LocalAuthEvent.SessionExpired,
+            LocalAuthEvent.PinForgotten -> onPinIsIncorrect()
         }
     }
 
@@ -152,6 +163,8 @@ fun LocalAuthScreenRoot(
         }
         return
     }
+
+    var showForgotPinDialog by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize()
@@ -353,7 +366,33 @@ fun LocalAuthScreenRoot(
                         fontWeight = FontWeight.SemiBold
                     )
                 }
+
+                if (authType == LocalAuthType.ENTER_PIN) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    TextButton(
+                        onClick = { showForgotPinDialog = true },
+                        enabled = !state.isLoading,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    ) {
+                        Text(text = stringResource(UiRes.string.pin_forgot_button))
+                    }
+                }
             }
+        }
+
+        if (showForgotPinDialog) {
+            DestructiveConfirmationDialog(
+                title = stringResource(UiRes.string.pin_forgot_title),
+                description = stringResource(UiRes.string.pin_forgot_description),
+                confirmButtonText = stringResource(UiRes.string.logout),
+                cancelButtonText = stringResource(UiRes.string.cancel_btn),
+                onConfirmClick = {
+                    showForgotPinDialog = false
+                    onAction(LocalAuthAction.OnForgotPinConfirmed)
+                },
+                onCancelClick = { showForgotPinDialog = false },
+                onDismiss = { showForgotPinDialog = false }
+            )
         }
 
         if (state.isLoading) {

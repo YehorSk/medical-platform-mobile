@@ -178,7 +178,6 @@ suspend inline fun <reified T> responseToResult(response: HttpResponse): Result<
     }
 }
 
-// `errorCode` of an AppException body, null for empty bodies (e.g. 403 from role checks)
 suspend fun errorCodeOf(response: HttpResponse): String? = apiErrorOf(response)?.errorCode
 
 suspend fun apiErrorOf(response: HttpResponse): ApiErrorDto? {
