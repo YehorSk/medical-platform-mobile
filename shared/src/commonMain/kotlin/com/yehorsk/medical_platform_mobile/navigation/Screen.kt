@@ -52,6 +52,8 @@ sealed interface Screen {
 
     @Serializable data object PatientMedicalCard: Screen
 
+    @Serializable data object PatientMedicalRecords: Screen
+
     @Serializable data class DoctorDetails(
         val doctorId: String
     ): Screen

@@ -489,4 +489,7 @@
     <string name="notification_appointment_reminder">Appointment reminder</string>
     <string name="notification_attachment_scan_failed">Attachment failed the security scan</string>
 
+    <string name="medical_records_empty">No medical records yet</string>
+    <string name="medical_record_attachments">Attachments: %1$d</string>
+
 </resources>

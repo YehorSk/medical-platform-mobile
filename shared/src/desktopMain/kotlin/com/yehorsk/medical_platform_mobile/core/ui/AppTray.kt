@@ -15,7 +15,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-// Shows NOTIFICATION frames from the WebSocket as system notifications.
 @Composable
 fun ApplicationScope.AppTray(
     chatConnectionClient: ChatConnectionClient = koinInject()

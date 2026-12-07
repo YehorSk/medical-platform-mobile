@@ -1,13 +1,18 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.data.service
 
+import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.PagedResponseDto
+import com.yehorsk.medical_platform_mobile.core.data.network.get
 import com.yehorsk.medical_platform_mobile.core.data.network.postMultipart
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.Result
 import com.yehorsk.medical_platform_mobile.core.util.map
 import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.CreateMedicalRecordResponseDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.MedicalRecordSummaryDto
 import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toCreateMedicalRecordRequestDto
 import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toCreatedMedicalRecord
+import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toMedicalRecordSummary
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.CreatedMedicalRecord
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordSummary
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.NewMedicalRecord
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.UploadFile
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.service.MedicalRecordService
@@ -61,6 +66,29 @@ class MedicalRecordServiceImpl(
                 parts = parts
             )
             .map { it.toCreatedMedicalRecord() }
+    }
+
+    override suspend fun getMyMedicalRecords(
+        page: Int,
+        size: Int
+    ): Result<PagedResponseDto<MedicalRecordSummary>, DataError.Remote> {
+        // Not wrapped in ApiResponseWithData
+        return httpClient.get<PagedResponseDto<MedicalRecordSummaryDto>>(
+            route = "/medical-records/my",
+            queryParams = mapOf(
+                "page" to page.coerceAtLeast(0),
+                "size" to size.coerceIn(1, 200)
+            )
+        ).map { paged ->
+            PagedResponseDto(
+                content = paged.content.map { it.toMedicalRecordSummary() },
+                page = paged.page,
+                size = paged.size,
+                hasNext = paged.hasNext,
+                totalElements = paged.totalElements,
+                totalPages = paged.totalPages
+            )
+        }
     }
 
     // Control characters (CR/LF etc.) in a filename would break the part headers

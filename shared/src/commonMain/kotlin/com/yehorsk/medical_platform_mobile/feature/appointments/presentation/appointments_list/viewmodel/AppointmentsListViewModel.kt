@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
-// Spring's default max page size; a single page this big returns all appointments for the MVP
 private const val APPOINTMENTS_PAGE_SIZE = 2000
 
 @OptIn(FlowPreview::class)
@@ -104,7 +103,6 @@ class AppointmentsListViewModel(
             }
             AppointmentsListAction.OnRefreshClicked -> {
                 refresh()
-                // The schedule may have been changed in settings since it was loaded
                 if (scheduleRequested) loadDoctorSchedule(force = true)
             }
             is AppointmentsListAction.OnViewModeChanged -> _uiState.update {

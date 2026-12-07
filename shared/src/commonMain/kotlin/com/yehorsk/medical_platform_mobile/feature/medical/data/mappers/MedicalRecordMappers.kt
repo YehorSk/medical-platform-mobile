@@ -1,5 +1,8 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.data.mappers
 
+import com.yehorsk.medical_platform_mobile.core.data.mappers.toInstantOrNull
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.MedicalRecordSummaryDto
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordSummary
 import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.request.BodyPartSelectionDto
 import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.request.CreateMedicalRecordRequestDto
 import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.CreateMedicalRecordResponseDto
@@ -29,6 +32,17 @@ fun CreateMedicalRecordResponseDto.toCreatedMedicalRecord() = CreatedMedicalReco
     id = id,
     message = message,
     attachments = attachments.map { it.toMedicalRecordAttachment() }
+)
+
+fun MedicalRecordSummaryDto.toMedicalRecordSummary() = MedicalRecordSummary(
+    id = id,
+    title = title,
+    type = type,
+    doctorId = doctorId,
+    doctorName = doctorName,
+    appointmentId = appointmentId,
+    createdAt = createdAt.toInstantOrNull(),
+    attachmentCount = attachmentCount
 )
 
 fun MedicalRecordAttachmentDto.toMedicalRecordAttachment() = MedicalRecordAttachment(

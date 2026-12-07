@@ -28,6 +28,7 @@ import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.Patien
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_card.MedicalCardScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_main.MedicalMainDestination
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_main.MedicalMainScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.MedicalRecordsScreen
 import com.yehorsk.medical_platform_mobile.feature.notifications.presentation.notifications.NotificationsScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.ProfileScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.SettingsScreen
@@ -80,7 +81,7 @@ fun NavGraphBuilder.patientNavGraph(
                     when(destination){
                         MedicalMainDestination.Back -> navController.popBackStack()
                         MedicalMainDestination.MedicalCard -> navController.navigate(Screen.PatientMedicalCard)
-                        MedicalMainDestination.MedicalRecords -> {}
+                        MedicalMainDestination.MedicalRecords -> navController.navigate(Screen.PatientMedicalRecords)
                     }
                 },
                 role = UserRole.PATIENT
@@ -283,6 +284,15 @@ fun NavGraphBuilder.patientNavGraph(
         }
         composable<Screen.PatientMedicalCard>{
             MedicalCardScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable<Screen.PatientMedicalRecords>{
+            MedicalRecordsScreen(
                 modifier = modifier
                     .fillMaxSize(),
                 onGoBackClicked = {

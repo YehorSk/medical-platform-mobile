@@ -30,6 +30,12 @@ import medicalplatformmobile.shared.generated.resources.confirm
 import medicalplatformmobile.shared.generated.resources.d_ago
 import medicalplatformmobile.shared.generated.resources.date
 import medicalplatformmobile.shared.generated.resources.doctor
+import medicalplatformmobile.shared.generated.resources.edit_24px
+import medicalplatformmobile.shared.generated.resources.files_24px
+import medicalplatformmobile.shared.generated.resources.health_and_safety_24px
+import medicalplatformmobile.shared.generated.resources.lab_profile_24px
+import medicalplatformmobile.shared.generated.resources.medical_information_24px
+import medicalplatformmobile.shared.generated.resources.stethoscope_24px
 import medicalplatformmobile.shared.generated.resources.friday_full
 import medicalplatformmobile.shared.generated.resources.friday_short
 import medicalplatformmobile.shared.generated.resources.gender_female
@@ -62,6 +68,7 @@ import medicalplatformmobile.shared.generated.resources.tuesday_full
 import medicalplatformmobile.shared.generated.resources.tuesday_short
 import medicalplatformmobile.shared.generated.resources.wednesday_full
 import medicalplatformmobile.shared.generated.resources.wednesday_short
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -138,6 +145,19 @@ fun MedicalRecordType.toDisplayName(): UiText {
             UiText.Resource(UiRes.string.record_type_diagnosis)
         MedicalRecordType.CLINICAL_NOTE ->
             UiText.Resource(UiRes.string.record_type_clinical_note)
+    }
+}
+
+// TODO: swap placeholders for medication, vaccines, healing, diagnosis, clinical_notes icons
+fun MedicalRecordType.toIcon(): DrawableResource {
+    return when (this) {
+        MedicalRecordType.VISIT -> UiRes.drawable.stethoscope_24px
+        MedicalRecordType.LAB_RESULT -> UiRes.drawable.lab_profile_24px
+        MedicalRecordType.PRESCRIPTION -> UiRes.drawable.medical_information_24px
+        MedicalRecordType.VACCINATION -> UiRes.drawable.health_and_safety_24px
+        MedicalRecordType.PROCEDURE -> UiRes.drawable.health_and_safety_24px
+        MedicalRecordType.DIAGNOSIS -> UiRes.drawable.files_24px
+        MedicalRecordType.CLINICAL_NOTE -> UiRes.drawable.edit_24px
     }
 }
 
