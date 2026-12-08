@@ -491,5 +491,9 @@
 
     <string name="medical_records_empty">No medical records yet</string>
     <string name="medical_record_attachments">Attachments: %1$d</string>
+    <string name="medical_records_no_results">No records match your search or filters</string>
+    <string name="search_medical_records">Search by title or doctor</string>
+    <string name="filter_medical_records">Filter records</string>
+    <string name="with_attachments_only">With attachments only</string>
 
 </resources>

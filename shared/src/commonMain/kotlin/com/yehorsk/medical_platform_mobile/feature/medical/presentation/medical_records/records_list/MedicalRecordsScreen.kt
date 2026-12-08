@@ -5,7 +5,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -18,13 +23,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultFilterButton
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultEmptyState
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.NoConnectionBanner
+import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
 import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordSummary
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordType
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.component.MedicalRecordCard
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.component.MedicalRecordFilterBottomSheet
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.viewmodel.MedicalRecordsAction
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.viewmodel.MedicalRecordsState
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.viewmodel.MedicalRecordsViewModel
@@ -32,6 +40,10 @@ import com.yehorsk.theme.AppTheme
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.medical_records
 import medicalplatformmobile.shared.generated.resources.medical_records_empty
+import medicalplatformmobile.shared.generated.resources.medical_records_no_results
+import medicalplatformmobile.shared.generated.resources.search_24px
+import medicalplatformmobile.shared.generated.resources.search_medical_records
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Instant
@@ -50,6 +62,7 @@ fun MedicalRecordsScreen(
         onAction = { action ->
             when (action) {
                 MedicalRecordsAction.OnGoBackClicked -> onGoBackClicked()
+                else -> viewModel.onAction(action)
             }
         }
     )
@@ -69,15 +82,47 @@ fun MedicalRecordsScreenRoot(
             showGoBackButton = true,
             onGoBackClicked = { onAction(MedicalRecordsAction.OnGoBackClicked) }
         )
+        if (!state.isConnected) {
+            NoConnectionBanner(modifier = Modifier.fillMaxSize())
+            return@Column
+        }
+        Row(
+            modifier = Modifier
+                .padding(horizontal = if (large) 24.dp else 12.dp, vertical = 10.dp)
+                .fillMaxWidth(),
+            // Top, because DefaultTextField reserves empty space below for error text
+            verticalAlignment = Alignment.Top
+        ) {
+            DefaultTextField(
+                modifier = Modifier.weight(1f),
+                leadingIcon = painterResource(UiRes.drawable.search_24px),
+                leadingIconDescr = "",
+                onValueChange = { onAction(MedicalRecordsAction.OnSearchTextChanged(it)) },
+                value = state.filter.search,
+                placeholder = stringResource(UiRes.string.search_medical_records)
+            )
+            Spacer(Modifier.width(8.dp))
+            DefaultFilterButton(
+                isActive = state.filter.isActive,
+                onClick = { onAction(MedicalRecordsAction.OnFiltersClicked) }
+            )
+        }
         Box(modifier = Modifier.fillMaxSize()) {
             when {
-                !state.isConnected -> NoConnectionBanner(modifier = Modifier.fillMaxSize())
-                !state.isLoading && state.records.isEmpty() ->
-                    DefaultEmptyState(stringResource(UiRes.string.medical_records_empty))
+                !state.isLoading && state.records.isEmpty() -> DefaultEmptyState(
+                    stringResource(
+                        if (state.isFiltering) UiRes.string.medical_records_no_results
+                        else UiRes.string.medical_records_empty
+                    )
+                )
                 else -> LazyVerticalGrid(
                     columns = if (large) GridCells.Adaptive(minSize = 320.dp) else GridCells.Fixed(1),
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(if (large) 24.dp else 12.dp),
+                    contentPadding = PaddingValues(
+                        start = if (large) 24.dp else 12.dp,
+                        end = if (large) 24.dp else 12.dp,
+                        bottom = if (large) 24.dp else 12.dp
+                    ),
                     verticalArrangement = Arrangement.spacedBy(if (large) 20.dp else 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(if (large) 20.dp else 10.dp)
                 ) {
@@ -86,6 +131,7 @@ fun MedicalRecordsScreenRoot(
                     }
                 }
             }
+            // Drawn last so it overlays the list
             if (state.isLoading) {
                 Box(
                     modifier = Modifier
@@ -97,6 +143,19 @@ fun MedicalRecordsScreenRoot(
                 }
             }
         }
+    }
+    if (state.showFilterSheet) {
+        MedicalRecordFilterBottomSheet(
+            filter = state.filterDraft,
+            onDismiss = { onAction(MedicalRecordsAction.OnDismissFilters) },
+            onTypeClicked = { onAction(MedicalRecordsAction.OnTypeClicked(it)) },
+            onFromDateChanged = { onAction(MedicalRecordsAction.OnFromDateChanged(it)) },
+            onToDateChanged = { onAction(MedicalRecordsAction.OnToDateChanged(it)) },
+            onHasAttachmentsToggled = { onAction(MedicalRecordsAction.OnHasAttachmentsToggled(it)) },
+            onSortDirectionChanged = { onAction(MedicalRecordsAction.OnSortDirectionChanged(it)) },
+            onClearClicked = { onAction(MedicalRecordsAction.OnClearFiltersClicked) },
+            onApplyClicked = { onAction(MedicalRecordsAction.OnApplyFiltersClicked) }
+        )
     }
 }
 

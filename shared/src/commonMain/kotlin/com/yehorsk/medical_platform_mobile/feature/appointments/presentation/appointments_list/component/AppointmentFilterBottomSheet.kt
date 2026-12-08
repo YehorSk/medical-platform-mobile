@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
@@ -29,10 +27,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultFilterChipRow
-import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultDatePicker
+import com.yehorsk.medical_platform_mobile.core.domain.model.SortDirection
+import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultClearableDatePicker
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentStatus
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentsFilter
-import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.SortDirection
 import com.yehorsk.theme.AppTheme
 import kotlinx.datetime.LocalDate
 import medicalplatformmobile.shared.generated.resources.UiRes
@@ -44,10 +42,7 @@ import medicalplatformmobile.shared.generated.resources.appointment_status_pendi
 import medicalplatformmobile.shared.generated.resources.appointment_status_rejected
 import medicalplatformmobile.shared.generated.resources.appointment_status_unknown
 import medicalplatformmobile.shared.generated.resources.apply_filters
-import medicalplatformmobile.shared.generated.resources.calendar_month_24px
-import medicalplatformmobile.shared.generated.resources.clear_date
 import medicalplatformmobile.shared.generated.resources.clear_filters
-import medicalplatformmobile.shared.generated.resources.close_24px
 import medicalplatformmobile.shared.generated.resources.date_from
 import medicalplatformmobile.shared.generated.resources.date_range
 import medicalplatformmobile.shared.generated.resources.date_range_invalid
@@ -58,7 +53,6 @@ import medicalplatformmobile.shared.generated.resources.sort_oldest_first
 import medicalplatformmobile.shared.generated.resources.sort_order
 import medicalplatformmobile.shared.generated.resources.upcoming_only
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 // UNKNOWN is only a fallback for unexpected backend values, so it can't be filtered on
@@ -153,14 +147,14 @@ fun AppointmentFilterBottomSheetContent(
                 Spacer(modifier = Modifier.height(16.dp))
                 SectionTitle(stringResource(UiRes.string.date_range))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ClearableDateField(
+                    DefaultClearableDatePicker(
                         modifier = Modifier.weight(1f),
                         value = filter.from,
                         placeholder = stringResource(UiRes.string.date_from),
                         maxDate = filter.to,
                         onValueChange = onFromDateChanged
                     )
-                    ClearableDateField(
+                    DefaultClearableDatePicker(
                         modifier = Modifier.weight(1f),
                         value = filter.to,
                         placeholder = stringResource(UiRes.string.date_to),
@@ -229,39 +223,6 @@ private fun SectionTitle(text: String) {
         text = text
     )
     Spacer(modifier = Modifier.height(8.dp))
-}
-
-@Composable
-private fun ClearableDateField(
-    modifier: Modifier = Modifier,
-    value: LocalDate?,
-    placeholder: String,
-    minDate: LocalDate? = null,
-    maxDate: LocalDate? = null,
-    onValueChange: (LocalDate?) -> Unit
-) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.Top
-    ) {
-        DefaultDatePicker(
-            modifier = Modifier.weight(1f),
-            value = value,
-            placeholder = placeholder,
-            trailingIcon = painterResource(UiRes.drawable.calendar_month_24px),
-            minDate = minDate,
-            maxDate = maxDate,
-            onValueChange = onValueChange
-        )
-        if (value != null) {
-            IconButton(onClick = { onValueChange(null) }) {
-                Icon(
-                    painter = painterResource(UiRes.drawable.close_24px),
-                    contentDescription = stringResource(UiRes.string.clear_date)
-                )
-            }
-        }
-    }
 }
 
 private fun AppointmentStatus.label(): StringResource = when (this) {

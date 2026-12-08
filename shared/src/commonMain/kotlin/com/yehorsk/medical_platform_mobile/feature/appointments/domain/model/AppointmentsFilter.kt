@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.appointments.domain.model
 
+import com.yehorsk.medical_platform_mobile.core.domain.model.SortDirection
 import kotlinx.datetime.LocalDate
 
 data class AppointmentsFilter(
@@ -15,5 +16,3 @@ data class AppointmentsFilter(
     val hasInvalidRange: Boolean
         get() = from != null && to != null && from > to
 }
-
-enum class SortDirection { ASC, DESC }

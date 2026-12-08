@@ -5,6 +5,7 @@ import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.Result
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.CreatedMedicalRecord
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordSummary
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordsFilter
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.NewMedicalRecord
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.UploadFile
 
@@ -16,8 +17,9 @@ interface MedicalRecordService {
         files: List<UploadFile>
     ): Result<CreatedMedicalRecord, DataError.Remote>
 
-    // Records of the signed-in patient
-    suspend fun getMyMedicalRecords(
+    // Records of the signed-in patient, filtered on the server
+    suspend fun searchMyMedicalRecords(
+        filter: MedicalRecordsFilter,
         page: Int,
         size: Int
     ): Result<PagedResponseDto<MedicalRecordSummary>, DataError.Remote>

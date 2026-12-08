@@ -1,7 +1,7 @@
 package com.yehorsk.medical_platform_mobile.feature.appointments.presentation.appointments_list.viewmodel
 
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentStatus
-import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.SortDirection
+import com.yehorsk.medical_platform_mobile.core.domain.model.SortDirection
 import kotlinx.datetime.LocalDate
 
 sealed interface AppointmentsListAction {

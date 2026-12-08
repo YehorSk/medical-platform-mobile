@@ -1,18 +1,21 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.data.service
 
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.PagedResponseDto
-import com.yehorsk.medical_platform_mobile.core.data.network.get
+import com.yehorsk.medical_platform_mobile.core.data.network.post
 import com.yehorsk.medical_platform_mobile.core.data.network.postMultipart
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.Result
 import com.yehorsk.medical_platform_mobile.core.util.map
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.request.SearchMedicalRecordsRequestDto
 import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.CreateMedicalRecordResponseDto
 import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.MedicalRecordSummaryDto
 import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toCreateMedicalRecordRequestDto
 import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toCreatedMedicalRecord
 import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toMedicalRecordSummary
+import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toSearchMedicalRecordsRequestDto
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.CreatedMedicalRecord
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordSummary
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordsFilter
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.NewMedicalRecord
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.UploadFile
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.service.MedicalRecordService
@@ -68,13 +71,15 @@ class MedicalRecordServiceImpl(
             .map { it.toCreatedMedicalRecord() }
     }
 
-    override suspend fun getMyMedicalRecords(
+    override suspend fun searchMyMedicalRecords(
+        filter: MedicalRecordsFilter,
         page: Int,
         size: Int
     ): Result<PagedResponseDto<MedicalRecordSummary>, DataError.Remote> {
         // Not wrapped in ApiResponseWithData
-        return httpClient.get<PagedResponseDto<MedicalRecordSummaryDto>>(
-            route = "/medical-records/my",
+        return httpClient.post<SearchMedicalRecordsRequestDto, PagedResponseDto<MedicalRecordSummaryDto>>(
+            route = "/medical-records/my/search",
+            body = filter.toSearchMedicalRecordsRequestDto(),
             queryParams = mapOf(
                 "page" to page.coerceAtLeast(0),
                 "size" to size.coerceIn(1, 200)
