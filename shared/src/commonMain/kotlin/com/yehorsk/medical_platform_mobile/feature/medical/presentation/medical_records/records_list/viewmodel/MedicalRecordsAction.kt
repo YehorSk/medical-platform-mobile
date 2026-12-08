@@ -6,6 +6,7 @@ import kotlinx.datetime.LocalDate
 
 sealed interface MedicalRecordsAction {
     data object OnGoBackClicked : MedicalRecordsAction
+    data class OnRecordClicked(val recordId: String) : MedicalRecordsAction
     data class OnSearchTextChanged(val value: String) : MedicalRecordsAction
     data object OnFiltersClicked : MedicalRecordsAction
     data object OnDismissFilters : MedicalRecordsAction

@@ -1,7 +1,15 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.data.service
 
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.PagedResponseDto
+import com.yehorsk.medical_platform_mobile.core.data.network.UPLOAD_REQUEST_TIMEOUT_MILLIS
+import com.yehorsk.medical_platform_mobile.core.data.network.UPLOAD_SOCKET_TIMEOUT_MILLIS
+import com.yehorsk.medical_platform_mobile.core.data.network.get
+import io.ktor.client.plugins.timeout
 import com.yehorsk.medical_platform_mobile.core.data.network.post
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.MedicalRecordDetailsDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toMedicalRecordDetails
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordDetails
+import io.ktor.http.encodeURLPathPart
 import com.yehorsk.medical_platform_mobile.core.data.network.postMultipart
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.Result
@@ -93,6 +101,26 @@ class MedicalRecordServiceImpl(
                 totalElements = paged.totalElements,
                 totalPages = paged.totalPages
             )
+        }
+    }
+
+    override suspend fun getMedicalRecord(recordId: String): Result<MedicalRecordDetails, DataError.Remote> {
+        return httpClient
+            .get<MedicalRecordDetailsDto>(route = "/medical-records/${recordId.encodeURLPathPart()}")
+            .map { it.toMedicalRecordDetails() }
+    }
+
+    override suspend fun downloadAttachment(
+        recordId: String,
+        attachmentId: String
+    ): Result<ByteArray, DataError.Remote> {
+        return httpClient.get<ByteArray>(
+            route = "/medical-records/${recordId.encodeURLPathPart()}/attachments/${attachmentId.encodeURLPathPart()}"
+        ) {
+            timeout {
+                requestTimeoutMillis = UPLOAD_REQUEST_TIMEOUT_MILLIS
+                socketTimeoutMillis = UPLOAD_SOCKET_TIMEOUT_MILLIS
+            }
         }
     }
 

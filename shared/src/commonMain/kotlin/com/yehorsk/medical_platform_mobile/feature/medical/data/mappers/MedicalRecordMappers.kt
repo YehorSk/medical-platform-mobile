@@ -14,6 +14,8 @@ import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.request.Body
 import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.request.CreateMedicalRecordRequestDto
 import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.CreateMedicalRecordResponseDto
 import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.MedicalRecordAttachmentDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.MedicalRecordDetailsDto
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordDetails
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentStatus
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.BodyPartSelection
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.CreatedMedicalRecord
@@ -64,7 +66,23 @@ fun MedicalRecordSummaryDto.toMedicalRecordSummary() = MedicalRecordSummary(
     attachmentCount = attachmentCount
 )
 
-fun MedicalRecordAttachmentDto.toMedicalRecordAttachment() = MedicalRecordAttachment(
+fun MedicalRecordDetailsDto.toMedicalRecordDetails() = MedicalRecordDetails(
+    id = id,
+    title = title,
+    type = type,
+    diagnosis = diagnosis,
+    description = description,
+    recommendations = recommendations,
+    bodyParts = bodyParts.map { BodyPartSelection(part = it.bodyPart, region = it.bodyRegion) },
+    doctorId = doctorId,
+    doctorName = doctorName,
+    appointmentId = appointmentId,
+    createdAt = createdAt.toInstantOrNull(),
+    updatedAt = updatedAt?.toInstantOrNull(),
+    attachments = attachments.map { it.toMedicalRecordAttachment() }
+)
+
+fun MedicalRecordAttachmentDto.toMedicalRecordAttachment() =MedicalRecordAttachment(
     id = id,
     originalFilename = originalFilename,
     contentType = contentType,

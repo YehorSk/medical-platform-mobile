@@ -1,0 +1,19 @@
+package com.yehorsk.medical_platform_mobile.feature.medical.domain.models
+
+import kotlin.time.Instant
+
+data class MedicalRecordDetails(
+    val id: String,
+    val title: String,
+    val type: MedicalRecordType,
+    val diagnosis: String,
+    val description: String,
+    val recommendations: String,
+    val bodyParts: List<BodyPartSelection>,
+    val doctorId: String,
+    val doctorName: String,
+    val appointmentId: String?,
+    val createdAt: Instant?,
+    val updatedAt: Instant?,
+    val attachments: List<MedicalRecordAttachment>
+)

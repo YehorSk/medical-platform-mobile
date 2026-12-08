@@ -20,6 +20,7 @@ import kotlin.time.Instant
 @Composable
 fun MedicalRecordCard(
     record: MedicalRecordSummary,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val details = buildList {
@@ -34,6 +35,7 @@ fun MedicalRecordCard(
         title = record.title,
         details = details,
         timestamp = record.createdAt?.toLocalShortDisplay(),
+        onClick = onClick,
         badges = { DefaultStatusBadge(text = record.type.toDisplayName().asString()) }
     )
 }
@@ -52,7 +54,8 @@ private fun MedicalRecordCardPreview() {
                 appointmentId = "a1",
                 createdAt = Instant.parse("2026-11-18T09:30:00Z"),
                 attachmentCount = 2
-            )
+            ),
+            onClick = {}
         )
     }
 }

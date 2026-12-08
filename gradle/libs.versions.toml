@@ -34,6 +34,7 @@ lifecycleProcess = "2.11.0"
 room = "2.8.5"
 sqlite = "2.6.2"
 ksp = "2.3.14"
+nucleus-pdfium = "160.0.8193.0"
 
 
 [libraries]
@@ -118,6 +119,9 @@ androidx-lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-p
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 androidx-sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+
+# PDF
+nucleus-pdfium = { module = "dev.nucleusframework:pdfium", version.ref = "nucleus-pdfium" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

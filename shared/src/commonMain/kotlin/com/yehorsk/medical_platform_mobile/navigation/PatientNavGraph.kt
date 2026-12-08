@@ -28,6 +28,8 @@ import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.Patien
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_card.MedicalCardScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_main.MedicalMainDestination
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_main.MedicalMainScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.attachment_viewer.AttachmentViewerScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_details.MedicalRecordDetailsScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.MedicalRecordsScreen
 import com.yehorsk.medical_platform_mobile.feature.notifications.presentation.notifications.NotificationsScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.ProfileScreen
@@ -293,6 +295,37 @@ fun NavGraphBuilder.patientNavGraph(
         }
         composable<Screen.PatientMedicalRecords>{
             MedicalRecordsScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                },
+                onRecordClicked = { recordId ->
+                    navController.navigate(Screen.PatientMedicalRecordDetails(recordId))
+                }
+            )
+        }
+        composable<Screen.PatientMedicalRecordDetails>{
+            MedicalRecordDetailsScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                },
+                onOpenAttachment = { recordId, attachment ->
+                    navController.navigate(
+                        Screen.PatientAttachmentViewer(
+                            recordId = recordId,
+                            attachmentId = attachment.id,
+                            fileName = attachment.originalFilename,
+                            contentType = attachment.contentType.orEmpty()
+                        )
+                    )
+                }
+            )
+        }
+        composable<Screen.PatientAttachmentViewer>{
+            AttachmentViewerScreen(
                 modifier = modifier
                     .fillMaxSize(),
                 onGoBackClicked = {

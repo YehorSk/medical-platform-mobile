@@ -67,6 +67,7 @@ class MedicalRecordsViewModel(
     fun onAction(action: MedicalRecordsAction) {
         when (action) {
             MedicalRecordsAction.OnGoBackClicked -> {}
+            is MedicalRecordsAction.OnRecordClicked -> {}
             is MedicalRecordsAction.OnSearchTextChanged -> _uiState.update {
                 it.copy(filter = it.filter.copy(search = action.value))
             }

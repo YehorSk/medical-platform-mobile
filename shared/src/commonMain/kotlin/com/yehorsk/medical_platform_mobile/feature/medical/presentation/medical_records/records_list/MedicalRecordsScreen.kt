@@ -53,6 +53,7 @@ fun MedicalRecordsScreen(
     modifier: Modifier = Modifier,
     viewModel: MedicalRecordsViewModel = koinViewModel(),
     onGoBackClicked: () -> Unit,
+    onRecordClicked: (String) -> Unit,
 ){
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -62,6 +63,7 @@ fun MedicalRecordsScreen(
         onAction = { action ->
             when (action) {
                 MedicalRecordsAction.OnGoBackClicked -> onGoBackClicked()
+                is MedicalRecordsAction.OnRecordClicked -> onRecordClicked(action.recordId)
                 else -> viewModel.onAction(action)
             }
         }
@@ -127,7 +129,10 @@ fun MedicalRecordsScreenRoot(
                     horizontalArrangement = Arrangement.spacedBy(if (large) 20.dp else 10.dp)
                 ) {
                     items(state.records, key = { it.id }) { record ->
-                        MedicalRecordCard(record = record)
+                        MedicalRecordCard(
+                            record = record,
+                            onClick = { onAction(MedicalRecordsAction.OnRecordClicked(record.id)) }
+                        )
                     }
                 }
             }

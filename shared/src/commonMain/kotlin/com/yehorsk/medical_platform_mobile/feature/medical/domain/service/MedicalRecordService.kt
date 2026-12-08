@@ -4,6 +4,7 @@ import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.PagedR
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.Result
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.CreatedMedicalRecord
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordDetails
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordSummary
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordsFilter
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.NewMedicalRecord
@@ -23,5 +24,9 @@ interface MedicalRecordService {
         page: Int,
         size: Int
     ): Result<PagedResponseDto<MedicalRecordSummary>, DataError.Remote>
+
+    suspend fun getMedicalRecord(recordId: String): Result<MedicalRecordDetails, DataError.Remote>
+
+    suspend fun downloadAttachment(recordId: String, attachmentId: String): Result<ByteArray, DataError.Remote>
 
 }

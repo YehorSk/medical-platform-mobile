@@ -496,4 +496,20 @@
     <string name="filter_medical_records">Filter records</string>
     <string name="with_attachments_only">With attachments only</string>
 
+    <string name="medical_record">Medical Record</string>
+    <string name="record_description">Description</string>
+    <string name="record_created_at">Created: %1$s</string>
+    <string name="record_updated_at">Updated: %1$s</string>
+    <string name="record_not_specified">Not specified</string>
+    <string name="record_no_attachments">No attachments</string>
+    <string name="record_not_found">Medical record couldn\'t be loaded</string>
+    <string name="attachment_preview_unsupported">Preview isn\'t available for this file type</string>
+    <string name="attachment_open_failed">This file couldn\'t be opened</string>
+    <string name="attachment_status_available">Available</string>
+    <string name="attachment_status_pending_scan">Scanning</string>
+    <string name="attachment_status_infected">Infected</string>
+    <string name="attachment_status_scan_failed">Scan failed</string>
+    <string name="attachment_status_upload_failed">Upload failed</string>
+    <string name="attachment_status_unknown">Unavailable</string>
+
 </resources>
