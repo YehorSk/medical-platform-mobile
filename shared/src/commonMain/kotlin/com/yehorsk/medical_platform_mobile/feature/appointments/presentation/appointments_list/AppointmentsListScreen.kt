@@ -223,7 +223,6 @@ fun AppointmentsListScreenRoot(
     }
 }
 
-// Plain icon sized like AppTopBar's back button, with a dot when filters are active
 @Composable
 private fun TopBarFilterButton(
     isActive: Boolean,

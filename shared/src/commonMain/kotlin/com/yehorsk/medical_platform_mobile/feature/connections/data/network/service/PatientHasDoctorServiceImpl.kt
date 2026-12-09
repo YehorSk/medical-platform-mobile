@@ -3,7 +3,13 @@ package com.yehorsk.medical_platform_mobile.feature.connections.data.network.ser
 import com.yehorsk.medical_platform_mobile.core.data.mappers.toPatientHasDoctor
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.ApiResponseWithData
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.PatientHasDoctorDto
-import com.yehorsk.medical_platform_mobile.core.data.network.get
+import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.PagedResponseDto
+import com.yehorsk.medical_platform_mobile.feature.connections.data.network.dto.mappers.toDomain
+import com.yehorsk.medical_platform_mobile.feature.connections.data.network.dto.mappers.toDto
+import com.yehorsk.medical_platform_mobile.feature.connections.data.network.dto.request.GetMyPatientsWithFilterDto
+import com.yehorsk.medical_platform_mobile.feature.connections.data.network.dto.response.MyPatientSummaryDto
+import com.yehorsk.medical_platform_mobile.feature.connections.domain.models.request.GetMyPatientsWithFilter
+import com.yehorsk.medical_platform_mobile.feature.connections.domain.models.response.MyPatientSummary
 import com.yehorsk.medical_platform_mobile.core.domain.model.PatientHasDoctor
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.Result
@@ -37,18 +43,25 @@ class PatientHasDoctorServiceImpl(
         return requestOrUpdateAccess("/patient-doctor-access/revoke", request)
     }
 
-//    override suspend fun getMyPatients(): Result<ApiResponseWithData<List<PatientHasDoctorWithoutDoctor>>, DataError.Remote> {
-//        return httpClient.get<ApiResponseWithData<List<PatientHasDoctorWithoutDoctorResponse>>>(
-//            route = "/patient-doctor-access/my-patients"
-//        ).map { response ->
-//            ApiResponseWithData(
-//                data = response.data.map {
-//                    it.toDomain()
-//                },
-//                message = response.message
-//            )
-//        }
-//    }
+    override suspend fun searchMyPatients(request: GetMyPatientsWithFilter, page: Int, size: Int): Result<PagedResponseDto<MyPatientSummary>, DataError.Remote> {
+        return httpClient.post<GetMyPatientsWithFilterDto, PagedResponseDto<MyPatientSummaryDto>>(
+            route = "/patient-doctor-access/my-patients/search",
+            body = request.toDto(),
+            queryParams = mapOf(
+                "page" to page,
+                "size" to size
+            )
+        ).map { response ->
+            PagedResponseDto(
+                content = response.content.map { it.toDomain() },
+                page = response.page,
+                size = response.size,
+                totalElements = response.totalElements,
+                totalPages = response.totalPages,
+                hasNext = response.hasNext
+            )
+        }
+    }
 
     private suspend fun requestOrUpdateAccess(route: String, request: UserOrResIdRequest): Result<ApiResponseWithData<PatientHasDoctor>, DataError.Remote> {
         return httpClient.post<UserOrResIdRequest, ApiResponseWithData<PatientHasDoctorDto>>(

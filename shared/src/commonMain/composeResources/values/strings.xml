@@ -496,6 +496,14 @@
     <string name="filter_medical_records">Filter records</string>
     <string name="with_attachments_only">With attachments only</string>
 
+    <string name="search_patients">Search patients by name</string>
+    <string name="filter_patients">Filter patients</string>
+    <string name="date_of_birth_range">Date of birth</string>
+    <string name="sort_name_asc">A–Z</string>
+    <string name="sort_name_desc">Z–A</string>
+    <string name="my_patients_empty">You have no patients yet</string>
+    <string name="my_patients_no_results">No patients match your search or filters</string>
+
     <string name="medical_record">Medical Record</string>
     <string name="record_description">Description</string>
     <string name="record_created_at">Created: %1$s</string>

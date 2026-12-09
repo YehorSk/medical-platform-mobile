@@ -1,8 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.connections.presentation.find_patient.component
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,7 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -19,23 +18,30 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.response.MedicalCardPatient
+import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Gender
+import com.yehorsk.medical_platform_mobile.feature.connections.domain.models.response.MyPatientSummary
+import com.yehorsk.theme.AppTheme
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.arrow_forward_ios_24px
 import org.jetbrains.compose.resources.painterResource
+import kotlin.time.Instant
 
 @Composable
 fun PatientCard(
-    patient: MedicalCardPatient,
+    patient: MyPatientSummary,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
     ) {
         Row(
             modifier = Modifier
@@ -43,7 +49,6 @@ fun PatientCard(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-
             Surface(
                 modifier = Modifier.size(48.dp),
                 shape = CircleShape,
@@ -51,7 +56,7 @@ fun PatientCard(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
-                        text = "${patient.firstName.first()}${patient.lastName.first()}",
+                        text = "${patient.firstName.firstOrNull() ?: ""}${patient.lastName.firstOrNull() ?: ""}",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold
@@ -61,16 +66,15 @@ fun PatientCard(
 
             Spacer(Modifier.width(16.dp))
 
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = "${patient.title} ${patient.firstName} ${patient.lastName}".trim(),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+            Text(
+                modifier = Modifier.weight(1f),
+                text = "${patient.title} ${patient.firstName} ${patient.lastName}".trim(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
 
             Icon(
                 painter = painterResource(UiRes.drawable.arrow_forward_ios_24px),
@@ -78,20 +82,23 @@ fun PatientCard(
                 tint = MaterialTheme.colorScheme.outline
             )
         }
-        HorizontalDivider()
     }
 }
 
 @Preview(showBackground = true)
 @Composable
 fun PatientCardPreview() {
-    MaterialTheme {
+    AppTheme {
         PatientCard(
-            patient = MedicalCardPatient(
-                id = "",
+            patient = MyPatientSummary(
+                relationId = "",
+                patientId = "",
+                title = "Bc.",
                 firstName = "John",
                 lastName = "Doe",
-                title = "Bc."
+                dateOfBirth = null,
+                gender = Gender.MALE,
+                accessSince = Instant.fromEpochMilliseconds(0)
             ),
             onClick = {},
         )
