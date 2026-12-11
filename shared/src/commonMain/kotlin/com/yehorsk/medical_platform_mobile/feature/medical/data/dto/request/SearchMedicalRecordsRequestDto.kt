@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 // All fields optional; from/to are ISO-8601 instants
 @Serializable
 data class SearchMedicalRecordsRequestDto(
+    val patientId: String? = null,
     val search: String? = null,
     val types: List<MedicalRecordType>? = null,
     val doctorId: String? = null,

@@ -3,7 +3,9 @@ package com.yehorsk.medical_platform_mobile.feature.medical.domain.service
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.PagedResponseDto
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.Result
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentsFilter
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.CreatedMedicalRecord
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.PatientAttachment
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordDetails
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordSummary
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordsFilter
@@ -18,12 +20,19 @@ interface MedicalRecordService {
         files: List<UploadFile>
     ): Result<CreatedMedicalRecord, DataError.Remote>
 
-    // Records of the signed-in patient, filtered on the server
-    suspend fun searchMyMedicalRecords(
+    suspend fun searchMedicalRecords(
         filter: MedicalRecordsFilter,
+        patientId: String?,
         page: Int,
         size: Int
     ): Result<PagedResponseDto<MedicalRecordSummary>, DataError.Remote>
+
+    suspend fun searchAttachments(
+        filter: AttachmentsFilter,
+        patientId: String?,
+        page: Int,
+        size: Int
+    ): Result<PagedResponseDto<PatientAttachment>, DataError.Remote>
 
     suspend fun getMedicalRecord(recordId: String): Result<MedicalRecordDetails, DataError.Remote>
 

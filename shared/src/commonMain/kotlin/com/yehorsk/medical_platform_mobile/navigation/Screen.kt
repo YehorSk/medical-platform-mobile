@@ -54,11 +54,36 @@ sealed interface Screen {
 
     @Serializable data object PatientMedicalRecords: Screen
 
+    @Serializable data object PatientMyFiles: Screen
+
     @Serializable data class PatientMedicalRecordDetails(
         val recordId: String
     ): Screen
 
     @Serializable data class PatientAttachmentViewer(
+        val recordId: String,
+        val attachmentId: String,
+        val fileName: String,
+        val contentType: String
+    ): Screen
+
+    @Serializable data class DoctorPatientMedicalCard(
+        val patientId: String
+    ): Screen
+
+    @Serializable data class DoctorPatientMedicalRecords(
+        val patientId: String
+    ): Screen
+
+    @Serializable data class DoctorPatientMedicalFiles(
+        val patientId: String
+    ): Screen
+
+    @Serializable data class DoctorMedicalRecordDetails(
+        val recordId: String
+    ): Screen
+
+    @Serializable data class DoctorAttachmentViewer(
         val recordId: String,
         val attachmentId: String,
         val fileName: String,

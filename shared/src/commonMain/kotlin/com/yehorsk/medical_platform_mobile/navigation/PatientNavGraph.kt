@@ -29,6 +29,7 @@ import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_main.MedicalMainDestination
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_main.MedicalMainScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.attachment_viewer.AttachmentViewerScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.medical_files.MedicalFilesScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_details.MedicalRecordDetailsScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.MedicalRecordsScreen
 import com.yehorsk.medical_platform_mobile.feature.notifications.presentation.notifications.NotificationsScreen
@@ -36,6 +37,9 @@ import com.yehorsk.medical_platform_mobile.feature.settings.presentation.Profile
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.SettingsScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.account_activity.AccountActivityScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.update_password.UpdatePasswordScreen
+import medicalplatformmobile.shared.generated.resources.UiRes
+import medicalplatformmobile.shared.generated.resources.my_files
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -84,6 +88,7 @@ fun NavGraphBuilder.patientNavGraph(
                         MedicalMainDestination.Back -> navController.popBackStack()
                         MedicalMainDestination.MedicalCard -> navController.navigate(Screen.PatientMedicalCard)
                         MedicalMainDestination.MedicalRecords -> navController.navigate(Screen.PatientMedicalRecords)
+                        MedicalMainDestination.MyFiles -> navController.navigate(Screen.PatientMyFiles)
                     }
                 },
                 role = UserRole.PATIENT
@@ -319,6 +324,26 @@ fun NavGraphBuilder.patientNavGraph(
                             attachmentId = attachment.id,
                             fileName = attachment.originalFilename,
                             contentType = attachment.contentType.orEmpty()
+                        )
+                    )
+                }
+            )
+        }
+        composable<Screen.PatientMyFiles>{
+            MedicalFilesScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                title = stringResource(UiRes.string.my_files),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                },
+                onOpenFile = { file ->
+                    navController.navigate(
+                        Screen.PatientAttachmentViewer(
+                            recordId = file.recordId,
+                            attachmentId = file.id,
+                            fileName = file.originalFilename,
+                            contentType = file.contentType
                         )
                     )
                 }

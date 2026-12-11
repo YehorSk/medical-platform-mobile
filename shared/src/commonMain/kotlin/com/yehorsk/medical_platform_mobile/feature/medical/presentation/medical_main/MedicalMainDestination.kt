@@ -6,6 +6,8 @@ sealed interface MedicalMainDestination {
 
     data object MedicalCard: MedicalMainDestination
 
+    data object MyFiles: MedicalMainDestination
+
     data object Back: MedicalMainDestination
 
 }

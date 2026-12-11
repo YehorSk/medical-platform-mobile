@@ -520,4 +520,22 @@
     <string name="attachment_status_upload_failed">Upload failed</string>
     <string name="attachment_status_unknown">Unavailable</string>
 
+    <string name="my_files">My Files</string>
+    <string name="my_files_empty">No files yet</string>
+    <string name="my_files_no_results">No files match your search or filters</string>
+    <string name="search_files">Search by file name or record</string>
+    <string name="filter_files">Filter files</string>
+    <string name="file_type">File type</string>
+    <string name="file_status">Status</string>
+    <string name="attachment_kind_image">Image</string>
+    <string name="attachment_kind_pdf">PDF</string>
+    <string name="attachment_kind_dicom">DICOM</string>
+    <string name="attachment_kind_text">Text</string>
+    <string name="attachment_kind_other">Other</string>
+
+    <string name="medical_files">Medical Files</string>
+    <string name="patient_medical_records_subtitle">Diagnoses, visits and notes</string>
+    <string name="patient_medical_files_subtitle">Attachments from all records</string>
+    <string name="medical_card_not_found">Medical card couldn\'t be loaded</string>
+
 </resources>

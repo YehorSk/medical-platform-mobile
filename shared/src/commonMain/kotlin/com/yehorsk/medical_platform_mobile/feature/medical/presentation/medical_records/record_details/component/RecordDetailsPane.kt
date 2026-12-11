@@ -19,6 +19,8 @@ import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.Attachm
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordAttachment
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordDetails
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordType
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.AttachmentCard
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.toFileSize
 import com.yehorsk.medical_platform_mobile.util.toDisplayName
 import com.yehorsk.medical_platform_mobile.util.toIcon
 import com.yehorsk.medical_platform_mobile.util.toLocalShortDisplay
@@ -91,8 +93,10 @@ fun RecordDetailsPane(
             )
         } else {
             record.attachments.forEach { attachment ->
-                RecordAttachmentItem(
-                    attachment = attachment,
+                AttachmentCard(
+                    fileName = attachment.originalFilename,
+                    status = attachment.status,
+                    details = listOfNotNull(attachment.sizeBytes?.toFileSize()),
                     onClick = { onAttachmentClicked(attachment) }
                 )
             }

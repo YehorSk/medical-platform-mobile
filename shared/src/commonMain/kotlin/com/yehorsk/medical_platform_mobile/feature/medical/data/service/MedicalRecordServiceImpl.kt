@@ -27,6 +27,12 @@ import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.Medical
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.NewMedicalRecord
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.UploadFile
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.service.MedicalRecordService
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.request.SearchAttachmentsRequestDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.PatientAttachmentDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toPatientAttachment
+import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toSearchAttachmentsRequestDto
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentsFilter
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.PatientAttachment
 import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.InputProvider
 import io.ktor.client.request.forms.formData
@@ -79,15 +85,16 @@ class MedicalRecordServiceImpl(
             .map { it.toCreatedMedicalRecord() }
     }
 
-    override suspend fun searchMyMedicalRecords(
+    override suspend fun searchMedicalRecords(
         filter: MedicalRecordsFilter,
+        patientId: String?,
         page: Int,
         size: Int
     ): Result<PagedResponseDto<MedicalRecordSummary>, DataError.Remote> {
         // Not wrapped in ApiResponseWithData
         return httpClient.post<SearchMedicalRecordsRequestDto, PagedResponseDto<MedicalRecordSummaryDto>>(
-            route = "/medical-records/my/search",
-            body = filter.toSearchMedicalRecordsRequestDto(),
+            route = "/medical-records/search",
+            body = filter.toSearchMedicalRecordsRequestDto(patientId = patientId),
             queryParams = mapOf(
                 "page" to page.coerceAtLeast(0),
                 "size" to size.coerceIn(1, 200)
@@ -95,6 +102,31 @@ class MedicalRecordServiceImpl(
         ).map { paged ->
             PagedResponseDto(
                 content = paged.content.map { it.toMedicalRecordSummary() },
+                page = paged.page,
+                size = paged.size,
+                hasNext = paged.hasNext,
+                totalElements = paged.totalElements,
+                totalPages = paged.totalPages
+            )
+        }
+    }
+
+    override suspend fun searchAttachments(
+        filter: AttachmentsFilter,
+        patientId: String?,
+        page: Int,
+        size: Int
+    ): Result<PagedResponseDto<PatientAttachment>, DataError.Remote> {
+        return httpClient.post<SearchAttachmentsRequestDto, PagedResponseDto<PatientAttachmentDto>>(
+            route = "/medical-records/attachments/search",
+            body = filter.toSearchAttachmentsRequestDto(patientId = patientId),
+            queryParams = mapOf(
+                "page" to page.coerceAtLeast(0),
+                "size" to size.coerceIn(1, 200)
+            )
+        ).map { paged ->
+            PagedResponseDto(
+                content = paged.content.map { it.toPatientAttachment() },
                 page = paged.page,
                 size = paged.size,
                 hasNext = paged.hasNext,
@@ -124,7 +156,6 @@ class MedicalRecordServiceImpl(
         }
     }
 
-    // Control characters (CR/LF etc.) in a filename would break the part headers
-    private fun String.toSafeFilename(): String =
+     private fun String.toSafeFilename(): String =
         map { if (it.isISOControl()) '_' else it }.joinToString("").ifBlank { "file" }
 }

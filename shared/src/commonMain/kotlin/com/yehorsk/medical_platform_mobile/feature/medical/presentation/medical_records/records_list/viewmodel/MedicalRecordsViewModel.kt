@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yehorsk.medical_platform_mobile.core.data.network.ConnectivityObserver
@@ -30,8 +31,11 @@ import kotlin.time.Duration.Companion.seconds
 class MedicalRecordsViewModel(
     private val medicalRecordService: MedicalRecordService,
     private val mainLogger: MainLogger,
-    private val connectivityObserver: ConnectivityObserver
+    private val connectivityObserver: ConnectivityObserver,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
+
+    private val patientId = savedStateHandle.get<String>("patientId")?.takeIf { it.isNotBlank() }
 
     private var hasLoadedInitialData = false
     private var loadJob: Job? = null
@@ -125,8 +129,9 @@ class MedicalRecordsViewModel(
         loadJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             medicalRecordService
-                .searchMyMedicalRecords(
+                .searchMedicalRecords(
                     filter = _uiState.value.filter,
+                    patientId = patientId,
                     page = 0,
                     size = MAX_ITEMS
                 )

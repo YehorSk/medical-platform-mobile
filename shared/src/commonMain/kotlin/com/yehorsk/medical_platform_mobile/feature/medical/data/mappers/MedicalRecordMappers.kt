@@ -21,6 +21,11 @@ import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.BodyPar
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.CreatedMedicalRecord
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordAttachment
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.NewMedicalRecord
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.request.SearchAttachmentsRequestDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.PatientAttachmentDto
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentKind
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentsFilter
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.PatientAttachment
 
 fun NewMedicalRecord.toCreateMedicalRecordRequestDto() = CreateMedicalRecordRequestDto(
     appointmentId = appointmentId,
@@ -45,8 +50,10 @@ fun CreateMedicalRecordResponseDto.toCreatedMedicalRecord() = CreatedMedicalReco
 
 // Dates are whole days in the device's time zone: from = start of day, to = end of day
 fun MedicalRecordsFilter.toSearchMedicalRecordsRequestDto(
+    patientId: String? = null,
     timeZone: TimeZone = TimeZone.currentSystemDefault()
 ) = SearchMedicalRecordsRequestDto(
+    patientId = patientId,
     search = search.trim().ifBlank { null },
     types = types.toList().ifEmpty { null },
     from = from?.atStartOfDayIn(timeZone)?.toString(),
@@ -87,6 +94,39 @@ fun MedicalRecordAttachmentDto.toMedicalRecordAttachment() =MedicalRecordAttachm
     originalFilename = originalFilename,
     contentType = contentType,
     sizeBytes = sizeBytes,
-    status = AttachmentStatus.entries.firstOrNull { it.name == status } ?: AttachmentStatus.UNKNOWN,
+    status = status.toAttachmentStatus(),
     virusName = virusName
 )
+
+fun AttachmentsFilter.toSearchAttachmentsRequestDto(
+    patientId: String? = null,
+    timeZone: TimeZone = TimeZone.currentSystemDefault()
+) = SearchAttachmentsRequestDto(
+    patientId = patientId,
+    search = search.trim().ifBlank { null },
+    recordTypes = recordTypes.toList().ifEmpty { null },
+    kinds = kinds.filter { it != AttachmentKind.UNKNOWN }.map { it.name }.ifEmpty { null },
+    statuses = statuses.filter { it != AttachmentStatus.UNKNOWN }.map { it.name }.ifEmpty { null },
+    from = from?.atStartOfDayIn(timeZone)?.toString(),
+    to = to?.plus(1, DateTimeUnit.DAY)?.atStartOfDayIn(timeZone)?.minus(1.milliseconds)?.toString(),
+    sortDirection = sortDirection.name
+)
+
+fun PatientAttachmentDto.toPatientAttachment() = PatientAttachment(
+    id = id,
+    originalFilename = originalFilename,
+    contentType = contentType,
+    kind = AttachmentKind.entries.firstOrNull { it.name == kind } ?: AttachmentKind.UNKNOWN,
+    sizeBytes = sizeBytes,
+    status = status.toAttachmentStatus(),
+    createdAt = createdAt.toInstantOrNull(),
+    recordId = recordId,
+    recordTitle = recordTitle,
+    recordType = recordType,
+    recordCreatedAt = recordCreatedAt.toInstantOrNull(),
+    doctorId = doctorId,
+    doctorName = doctorName
+)
+
+private fun String.toAttachmentStatus() =
+    AttachmentStatus.entries.firstOrNull { it.name == this } ?: AttachmentStatus.UNKNOWN

@@ -21,7 +21,15 @@ import com.yehorsk.medical_platform_mobile.feature.connections.presentation.find
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.main.ConnectionsMainScreen
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.main.navigation.ConnectionsMainDestination
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.DoctorDashboardScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.attachment_viewer.AttachmentViewerScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.create_medical_record.CreateMedicalRecordScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.medical_files.MedicalFilesScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_details.MedicalRecordDetailsScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.MedicalRecordsScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.patient_medical_card.PatientMedicalCardScreen
+import medicalplatformmobile.shared.generated.resources.UiRes
+import medicalplatformmobile.shared.generated.resources.medical_files
+import org.jetbrains.compose.resources.stringResource
 import com.yehorsk.medical_platform_mobile.feature.notifications.presentation.notifications.NotificationsScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.SettingsScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.account_activity.AccountActivityScreen
@@ -102,10 +110,88 @@ fun NavGraphBuilder.doctorNavGraph(
             FindPatientScreen(
                 modifier = modifier
                     .fillMaxSize(),
-                onPatientClicked = {},
+                onPatientClicked = { patientId ->
+                    navController.navigate(Screen.DoctorPatientMedicalCard(patientId))
+                },
                 goBack = {
                     navController.popBackStack()
                 },
+            )
+        }
+        composable<Screen.DoctorPatientMedicalCard> { backStackEntry ->
+            val args = backStackEntry.toRoute<Screen.DoctorPatientMedicalCard>()
+            PatientMedicalCardScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                },
+                onMedicalRecordsClicked = {
+                    navController.navigate(Screen.DoctorPatientMedicalRecords(args.patientId))
+                },
+                onMedicalFilesClicked = {
+                    navController.navigate(Screen.DoctorPatientMedicalFiles(args.patientId))
+                }
+            )
+        }
+        composable<Screen.DoctorPatientMedicalRecords> {
+            MedicalRecordsScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                },
+                onRecordClicked = { recordId ->
+                    navController.navigate(Screen.DoctorMedicalRecordDetails(recordId))
+                }
+            )
+        }
+        composable<Screen.DoctorMedicalRecordDetails> {
+            MedicalRecordDetailsScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                },
+                onOpenAttachment = { recordId, attachment ->
+                    navController.navigate(
+                        Screen.DoctorAttachmentViewer(
+                            recordId = recordId,
+                            attachmentId = attachment.id,
+                            fileName = attachment.originalFilename,
+                            contentType = attachment.contentType.orEmpty()
+                        )
+                    )
+                }
+            )
+        }
+        composable<Screen.DoctorAttachmentViewer> {
+            AttachmentViewerScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable<Screen.DoctorPatientMedicalFiles> {
+            MedicalFilesScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                title = stringResource(UiRes.string.medical_files),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                },
+                onOpenFile = { file ->
+                    navController.navigate(
+                        Screen.DoctorAttachmentViewer(
+                            recordId = file.recordId,
+                            attachmentId = file.id,
+                            fileName = file.originalFilename,
+                            contentType = file.contentType
+                        )
+                    )
+                }
             )
         }
         composable<Screen.Settings> {

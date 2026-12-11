@@ -1,15 +1,21 @@
-package com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_details.component
+package com.yehorsk.medical_platform_mobile.feature.medical.presentation.common
 
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.yehorsk.medical_platform_mobile.core.ui.components.cards.DefaultActivityCard
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultStatusBadge
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentKind
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentStatus
-import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordAttachment
 import com.yehorsk.theme.AppTheme
 import medicalplatformmobile.shared.generated.resources.UiRes
+import medicalplatformmobile.shared.generated.resources.attachment_kind_dicom
+import medicalplatformmobile.shared.generated.resources.attachment_kind_image
+import medicalplatformmobile.shared.generated.resources.attachment_kind_other
+import medicalplatformmobile.shared.generated.resources.attachment_kind_pdf
+import medicalplatformmobile.shared.generated.resources.attachment_kind_text
 import medicalplatformmobile.shared.generated.resources.attachment_status_available
 import medicalplatformmobile.shared.generated.resources.attachment_status_infected
 import medicalplatformmobile.shared.generated.resources.attachment_status_pending_scan
@@ -22,25 +28,26 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun RecordAttachmentItem(
-    attachment: MedicalRecordAttachment,
+fun AttachmentCard(
+    fileName: String,
+    status: AttachmentStatus,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    details: List<String> = emptyList(),
+    timestamp: String? = null,
+    extraBadges: @Composable RowScope.() -> Unit = {}
 ) {
-    val isProblem = attachment.status in setOf(
-        AttachmentStatus.INFECTED,
-        AttachmentStatus.SCAN_FAILED,
-        AttachmentStatus.UPLOAD_FAILED
-    )
+    val isProblem = status.isProblem
     DefaultActivityCard(
         modifier = modifier,
         icon = painterResource(UiRes.drawable.files_24px),
-        title = attachment.originalFilename,
-        details = listOfNotNull(attachment.sizeBytes?.toFileSize()),
+        title = fileName,
+        details = details,
+        timestamp = timestamp,
         highlighted = isProblem,
         onClick = onClick,
         badges = {
-            val label = stringResource(attachment.status.toLabel())
+            val label = stringResource(status.toLabel())
             if (isProblem) {
                 DefaultStatusBadge(
                     text = label,
@@ -50,11 +57,17 @@ fun RecordAttachmentItem(
             } else {
                 DefaultStatusBadge(text = label)
             }
+            extraBadges()
         }
     )
 }
 
-private fun AttachmentStatus.toLabel(): StringResource = when (this) {
+val AttachmentStatus.isProblem: Boolean
+    get() = this == AttachmentStatus.INFECTED ||
+        this == AttachmentStatus.SCAN_FAILED ||
+        this == AttachmentStatus.UPLOAD_FAILED
+
+fun AttachmentStatus.toLabel(): StringResource = when (this) {
     AttachmentStatus.AVAILABLE -> UiRes.string.attachment_status_available
     AttachmentStatus.PENDING_SCAN -> UiRes.string.attachment_status_pending_scan
     AttachmentStatus.INFECTED -> UiRes.string.attachment_status_infected
@@ -63,7 +76,15 @@ private fun AttachmentStatus.toLabel(): StringResource = when (this) {
     AttachmentStatus.UNKNOWN -> UiRes.string.attachment_status_unknown
 }
 
-private fun Long.toFileSize(): String = when {
+fun AttachmentKind.toLabel(): StringResource = when (this) {
+    AttachmentKind.IMAGE -> UiRes.string.attachment_kind_image
+    AttachmentKind.PDF -> UiRes.string.attachment_kind_pdf
+    AttachmentKind.DICOM -> UiRes.string.attachment_kind_dicom
+    AttachmentKind.TEXT -> UiRes.string.attachment_kind_text
+    AttachmentKind.UNKNOWN -> UiRes.string.attachment_kind_other
+}
+
+fun Long.toFileSize(): String = when {
     this < 1024 -> "$this B"
     this < 1024 * 1024 -> "${this / 1024} KB"
     else -> "${this * 10 / (1024 * 1024) / 10.0} MB"
@@ -71,17 +92,12 @@ private fun Long.toFileSize(): String = when {
 
 @Preview
 @Composable
-private fun RecordAttachmentItemPreview() {
+private fun AttachmentCardPreview() {
     AppTheme {
-        RecordAttachmentItem(
-            attachment = MedicalRecordAttachment(
-                id = "1",
-                originalFilename = "blood_test.pdf",
-                contentType = "application/pdf",
-                sizeBytes = 254_000,
-                status = AttachmentStatus.PENDING_SCAN,
-                virusName = null
-            ),
+        AttachmentCard(
+            fileName = "blood_test.pdf",
+            status = AttachmentStatus.PENDING_SCAN,
+            details = listOf(254_000L.toFileSize()),
             onClick = {}
         )
     }
