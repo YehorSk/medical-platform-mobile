@@ -224,6 +224,9 @@ fun NavGraphBuilder.patientNavGraph(
                 viewModel = viewModel,
                 onBookAppointmentClicked = {
                     navController.navigate(Screen.BookAppointment(doctorId = it.id))
+                },
+                onOpenChatClicked = { conversationId ->
+                    navController.navigate(Screen.ChatDetails(conversationId))
                 }
             )
         }

@@ -96,7 +96,8 @@ fun PatientHasDoctorDto.toPatientHasDoctor() = PatientHasDoctor(
 
 fun DoctorDetailsResponseDto.toDoctorDetailsResponse() = DoctorDetailsResponse(
     doctor = doctor.toDoctor(),
-    access = access?.toPatientHasDoctor()
+    access = access?.toPatientHasDoctor(),
+    conversationId = conversationId
 )
 
 fun DayScheduleResponseDto.toSchedule() = DaySchedule(

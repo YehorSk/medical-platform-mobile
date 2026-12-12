@@ -4,6 +4,7 @@ import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.websocket.WebSocketException
 import io.ktor.network.sockets.SocketTimeoutException
 import kotlinx.io.EOFException
+import kotlinx.io.IOException
 import java.net.SocketException
 import java.net.UnknownHostException
 import javax.net.ssl.SSLException
@@ -28,11 +29,9 @@ actual class ConnectionErrorHandler {
 
     actual fun isRetriableError(cause: Throwable): Boolean {
         return when (cause) {
-            is SocketTimeoutException,
-            is WebSocketException,
-            is SocketException,
-            is UnknownHostException,
-            is EOFException -> true
+            is SSLException -> false
+            is IOException,
+            is WebSocketException -> true
             else -> false
         }
     }

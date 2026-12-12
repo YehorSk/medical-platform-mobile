@@ -23,7 +23,7 @@ class DoctorServiceImpl(
     private val httpClient: HttpClient
 ): DoctorService {
 
-    override suspend fun getDoctors(request: GetDoctorsWithFilter, page: Int, size: Int): Result<PagedResponseDto<Doctor>, DataError.Remote> {
+    override suspend fun getDoctors(request:  GetDoctorsWithFilter, page: Int, size: Int): Result<PagedResponseDto<Doctor>, DataError.Remote> {
         return httpClient.post<GetDoctorsWithFilterDto, PagedResponseDto<DoctorResponseDto>>(
             body = request.toGetDoctorsWithFilterDto(),
             route = "/doctors/search",

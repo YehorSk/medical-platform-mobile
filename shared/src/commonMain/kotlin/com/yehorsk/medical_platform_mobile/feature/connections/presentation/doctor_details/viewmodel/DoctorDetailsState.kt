@@ -9,6 +9,7 @@ data class DoctorDetailsState(
     val doctorId: String = "",
     val doctorDetails: Doctor? = null,
     val patientAccess: PatientHasDoctor? = null,
+    val conversationId: String? = null,
     val isConnected: Boolean = true,
     val showGrantConfirmation: Boolean = false
 )

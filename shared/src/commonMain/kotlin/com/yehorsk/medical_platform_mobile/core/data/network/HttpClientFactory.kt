@@ -55,7 +55,6 @@ class HttpClientFactory(
                     }
                 }
                 level = LogLevel.ALL
-                // Multipart uploads carry medical files (up to 100 MB); don't log them
                 filter { request -> request.body !is MultiPartFormDataContent }
             }
             install(WebSockets) {
@@ -80,11 +79,10 @@ class HttpClientFactory(
                             }
                     }
                     sendWithoutRequest { request ->
-                        !request.url.encodedPath.contains("auth/") &&
-                                !request.url.encodedPath.contains("/ws/")
+                        !isPublicRoute(request.url.encodedPath)
                     }
                     refreshTokens {
-                        if(response.request.url.encodedPath.contains("auth/")) {
+                        if(isPublicRoute(response.request.url.encodedPath)) {
                             return@refreshTokens null
                         }
                         logger.debug("HttpClientFactory refresh after ${response.status} on ${response.request.url.encodedPath}")
@@ -102,8 +100,6 @@ class HttpClientFactory(
         }
     }
 
-    // defaultRequest sets Content-Type: application/json on every request. For multipart bodies
-    // the body supplies its own `multipart/form-data; boundary=...`, so the header must go.
     private fun createMultipartContentTypeFix() = createClientPlugin("MultipartContentTypeFix") {
         on(SendingRequest) { request, content ->
             if (content is MultiPartFormDataContent) {
@@ -116,14 +112,27 @@ class HttpClientFactory(
         on(Send) { request ->
             val call = proceed(request)
             val path = call.request.url.encodedPath
-            val isExcluded = path.contains("auth/") ||
-                    path.contains("/ws/") ||
-                    path.contains("change-password")
-            if (call.response.status == HttpStatusCode.Unauthorized && !isExcluded) {
+            if (call.response.status == HttpStatusCode.Unauthorized && !isPublicRoute(path)) {
                 tokenRefresher.onUnauthorizedAfterRefresh(path)
             }
             call
         }
+    }
+
+    private fun isPublicRoute(path: String): Boolean =
+        path.contains("/ws/") || PUBLIC_AUTH_ROUTES.any { path.endsWith(it) }
+
+    private companion object {
+        val PUBLIC_AUTH_ROUTES = listOf(
+            "/auth/login",
+            "/auth/register",
+            "/auth/refresh",
+            "/auth/forgot-password",
+            "/auth/verify-reset-code",
+            "/auth/reset-password",
+            "/auth/verify",
+            "/auth/resend"
+        )
     }
 
 }

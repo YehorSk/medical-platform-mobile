@@ -5,5 +5,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class DoctorDetailsResponseDto(
     val doctor: DoctorResponseDto,
-    val access: PatientHasDoctorDto? = null
+    val access: PatientHasDoctorDto? = null,
+    val conversationId: String? = null
 )

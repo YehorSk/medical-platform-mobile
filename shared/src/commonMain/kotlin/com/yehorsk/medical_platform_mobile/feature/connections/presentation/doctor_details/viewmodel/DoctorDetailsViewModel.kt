@@ -185,7 +185,8 @@ class DoctorDetailsViewModel(
                         it.copy(
                             isLoadingDoctor = false,
                             doctorDetails = response.data.doctor,
-                            patientAccess = response.data.access
+                            patientAccess = response.data.access,
+                            conversationId = response.data.conversationId
                         )
                     }
                 }

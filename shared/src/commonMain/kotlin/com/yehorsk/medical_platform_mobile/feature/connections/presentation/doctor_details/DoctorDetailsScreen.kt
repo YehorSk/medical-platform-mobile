@@ -45,7 +45,8 @@ fun DoctorDetailsScreen(
     modifier: Modifier = Modifier,
     viewModel: DoctorDetailsViewModel,
     goBack: () -> Unit,
-    onBookAppointmentClicked: (Doctor) -> Unit
+    onBookAppointmentClicked: (Doctor) -> Unit,
+    onOpenChatClicked: (String) -> Unit
 ){
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -60,6 +61,11 @@ fun DoctorDetailsScreen(
                is DoctorDetailsAction.OnBookAppointmentClicked -> {
                    state.doctorDetails?.let {
                        onBookAppointmentClicked(it)
+                   }
+               }
+               is DoctorDetailsAction.OnOpenChatClicked -> {
+                   state.conversationId?.let {
+                       onOpenChatClicked(it)
                    }
                }
                else -> {
@@ -135,13 +141,15 @@ fun DoctorDetailsScreenRoot(
                         )
                     }
                     if(showApprovedAccess){
-                        DefaultButton(
-                            modifier = Modifier
-                                .padding(vertical = 12.dp),
-                            enabled = state.isConnected,
-                            onClick = { onAction(DoctorDetailsAction.OnOpenChatClicked) },
-                            text = stringResource(UiRes.string.open_chat_with_doctor)
-                        )
+                        if(state.conversationId != null){
+                            DefaultButton(
+                                modifier = Modifier
+                                    .padding(vertical = 12.dp),
+                                enabled = state.isConnected,
+                                onClick = { onAction(DoctorDetailsAction.OnOpenChatClicked) },
+                                text = stringResource(UiRes.string.open_chat_with_doctor)
+                            )
+                        }
                         DefaultButton(
                             modifier = Modifier
                                 .padding(vertical = 12.dp),
