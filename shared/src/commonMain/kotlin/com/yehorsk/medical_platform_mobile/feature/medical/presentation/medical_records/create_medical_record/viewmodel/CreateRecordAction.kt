@@ -19,6 +19,8 @@ sealed interface CreateRecordAction {
 
     data class OnDiagnosisUpdated(val diagnosis: String): CreateRecordAction
 
+    data class OnDescriptionUpdated(val description: String): CreateRecordAction
+
     data class OnRecommendationsUpdated(val recommendations: String): CreateRecordAction
 
     data object OnCreateMedicalRecordClicked: CreateRecordAction

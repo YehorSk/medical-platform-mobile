@@ -92,6 +92,7 @@ class CreateMedicalRecordViewModel(
             is CreateRecordAction.OnTabSelected -> onTabSelected(action.tab)
             is CreateRecordAction.OnMedRecordTypeSelected -> onMedRecordSelected(action.type)
             is CreateRecordAction.OnDiagnosisUpdated -> onDiagnosisUpdated(action.diagnosis)
+            is CreateRecordAction.OnDescriptionUpdated -> onDescriptionUpdated(action.description)
             is CreateRecordAction.OnRecommendationsUpdated -> onRecommendationsUpdated(action.recommendations)
             is CreateRecordAction.OnTitleUpdated -> onTitleUpdated(action.title)
             CreateRecordAction.OnCreateMedicalRecordClicked -> createMedicalRecord()
@@ -308,6 +309,16 @@ class CreateMedicalRecordViewModel(
         }
     }
 
+    private fun onDescriptionUpdated(description: String) {
+        _uiState.update { state ->
+            state.copy(
+                form = state.form.copy(
+                    description = description
+                )
+            )
+        }
+    }
+
     private fun onDiagnosisUpdated(diagnosis: String) {
         _uiState.update { state ->
             state.copy(
@@ -332,6 +343,7 @@ private fun CreateRecordForm.toNewMedicalRecord() = NewMedicalRecord(
     patientId = patientId,
     title = title,
     diagnosis = diagnosis,
+    description = description,
     recommendations = recommendations,
     type = medicalRecordType,
     bodyParts = selectedBodyParts.map { BodyPartSelection(part = it.part, region = it.region) }.toSet()

@@ -25,6 +25,8 @@ import medicalplatformmobile.shared.generated.resources.record_clear_files
 import medicalplatformmobile.shared.generated.resources.record_remove_file
 import medicalplatformmobile.shared.generated.resources.record_diagnosis
 import medicalplatformmobile.shared.generated.resources.record_diagnosis_placeholder
+import medicalplatformmobile.shared.generated.resources.record_description
+import medicalplatformmobile.shared.generated.resources.record_description_placeholder
 import medicalplatformmobile.shared.generated.resources.record_recommendations
 import medicalplatformmobile.shared.generated.resources.record_recommendations_placeholder
 import medicalplatformmobile.shared.generated.resources.record_save
@@ -80,6 +82,18 @@ fun DetailsPane(
                     minLines = 3,
                     placeholder = stringResource(UiRes.string.record_diagnosis_placeholder),
                     onValueChange = { onAction(CreateRecordAction.OnDiagnosisUpdated(it)) }
+                )
+            }
+        )
+        CreateRecordScreenComponent(
+            modifier = Modifier.padding(top = 12.dp),
+            title = UiText.Resource(UiRes.string.record_description),
+            content = {
+                DefaultMultilineTextField(
+                    value = state.form.description,
+                    minLines = 3,
+                    placeholder = stringResource(UiRes.string.record_description_placeholder),
+                    onValueChange = { onAction(CreateRecordAction.OnDescriptionUpdated(it)) }
                 )
             }
         )

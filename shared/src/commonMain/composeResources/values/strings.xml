@@ -346,6 +346,7 @@
     <string name="record_title_placeholder">Type title</string>
     <string name="record_diagnosis">Diagnosis</string>
     <string name="record_diagnosis_placeholder">Type diagnosis</string>
+    <string name="record_description_placeholder">Type description</string>
     <string name="record_recommendations">Recommendations</string>
     <string name="record_recommendations_placeholder">Type recommendations</string>
     <string name="record_attachments">Attachments</string>

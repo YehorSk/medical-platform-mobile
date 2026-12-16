@@ -14,8 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -67,15 +66,13 @@ fun MessageBox(
             modifier = Modifier
                 .weight(1f)
                 .onPreviewKeyEvent { keyEvent ->
-                    val isModifierPressed = keyEvent.isMetaPressed || keyEvent.isCtrlPressed
-                    val isSendShortcut = isModifierPressed
-                            && keyEvent.key == Key.Enter
-                            && keyEvent.type == KeyEventType.KeyDown
+                    val isEnter = keyEvent.key == Key.Enter || keyEvent.key == Key.NumPadEnter
+                    if (!isEnter || keyEvent.isShiftPressed) return@onPreviewKeyEvent false
 
-                    if (isSendShortcut) {
+                    if (keyEvent.type == KeyEventType.KeyDown && isConnected && isSendButtonEnabled) {
                         onSendClick()
-                        true
-                    } else false
+                    }
+                    true
                 },
             value = message,
             onValueChange = onMessageChange,

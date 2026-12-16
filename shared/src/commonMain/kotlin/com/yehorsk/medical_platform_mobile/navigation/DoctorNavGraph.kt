@@ -48,7 +48,9 @@ fun NavGraphBuilder.doctorNavGraph(
                 modifier = modifier,
                 navigateToChatScreen = { navController.navigateToTab(Screen.Chat) },
                 navigateToConversation = { id -> navController.navigate(Screen.ChatDetails(id)) },
-                navigateToNotifications = { navController.navigate(Screen.Notifications) }
+                navigateToNotifications = { navController.navigate(Screen.Notifications) },
+                navigateToAppointmentsScreen = { navController.navigate(Screen.MyAppointments) },
+                navigateToAppointmentDetails = { id -> navController.navigate(Screen.AppointmentDetails(id)) }
             )
         }
         composable<Screen.Connect> {

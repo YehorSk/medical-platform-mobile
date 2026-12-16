@@ -31,7 +31,6 @@ import com.yehorsk.theme.AppTheme
 import kotlin.math.roundToInt
 
 private fun indexToColor(index: Int): Color {
-    // index 0 is reserved for "background / no hit"
     val id = index + 1
     return Color(
         red = (id and 0xFF) / 255f,

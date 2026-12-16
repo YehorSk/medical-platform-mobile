@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.RecentConversationsBlock
+import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.UpcomingAppointmentsBlock
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardAction
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -16,6 +17,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yehorsk.medical_platform_mobile.core.domain.model.User
+import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.ui.AppState
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.DashboardTopBar
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardState
@@ -31,7 +33,9 @@ fun DoctorDashboardScreen(
     viewModel: DashboardViewModel = koinViewModel(),
     navigateToChatScreen: () -> Unit = {},
     navigateToConversation: (String) -> Unit = {},
-    navigateToNotifications: () -> Unit = {}
+    navigateToNotifications: () -> Unit = {},
+    navigateToAppointmentsScreen: () -> Unit = {},
+    navigateToAppointmentDetails: (String) -> Unit = {}
 ){
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -48,9 +52,9 @@ fun DoctorDashboardScreen(
                 DashboardAction.OnNavigateToChatScreen -> navigateToChatScreen()
                 is DashboardAction.OnConversationClick -> navigateToConversation(action.conversationId)
                 DashboardAction.OnNavigateToNotifications -> navigateToNotifications()
-                DashboardAction.OnNavigateToDoctorsScreen,
-                DashboardAction.OnNavigateToAppointmentsScreen,
-                is DashboardAction.OnAppointmentClick -> Unit
+                DashboardAction.OnNavigateToAppointmentsScreen -> navigateToAppointmentsScreen()
+                is DashboardAction.OnAppointmentClick -> navigateToAppointmentDetails(action.appointmentId)
+                DashboardAction.OnNavigateToDoctorsScreen -> Unit
             }
         }
     )
@@ -83,6 +87,18 @@ fun DoctorDashboardScreenRoot(
             },
             onConversationClick = { id ->
                 onAction(DashboardAction.OnConversationClick(id))
+            }
+        )
+        UpcomingAppointmentsBlock(
+            modifier = Modifier
+                .padding(horizontal = 12.dp),
+            state = state,
+            role = UserRole.DOCTOR,
+            onSeeAllClick = {
+                onAction(DashboardAction.OnNavigateToAppointmentsScreen)
+            },
+            onAppointmentClick = { id ->
+                onAction(DashboardAction.OnAppointmentClick(id))
             }
         )
     }

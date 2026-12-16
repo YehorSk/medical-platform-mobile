@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Appointment
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentDoctor
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentStatus
@@ -34,8 +35,10 @@ import kotlin.time.Clock
 fun DashAppointmentItem(
     modifier: Modifier = Modifier,
     appointment: Appointment,
+    role: UserRole,
     onClick: () -> Unit
 ){
+    val isDoctor = role == UserRole.DOCTOR
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -50,19 +53,21 @@ fun DashAppointmentItem(
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = appointment.doctor?.fullName.orEmpty(),
+                text = if (isDoctor) appointment.patient?.fullName.orEmpty() else appointment.doctor?.fullName.orEmpty(),
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 16.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
-                text = appointment.doctor?.specialization.orEmpty(),
-                fontSize = 14.sp,
-                color = Color(0xFF717182),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (!isDoctor) {
+                Text(
+                    text = appointment.doctor?.specialization.orEmpty(),
+                    fontSize = 14.sp,
+                    color = Color(0xFF717182),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = "${appointment.date} ${appointment.time.hhMm()}",
@@ -103,6 +108,7 @@ private fun DashAppointmentItemPreview() {
                 createdAt = Clock.System.now(),
                 updatedAt = Clock.System.now()
             ),
+            role = UserRole.PATIENT,
             onClick = {}
         )
     }

@@ -12,6 +12,7 @@ data class CreateMedicalRecordRequestDto(
     val patientId: String,
     val title: String,
     val diagnosis: String,
+    val description: String = "",
     val recommendations: String = "",
     val type: MedicalRecordType,
     val bodyParts: Set<BodyPartSelectionDto> = emptySet()

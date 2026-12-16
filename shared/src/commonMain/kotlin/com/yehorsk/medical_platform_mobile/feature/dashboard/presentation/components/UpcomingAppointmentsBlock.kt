@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardState
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.no_appointments
@@ -23,6 +24,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun UpcomingAppointmentsBlock(
     state: DashboardState,
+    role: UserRole,
     onSeeAllClick: () -> Unit,
     onAppointmentClick: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -41,6 +43,7 @@ fun UpcomingAppointmentsBlock(
                         state.upcomingAppointments.forEach { appointment ->
                             DashAppointmentItem(
                                 appointment = appointment,
+                                role = role,
                                 onClick = { onAppointmentClick(appointment.id) }
                             )
                         }

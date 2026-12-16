@@ -35,6 +35,7 @@ data class CreateRecordForm(
     val medicalRecordType: MedicalRecordType = MedicalRecordType.VISIT,
     val title: String = "",
     val diagnosis: String = "",
+    val description: String = "",
     val recommendations: String = ""
 )
 

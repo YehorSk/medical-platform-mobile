@@ -14,6 +14,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yehorsk.medical_platform_mobile.core.domain.model.User
+import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.ui.AppState
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.DashboardTopBar
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.FindDoctorsButton
@@ -109,6 +110,7 @@ fun PatientDashboardScreenRoot(
             modifier = Modifier
                 .padding(horizontal = 12.dp),
             state = state,
+            role = UserRole.PATIENT,
             onSeeAllClick = {
                 onAction(DashboardAction.OnNavigateToAppointmentsScreen)
             },

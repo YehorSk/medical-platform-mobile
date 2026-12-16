@@ -32,6 +32,7 @@ fun NewMedicalRecord.toCreateMedicalRecordRequestDto() = CreateMedicalRecordRequ
     patientId = patientId,
     title = title.trim(),
     diagnosis = diagnosis.trim(),
+    description = description.trim(),
     recommendations = recommendations.trim(),
     type = type,
     bodyParts = bodyParts.map { it.toBodyPartSelectionDto() }.toSet()
