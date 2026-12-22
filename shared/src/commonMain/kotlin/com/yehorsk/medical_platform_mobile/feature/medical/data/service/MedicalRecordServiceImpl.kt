@@ -4,6 +4,8 @@ import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.PagedR
 import com.yehorsk.medical_platform_mobile.core.data.network.UPLOAD_REQUEST_TIMEOUT_MILLIS
 import com.yehorsk.medical_platform_mobile.core.data.network.UPLOAD_SOCKET_TIMEOUT_MILLIS
 import com.yehorsk.medical_platform_mobile.core.data.network.get
+import com.yehorsk.medical_platform_mobile.core.data.network.delete
+import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.ApiResponseDto
 import io.ktor.client.plugins.timeout
 import com.yehorsk.medical_platform_mobile.core.data.network.post
 import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.MedicalRecordDetailsDto
@@ -33,6 +35,11 @@ import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toPatien
 import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toSearchAttachmentsRequestDto
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentsFilter
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.PatientAttachment
+import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.ApiResponseWithData
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.request.CreateExportRequestDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.ExportJobResponseDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toExportJob
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.ExportJob
 import io.ktor.client.HttpClient
 import io.ktor.client.request.forms.InputProvider
 import io.ktor.client.request.forms.formData
@@ -91,7 +98,6 @@ class MedicalRecordServiceImpl(
         page: Int,
         size: Int
     ): Result<PagedResponseDto<MedicalRecordSummary>, DataError.Remote> {
-        // Not wrapped in ApiResponseWithData
         return httpClient.post<SearchMedicalRecordsRequestDto, PagedResponseDto<MedicalRecordSummaryDto>>(
             route = "/medical-records/search",
             body = filter.toSearchMedicalRecordsRequestDto(patientId = patientId),
@@ -154,6 +160,56 @@ class MedicalRecordServiceImpl(
                 socketTimeoutMillis = UPLOAD_SOCKET_TIMEOUT_MILLIS
             }
         }
+    }
+
+    override suspend fun requestExport(recordId: String): Result<ExportJob, DataError.Remote> {
+        return httpClient
+            .post<CreateExportRequestDto, ApiResponseWithData<ExportJobResponseDto>>(
+                route = "/exports",
+                body = CreateExportRequestDto(recordId = recordId)
+            )
+            .map { it.data.toExportJob() }
+    }
+
+    override suspend fun getMyExports(page: Int, size: Int): Result<PagedResponseDto<ExportJob>, DataError.Remote> {
+        return httpClient.get<ApiResponseWithData<PagedResponseDto<ExportJobResponseDto>>>(
+            route = "/exports",
+            queryParams = mapOf(
+                "page" to page.coerceAtLeast(0),
+                "size" to size.coerceIn(1, 100)
+            )
+        ).map { response ->
+            val paged = response.data
+            PagedResponseDto(
+                content = paged.content.map { it.toExportJob() },
+                page = paged.page,
+                size = paged.size,
+                hasNext = paged.hasNext,
+                totalElements = paged.totalElements,
+                totalPages = paged.totalPages
+            )
+        }
+    }
+
+    override suspend fun getExport(exportId: String): Result<ExportJob, DataError.Remote> {
+        return httpClient
+            .get<ApiResponseWithData<ExportJobResponseDto>>(route = "/exports/${exportId.encodeURLPathPart()}")
+            .map { it.data.toExportJob() }
+    }
+
+    override suspend fun downloadExport(exportId: String): Result<ByteArray, DataError.Remote> {
+        return httpClient.get<ByteArray>(route = "/exports/${exportId.encodeURLPathPart()}/file") {
+            timeout {
+                requestTimeoutMillis = UPLOAD_REQUEST_TIMEOUT_MILLIS
+                socketTimeoutMillis = UPLOAD_SOCKET_TIMEOUT_MILLIS
+            }
+        }
+    }
+
+    override suspend fun deleteExport(exportId: String): Result<String, DataError.Remote> {
+        return httpClient
+            .delete<ApiResponseDto>(route = "/exports/${exportId.encodeURLPathPart()}")
+            .map { it.message }
     }
 
      private fun String.toSafeFilename(): String =

@@ -47,6 +47,7 @@ import com.yehorsk.medical_platform_mobile.feature.auth.presentation.component.a
 import com.yehorsk.medical_platform_mobile.feature.auth.presentation.component.RoleToggle
 import com.yehorsk.medical_platform_mobile.feature.auth.presentation.register.component.DoctorRegisterForm
 import com.yehorsk.medical_platform_mobile.feature.auth.presentation.register.component.PatientRegisterForm
+import com.yehorsk.medical_platform_mobile.feature.auth.presentation.register.component.TermsCheckbox
 import com.yehorsk.medical_platform_mobile.feature.auth.presentation.register.viewmodel.RegisterAction
 import com.yehorsk.medical_platform_mobile.feature.auth.presentation.register.viewmodel.RegisterEvent
 import com.yehorsk.medical_platform_mobile.feature.auth.presentation.register.viewmodel.RegisterScreenViewModel
@@ -70,6 +71,7 @@ fun RegisterScreen(
     viewModel: RegisterScreenViewModel= koinViewModel(),
     onSignInClicked: () -> Unit,
     onRegisterSuccess: (String) -> Unit,
+    onTermsClicked: () -> Unit,
 ){
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -85,6 +87,7 @@ fun RegisterScreen(
         onAction = { action ->
             when(action){
                 is RegisterAction.OnSignInClicked -> onSignInClicked()
+                is RegisterAction.OnTermsClicked -> onTermsClicked()
 //                is RegisterAction.OnRegisterClicked -> {
 //                    if(state.registerForm.role.equals(UserRole.PATIENT.name, ignoreCase = true)){
 //                        onSignUpClicked(UserRole.PATIENT)
@@ -182,7 +185,14 @@ fun RegisterScreenRoot(
                         onAction = { onAction(it) }
                     )
                 }
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(8.dp))
+                TermsCheckbox(
+                    checked = state.registerForm.termsAccepted,
+                    error = state.registerFormErrors.termsAccepted,
+                    onCheckedChange = { onAction(RegisterAction.UpdateTermsAccepted(it)) },
+                    onTermsClicked = { onAction(RegisterAction.OnTermsClicked) }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
                 Button(
                     onClick = { onAction(RegisterAction.OnRegisterClicked) },
                     modifier = Modifier

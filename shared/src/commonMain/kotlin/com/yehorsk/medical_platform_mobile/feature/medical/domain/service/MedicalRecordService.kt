@@ -5,6 +5,7 @@ import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.Result
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentsFilter
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.CreatedMedicalRecord
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.ExportJob
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.PatientAttachment
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordDetails
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordSummary
@@ -14,7 +15,6 @@ import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.UploadF
 
 interface MedicalRecordService {
 
-    // Creates the record and uploads its files in one multipart request. Files are optional.
     suspend fun createMedicalRecord(
         record: NewMedicalRecord,
         files: List<UploadFile>
@@ -37,5 +37,15 @@ interface MedicalRecordService {
     suspend fun getMedicalRecord(recordId: String): Result<MedicalRecordDetails, DataError.Remote>
 
     suspend fun downloadAttachment(recordId: String, attachmentId: String): Result<ByteArray, DataError.Remote>
+
+    suspend fun requestExport(recordId: String): Result<ExportJob, DataError.Remote>
+
+    suspend fun getMyExports(page: Int, size: Int): Result<PagedResponseDto<ExportJob>, DataError.Remote>
+
+    suspend fun getExport(exportId: String): Result<ExportJob, DataError.Remote>
+
+    suspend fun downloadExport(exportId: String): Result<ByteArray, DataError.Remote>
+
+    suspend fun deleteExport(exportId: String): Result<String, DataError.Remote>
 
 }

@@ -5,6 +5,9 @@ import com.yehorsk.medical_platform_mobile.feature.medical.data.service.MedicalR
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.service.MedicalCardService
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.service.MedicalRecordService
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_card.viewmodel.MedicalCardViewModel
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.export_details.viewmodel.ExportDetailsViewModel
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.export_viewer.viewmodel.ExportPdfViewModel
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.exports_list.viewmodel.ExportsViewModel
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.create_medical_record.viewmodel.CreateMedicalRecordViewModel
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.attachment_viewer.viewmodel.AttachmentViewerViewModel
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.medical_files.viewmodel.MedicalFilesViewModel
@@ -24,6 +27,9 @@ val medicalRecordModule = module {
     viewModelOf(::AttachmentViewerViewModel)
     viewModelOf(::MedicalFilesViewModel)
     viewModelOf(::PatientMedicalCardViewModel)
+    viewModelOf(::ExportsViewModel)
+    viewModelOf(::ExportDetailsViewModel)
+    viewModelOf(::ExportPdfViewModel)
     singleOf(::MedicalCardServiceImpl) bind MedicalCardService::class
     singleOf(::MedicalRecordServiceImpl) bind MedicalRecordService::class
 }

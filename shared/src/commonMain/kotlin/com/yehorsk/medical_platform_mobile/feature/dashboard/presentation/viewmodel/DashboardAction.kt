@@ -14,4 +14,12 @@ sealed interface DashboardAction {
 
     data class OnAppointmentClick(val appointmentId: String): DashboardAction
 
+    data object OnAcceptTerms: DashboardAction
+
+    data object OnDismissTermsDialog: DashboardAction
+
+    data object OnReadTermsClicked: DashboardAction
+
+    data object OnReviewTermsClicked: DashboardAction
+
 }

@@ -20,6 +20,7 @@ data class RegisterFormErrors(
     val licenseNumber: String = "",
     val password: String = "",
     val passwordConfirm: String = "",
+    val termsAccepted: String = "",
     val message: String = ""
 )
 
@@ -34,4 +35,5 @@ data class RegisterForm(
     val password: String = "12345678",
     val passwordConfirm: String = "12345678",
     val role: String = "Patient",
+    val termsAccepted: Boolean = false,
 )

@@ -7,5 +7,6 @@ sealed interface MedicalRecordDetailsAction {
     data object OnGoBackClicked : MedicalRecordDetailsAction
     data class OnShowAnatomyChanged(val value: Boolean) : MedicalRecordDetailsAction
     data class OnRegionSelected(val region: BodyRegion) : MedicalRecordDetailsAction
+    data object OnRequestExportClicked : MedicalRecordDetailsAction
     data class OnAttachmentClicked(val attachment: MedicalRecordAttachment) : MedicalRecordDetailsAction
 }

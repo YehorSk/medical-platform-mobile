@@ -13,5 +13,8 @@ data class DashboardState(
     val isLoadingConversations: Boolean = false,
     val upcomingAppointments: List<Appointment> = emptyList(),
     val isLoadingAppointments: Boolean = false,
-    val unreadNotificationCount: Int = 0
+    val unreadNotificationCount: Int = 0,
+    val needsTermsAcceptance: Boolean = false,
+    val showTermsDialog: Boolean = false,
+    val isAcceptingTerms: Boolean = false
 )

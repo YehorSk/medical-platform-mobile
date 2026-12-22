@@ -17,17 +17,10 @@ import kotlinx.coroutines.sync.withLock
 
 sealed interface RefreshResult {
     data class Refreshed(val tokens: BearerTokens) : RefreshResult
-    // Refresh token is gone or rejected: the session is over
     data object LoggedOut : RefreshResult
-    // Network/server problem: keep the session and try again later
     data object Failed : RefreshResult
 }
 
-/**
- * Single place that calls /auth/refresh. Used by the Ktor Auth plugin (REST 401) and by the
- * WebSocket connector (expired socket token). The backend rotates refresh tokens, so two parallel
- * refreshes with the same refresh token would log the user out; the mutex prevents that.
- */
 class TokenRefresher(
     private val sessionStorage: SessionStorage,
     private val authEventManager: AuthEventManager,
@@ -35,19 +28,11 @@ class TokenRefresher(
 ) {
     private val mutex = Mutex()
 
-    // True while the last refresh hit a network/server error. The session is kept in that case,
-    // so a 401 that comes back meanwhile must not log the user out. Only touched under the mutex.
     private var lastRefreshFailed = false
 
-    /**
-     * @param staleAccessToken the access token that was rejected. If storage already holds a different
-     * one, another caller refreshed in the meantime and that token is returned without a new request.
-     */
     suspend fun refresh(
         client: HttpClient,
         staleAccessToken: String?,
-        // From the Auth plugin's refreshTokens block (markAsRefreshTokenRequest only exists there).
-        // Callers outside it can skip it: the plugin never refreshes for auth/ routes anyway.
         markRequest: HttpRequestBuilder.() -> Unit = {}
     ): RefreshResult = mutex.withLock {
         val authInfo = sessionStorage.observeAuthData().firstOrNull()
@@ -94,14 +79,8 @@ class TokenRefresher(
         }
     }
 
-    /**
-     * Called with the final response of a request, after the Auth plugin already tried to refresh
-     * and retry. A 401 at that point means the server rejects even the current token, so the session
-     * is unusable: clear it and go to login. Skipped while refreshing fails for network/server reasons.
-     */
     suspend fun onUnauthorizedAfterRefresh(path: String) = mutex.withLock {
         if (lastRefreshFailed) return@withLock
-        // Already logged out (e.g. the refresh itself was rejected and handled above)
         sessionStorage.observeAuthData().firstOrNull() ?: return@withLock
         logger.debug("TokenRefresher 401 on $path after refresh, ending session")
         sessionStorage.clearAuthData()

@@ -9,6 +9,8 @@ sealed interface RegisterAction {
     data class UpdatePwdRepeat(val pwdRepeat: String) : RegisterAction
     data class UpdateRole(val role: String) : RegisterAction
     data class UpdateLicenseNumber(val licenseNumber: String) : RegisterAction
+    data class UpdateTermsAccepted(val accepted: Boolean) : RegisterAction
+    data object OnTermsClicked : RegisterAction
     data object ChangePwdVisibility : RegisterAction
     data object OnRegisterClicked : RegisterAction
     data object OnSignInClicked : RegisterAction

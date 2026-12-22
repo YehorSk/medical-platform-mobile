@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
 import com.yehorsk.medical_platform_mobile.core.ui.components.cards.DefaultContentCard
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultStatusBadge
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentStatus
@@ -30,6 +31,7 @@ import medicalplatformmobile.shared.generated.resources.record_attachments
 import medicalplatformmobile.shared.generated.resources.record_created_at
 import medicalplatformmobile.shared.generated.resources.record_description
 import medicalplatformmobile.shared.generated.resources.record_diagnosis
+import medicalplatformmobile.shared.generated.resources.record_request_export
 import medicalplatformmobile.shared.generated.resources.record_no_attachments
 import medicalplatformmobile.shared.generated.resources.record_not_specified
 import medicalplatformmobile.shared.generated.resources.record_recommendations
@@ -43,6 +45,8 @@ import kotlin.time.Instant
 fun RecordDetailsPane(
     record: MedicalRecordDetails,
     onAttachmentClicked: (MedicalRecordAttachment) -> Unit,
+    isRequestingExport: Boolean,
+    onRequestExportClicked: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -101,6 +105,13 @@ fun RecordDetailsPane(
                 )
             }
         }
+        DefaultButton(
+            modifier = Modifier.padding(top = 4.dp),
+            text = stringResource(UiRes.string.record_request_export),
+            onClick = onRequestExportClicked,
+            loading = isRequestingExport,
+            enabled = !isRequestingExport
+        )
     }
 }
 
@@ -145,7 +156,9 @@ private fun RecordDetailsPanePreview() {
                     )
                 )
             ),
-            onAttachmentClicked = {}
+            onAttachmentClicked = {},
+            isRequestingExport = false,
+            onRequestExportClicked = {}
         )
     }
 }

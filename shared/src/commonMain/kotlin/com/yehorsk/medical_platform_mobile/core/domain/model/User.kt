@@ -19,7 +19,8 @@ data class User(
     val emergencyContactPhone: String = "",
     val createdAt: Instant ? = null,
     val patient: Patient? = null,
-    val doctor: Doctor? = null
+    val doctor: Doctor? = null,
+    val termsAccepted: Boolean = false
 ){
     fun getUserRole(): UserRole{
         return getRole(role)

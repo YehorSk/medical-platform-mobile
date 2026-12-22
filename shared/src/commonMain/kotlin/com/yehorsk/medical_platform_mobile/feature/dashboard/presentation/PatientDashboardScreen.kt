@@ -2,11 +2,13 @@ package com.yehorsk.medical_platform_mobile.feature.dashboard.presentation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -19,6 +21,8 @@ import com.yehorsk.medical_platform_mobile.core.ui.AppState
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.DashboardTopBar
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.FindDoctorsButton
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.RecentConversationsBlock
+import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.TermsBanner
+import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.TermsRequiredDialog
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.UpcomingAppointmentsBlock
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardAction
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardState
@@ -36,7 +40,8 @@ fun PatientDashboardScreen(
     navigateToAppointmentsScreen: () -> Unit,
     navigateToConversation: (String) -> Unit,
     navigateToAppointmentDetails: (String) -> Unit,
-    navigateToNotifications: () -> Unit
+    navigateToNotifications: () -> Unit,
+    navigateToTerms: () -> Unit
 ){
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -56,6 +61,10 @@ fun PatientDashboardScreen(
                 DashboardAction.OnNavigateToNotifications -> { navigateToNotifications() }
                 is DashboardAction.OnConversationClick -> { navigateToConversation(action.conversationId) }
                 is DashboardAction.OnAppointmentClick -> { navigateToAppointmentDetails(action.appointmentId) }
+                DashboardAction.OnReadTermsClicked -> { navigateToTerms() }
+                DashboardAction.OnAcceptTerms,
+                DashboardAction.OnReviewTermsClicked,
+                DashboardAction.OnDismissTermsDialog -> { viewModel.onAction(action) }
             }
         }
     )
@@ -67,25 +76,35 @@ fun PatientDashboardScreenRoot(
     state: DashboardState,
     onAction: (DashboardAction) -> Unit
 ){
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-    ) {
-        DashboardTopBar(
-            state = AppState(
-                user = state.user,
-                notificationCount = state.unreadNotificationCount
-            ),
-            navigateToNotifications = { onAction(DashboardAction.OnNavigateToNotifications) }
+    if (state.showTermsDialog) {
+        TermsRequiredDialog(
+            isAccepting = state.isAcceptingTerms,
+            onAcceptClick = { onAction(DashboardAction.OnAcceptTerms) },
+            onReadTermsClick = { onAction(DashboardAction.OnReadTermsClicked) },
+            onDismiss = { onAction(DashboardAction.OnDismissTermsDialog) }
         )
-        FindDoctorsButton(
+    }
+    Column(modifier = modifier.fillMaxSize()) {
+        Column(
             modifier = Modifier
-                .padding(top = 12.dp, start = 12.dp, end = 12.dp),
-            navigateToDoctorsScreen = {
-                onAction(DashboardAction.OnNavigateToDoctorsScreen)
-            }
-        )
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+        ) {
+            DashboardTopBar(
+                state = AppState(
+                    user = state.user,
+                    notificationCount = state.unreadNotificationCount
+                ),
+                navigateToNotifications = { onAction(DashboardAction.OnNavigateToNotifications) }
+            )
+            FindDoctorsButton(
+                modifier = Modifier
+                    .padding(top = 12.dp, start = 12.dp, end = 12.dp),
+                navigateToDoctorsScreen = {
+                    onAction(DashboardAction.OnNavigateToDoctorsScreen)
+                }
+            )
 //        ContentBlock(
 //            modifier = Modifier
 //                .padding(horizontal = 12.dp),
@@ -95,28 +114,34 @@ fun PatientDashboardScreenRoot(
 //            content = {
 //            }
 //        )
-        RecentConversationsBlock(
-            modifier = Modifier
-                .padding(horizontal = 12.dp),
-            state = state,
-            onSeeAllClick = {
-                onAction(DashboardAction.OnNavigateToChatScreen)
-            },
-            onConversationClick = { id ->
-                onAction(DashboardAction.OnConversationClick(id))
-            }
-        )
-        UpcomingAppointmentsBlock(
-            modifier = Modifier
-                .padding(horizontal = 12.dp),
-            state = state,
-            role = UserRole.PATIENT,
-            onSeeAllClick = {
-                onAction(DashboardAction.OnNavigateToAppointmentsScreen)
-            },
-            onAppointmentClick = { id ->
-                onAction(DashboardAction.OnAppointmentClick(id))
-            }
+            RecentConversationsBlock(
+                modifier = Modifier
+                    .padding(horizontal = 12.dp),
+                state = state,
+                onSeeAllClick = {
+                    onAction(DashboardAction.OnNavigateToChatScreen)
+                },
+                onConversationClick = { id ->
+                    onAction(DashboardAction.OnConversationClick(id))
+                }
+            )
+            UpcomingAppointmentsBlock(
+                modifier = Modifier
+                    .padding(horizontal = 12.dp),
+                state = state,
+                role = UserRole.PATIENT,
+                onSeeAllClick = {
+                    onAction(DashboardAction.OnNavigateToAppointmentsScreen)
+                },
+                onAppointmentClick = { id ->
+                    onAction(DashboardAction.OnAppointmentClick(id))
+                }
+            )
+        }
+        TermsBanner(
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+            visible = state.needsTermsAcceptance && !state.showTermsDialog,
+            onReviewClick = { onAction(DashboardAction.OnReviewTermsClicked) }
         )
     }
 }

@@ -69,6 +69,18 @@ class AuthServiceImpl(
         }
     }
 
+    override suspend fun acceptTerms(): Result<ApiResponseWithData<User>, DataError.Remote> {
+        return httpClient.post<Unit, ApiResponseWithData<UserResponseDto>>(
+            route = "/user/accept-terms",
+            body = Unit
+        ).map { response ->
+            ApiResponseWithData(
+                data = response.data.toUser(),
+                message = response.message
+            )
+        }
+    }
+
     override suspend fun logout(): Result<ApiResponseDto, DataError.Remote> {
         return httpClient.post<Unit, ApiResponseDto>(
             route = "/auth/logout",

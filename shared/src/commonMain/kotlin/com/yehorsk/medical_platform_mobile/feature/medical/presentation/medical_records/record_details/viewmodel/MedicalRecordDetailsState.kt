@@ -8,6 +8,7 @@ data class MedicalRecordDetailsState(
     val record: MedicalRecordDetails? = null,
     val isLoading: Boolean = true,
     val isConnected: Boolean = true,
+    val isRequestingExport: Boolean = false,
     val showAnatomy: Boolean = false,
     val selectedRegion: BodyRegion = BodyRegion.FRONT,
     val highlightedParts: List<BodyHitRegion> = emptyList()

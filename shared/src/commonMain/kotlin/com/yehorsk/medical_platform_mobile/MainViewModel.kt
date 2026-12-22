@@ -56,8 +56,6 @@ class MainViewModel(
     init {
         viewModelScope.launch {
             val authInfo = sessionStorage.observeAuthData().firstOrNull()
-            // Set everything in one update: NavigationRoot picks its start destination from
-            // the first state where isCheckingAuth == false, so userId/userRole must be ready then
             _uiState.update { it.copy(
                 isCheckingAuth = false,
                 isLoggedIn = authInfo != null,
@@ -88,8 +86,6 @@ class MainViewModel(
     }
 
     private var previousRefreshToken: String? = null
-//    private var currentDeviceToken: String? = null
-//    private var previousDeviceToken: String? = null
 
     fun observeAuthData() {
         sessionStorage

@@ -4,8 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
+import com.yehorsk.medical_platform_mobile.core.domain.model.User
+import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
+import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
 import com.yehorsk.medical_platform_mobile.core.util.onSuccess
+import com.yehorsk.medical_platform_mobile.feature.auth.data.mappers.toAuthDataDto
+import com.yehorsk.medical_platform_mobile.feature.auth.domain.AuthService
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.AppointmentService
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentStatus
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentsFilter
@@ -17,6 +22,7 @@ import com.yehorsk.medical_platform_mobile.feature.notifications.domain.Notifica
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
@@ -31,6 +37,7 @@ class DashboardViewModel(
     private val appointmentService: AppointmentService,
     private val connectionClient: ChatConnectionClient,
     private val notificationRepository: NotificationRepository,
+    private val authService: AuthService,
     private val logger: MainLogger
 ): ViewModel() {
 
@@ -38,6 +45,8 @@ class DashboardViewModel(
     private var conversationsJob: Job? = null
     private var appointmentsJob: Job? = null
     private var notificationsJob: Job? = null
+    private var termsJob: Job? = null
+    private var isTermsDialogDismissed = false
 
     private val _uiState = MutableStateFlow(DashboardState())
     val uiState = _uiState
@@ -53,12 +62,75 @@ class DashboardViewModel(
         observeUnreadNotifications()
     }
 
-    fun onAction(action: DashboardAction) = null
+    fun onAction(action: DashboardAction) {
+        when (action) {
+            DashboardAction.OnAcceptTerms -> acceptTerms()
+            DashboardAction.OnDismissTermsDialog -> {
+                isTermsDialogDismissed = true
+                _uiState.update { it.copy(showTermsDialog = false) }
+            }
+            DashboardAction.OnReviewTermsClicked -> {
+                isTermsDialogDismissed = false
+                _uiState.update { it.copy(showTermsDialog = true) }
+            }
+            else -> Unit
+        }
+    }
 
     fun onResume() {
         loadRecentConversations()
         loadUpcomingAppointments()
         refreshNotifications()
+        checkTermsAccepted()
+    }
+
+    private fun checkTermsAccepted() {
+        if (termsJob?.isActive == true) return
+        termsJob = viewModelScope.launch {
+            authService
+                .me()
+                .onSuccess { response ->
+                    saveTermsAccepted(response.data)
+                    _uiState.update {
+                        it.copy(
+                            needsTermsAcceptance = !response.data.termsAccepted,
+                            showTermsDialog = !response.data.termsAccepted && !isTermsDialogDismissed
+                        )
+                    }
+                }
+                .onFailure { error -> logger.debug("Dashboard user refresh failed -> $error") }
+        }
+    }
+
+    private fun acceptTerms() {
+        if (_uiState.value.isAcceptingTerms) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isAcceptingTerms = true) }
+            authService
+                .acceptTerms()
+                .onSuccess { response ->
+                    saveTermsAccepted(response.data)
+                    _uiState.update {
+                        it.copy(
+                            isAcceptingTerms = false,
+                            needsTermsAcceptance = !response.data.termsAccepted,
+                            showTermsDialog = !response.data.termsAccepted
+                        )
+                    }
+                    SnackbarController.sendEvent(SnackbarEvent(message = response.message))
+                }
+                .onFailure { error ->
+                    _uiState.update { it.copy(isAcceptingTerms = false) }
+                    SnackbarController.sendEvent(SnackbarEvent(error = error))
+                }
+        }
+    }
+
+    private suspend fun saveTermsAccepted(user: User) {
+        val current = sessionStorage.observeAuthData().firstOrNull() ?: return
+        if (current.user.termsAccepted == user.termsAccepted) return
+        val updated = current.copy(user = current.user.copy(termsAccepted = user.termsAccepted))
+        sessionStorage.setAuthData(updated.toAuthDataDto())
     }
 
     private fun refreshNotifications() {

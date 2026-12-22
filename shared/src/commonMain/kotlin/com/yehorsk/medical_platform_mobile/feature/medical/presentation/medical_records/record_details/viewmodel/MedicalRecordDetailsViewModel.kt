@@ -15,6 +15,7 @@ import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.Medical
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.service.MedicalRecordService
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.body.backBodyRegions
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.body.frontBodyRegions
+import com.yehorsk.medical_platform_mobile.util.UiText
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +30,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
+import medicalplatformmobile.shared.generated.resources.UiRes
+import medicalplatformmobile.shared.generated.resources.record_export_requested
 
 @OptIn(FlowPreview::class)
 class MedicalRecordDetailsViewModel(
@@ -73,6 +76,27 @@ class MedicalRecordDetailsViewModel(
                 it.copy(selectedRegion = action.region)
             }
             is MedicalRecordDetailsAction.OnAttachmentClicked -> {}
+            MedicalRecordDetailsAction.OnRequestExportClicked -> requestExport()
+        }
+    }
+
+    private fun requestExport() {
+        if (_uiState.value.isRequestingExport) return
+        _uiState.update { it.copy(isRequestingExport = true) }
+        viewModelScope.launch {
+            medicalRecordService
+                .requestExport(recordId)
+                .onSuccess {
+                    _uiState.update { it.copy(isRequestingExport = false) }
+                    SnackbarController.sendEvent(
+                        SnackbarEvent(message = UiText.Resource(UiRes.string.record_export_requested).asStringAsync())
+                    )
+                }
+                .onFailure { error ->
+                    mainLogger.debug("Medical record export error: $error")
+                    _uiState.update { it.copy(isRequestingExport = false) }
+                    SnackbarController.sendEvent(SnackbarEvent(error = error))
+                }
         }
     }
 

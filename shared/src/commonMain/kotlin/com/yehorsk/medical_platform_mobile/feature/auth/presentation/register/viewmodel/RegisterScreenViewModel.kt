@@ -44,80 +44,93 @@ class RegisterScreenViewModel(
 
             }
 
+            RegisterAction.OnTermsClicked -> {
+
+            }
+
+            is RegisterAction.UpdateTermsAccepted -> {
+                _uiState.update {
+                    it.copy(
+                        registerForm = it.registerForm.copy(termsAccepted = action.accepted)
+                    )
+                }
+                validateForm()
+            }
+
             RegisterAction.OnValidateForm -> {
                 validateForm()
             }
 
             is RegisterAction.UpdateEmail -> {
-                validateForm()
                 _uiState.update {
                     it.copy(
                         registerForm = it.registerForm.copy(email = action.email)
                     )
                 }
+                validateForm()
             }
 
             is RegisterAction.UpdateFirstName -> {
-                validateForm()
                 _uiState.update {
                     it.copy(
                         registerForm = it.registerForm.copy(firstName = action.firstName)
                     )
                 }
+                validateForm()
             }
 
             is RegisterAction.UpdateLastName -> {
-                validateForm()
                 _uiState.update {
                     it.copy(
                         registerForm = it.registerForm.copy(lastName = action.lastName)
                     )
                 }
+                validateForm()
             }
 
             is RegisterAction.UpdateLicenseNumber -> {
-                validateForm()
                 _uiState.update {
                     it.copy(
                         registerForm = it.registerForm.copy(licenseNumber = action.licenseNumber)
                     )
                 }
+                validateForm()
             }
 
             is RegisterAction.UpdatePhone -> {
-                validateForm()
                 _uiState.update {
                     it.copy(
                         registerForm = it.registerForm.copy(phone = action.phone)
                     )
                 }
+                validateForm()
             }
 
             is RegisterAction.UpdatePwd -> {
-                validateForm()
                 _uiState.update {
                     it.copy(
                         registerForm = it.registerForm.copy(password = action.pwd)
                     )
                 }
+                validateForm()
             }
 
             is RegisterAction.UpdatePwdRepeat -> {
-                validateForm()
                 _uiState.update {
                     it.copy(
                         registerForm = it.registerForm.copy(passwordConfirm = action.pwdRepeat)
                     )
                 }
+                validateForm()
             }
 
             is RegisterAction.UpdateRole -> {
-                validateForm()
                 _uiState.update {
                     it.copy(
                         registerForm = it.registerForm.copy(role = action.role)
                     )
                 }
+                validateForm()
             }
         }
     }
@@ -133,7 +146,7 @@ class RegisterScreenViewModel(
             val isEmailValid = email.matches(Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))
             _uiState.update {
                 it.copy(
-                    isEntryValid = isLicenseValid && isPwdValid && isCredValid && isEmailValid && isPhoneValid
+                    isEntryValid = isLicenseValid && isPwdValid && isCredValid && isEmailValid && isPhoneValid && termsAccepted
                 )
             }
         }

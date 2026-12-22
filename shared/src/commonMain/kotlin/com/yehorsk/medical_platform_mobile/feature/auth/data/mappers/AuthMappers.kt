@@ -34,7 +34,8 @@ fun UserResponseDto.toUser() = User(
     address = address,
     title = title,
     emergencyContactName = emergencyContactName,
-    emergencyContactPhone = emergencyContactPhone
+    emergencyContactPhone = emergencyContactPhone,
+    termsAccepted = termsAccepted
 )
 
 fun DoctorResponseDto.toDoctor() = Doctor(
@@ -60,5 +61,6 @@ fun User.toUserDto() = UserResponseDto(
     phone = phone,
     address = address,
     emergencyContactName = emergencyContactName,
-    emergencyContactPhone = emergencyContactPhone
+    emergencyContactPhone = emergencyContactPhone,
+    termsAccepted = termsAccepted
 )

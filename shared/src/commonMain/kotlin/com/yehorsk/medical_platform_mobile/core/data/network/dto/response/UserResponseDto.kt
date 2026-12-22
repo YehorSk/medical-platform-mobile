@@ -14,5 +14,6 @@ data class UserResponseDto(
     val address: String,
     val emergencyContactPhone: String,
     val emergencyContactName: String,
-    val doctor: DoctorResponseDto ?= null
+    val doctor: DoctorResponseDto ?= null,
+    val termsAccepted: Boolean = false
 )

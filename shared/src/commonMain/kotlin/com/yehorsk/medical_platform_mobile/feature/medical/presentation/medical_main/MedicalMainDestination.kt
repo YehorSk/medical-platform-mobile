@@ -8,6 +8,8 @@ sealed interface MedicalMainDestination {
 
     data object MyFiles: MedicalMainDestination
 
+    data object Exports: MedicalMainDestination
+
     data object Back: MedicalMainDestination
 
 }

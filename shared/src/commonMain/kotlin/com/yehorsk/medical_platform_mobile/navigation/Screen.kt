@@ -19,6 +19,8 @@ sealed interface Screen {
     ) : Screen
     @Serializable data object ForgotPwd : Screen
 
+    @Serializable data object Terms : Screen
+
     @Serializable data class VerifyEmail(
         val token: String
     ) : Screen
@@ -55,6 +57,16 @@ sealed interface Screen {
     @Serializable data object PatientMedicalRecords: Screen
 
     @Serializable data object PatientMyFiles: Screen
+
+    @Serializable data object PatientExports: Screen
+
+    @Serializable data class PatientExportDetails(
+        val exportId: String
+    ): Screen
+
+    @Serializable data class PatientExportPdf(
+        val exportId: String
+    ): Screen
 
     @Serializable data class PatientMedicalRecordDetails(
         val recordId: String

@@ -92,7 +92,9 @@ fun MedicalRecordDetailsScreenRoot(
                     firstPane = {
                         RecordDetailsPane(
                             record = record,
-                            onAttachmentClicked = { onAction(MedicalRecordDetailsAction.OnAttachmentClicked(it)) }
+                            onAttachmentClicked = { onAction(MedicalRecordDetailsAction.OnAttachmentClicked(it)) },
+                            isRequestingExport = state.isRequestingExport,
+                            onRequestExportClicked = { onAction(MedicalRecordDetailsAction.OnRequestExportClicked) }
                         )
                     },
                     secondPane = {

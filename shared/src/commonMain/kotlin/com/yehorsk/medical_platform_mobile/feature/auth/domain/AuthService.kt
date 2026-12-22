@@ -21,6 +21,8 @@ interface AuthService {
 
     suspend fun me(): Result<ApiResponseWithData<User>, DataError.Remote>
 
+    suspend fun acceptTerms(): Result<ApiResponseWithData<User>, DataError.Remote>
+
     suspend fun logout(): Result<ApiResponseDto, DataError.Remote>
 
     suspend fun forgotPassword(form: ForgotPasswordForm): Result<ApiResponseDto, DataError.Remote>

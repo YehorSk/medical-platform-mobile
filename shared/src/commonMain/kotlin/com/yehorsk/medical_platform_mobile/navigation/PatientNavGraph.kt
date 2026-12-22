@@ -26,6 +26,10 @@ import com.yehorsk.medical_platform_mobile.feature.connections.presentation.main
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.main.navigation.ConnectionsMainDestination
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.PatientDashboardScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_card.MedicalCardScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.export_details.ExportDetailsScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.export_viewer.ExportPdfScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.exports_list.ExportsScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.exports_list.viewmodel.ExportsViewModel
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_main.MedicalMainDestination
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_main.MedicalMainScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.attachment_viewer.AttachmentViewerScreen
@@ -59,7 +63,8 @@ fun NavGraphBuilder.patientNavGraph(
                 navigateToAppointmentsScreen = { navController.navigate(Screen.MyAppointments) },
                 navigateToConversation = { id -> navController.navigate(Screen.ChatDetails(id)) },
                 navigateToAppointmentDetails = { id -> navController.navigate(Screen.AppointmentDetails(id)) },
-                navigateToNotifications = { navController.navigate(Screen.Notifications) }
+                navigateToNotifications = { navController.navigate(Screen.Notifications) },
+                navigateToTerms = { navController.navigate(Screen.Terms) { launchSingleTop = true } }
             )
         }
         composable<Screen.Connect> {
@@ -89,6 +94,7 @@ fun NavGraphBuilder.patientNavGraph(
                         MedicalMainDestination.MedicalCard -> navController.navigate(Screen.PatientMedicalCard)
                         MedicalMainDestination.MedicalRecords -> navController.navigate(Screen.PatientMedicalRecords)
                         MedicalMainDestination.MyFiles -> navController.navigate(Screen.PatientMyFiles)
+                        MedicalMainDestination.Exports -> navController.navigate(Screen.PatientExports)
                     }
                 },
                 role = UserRole.PATIENT
@@ -354,6 +360,45 @@ fun NavGraphBuilder.patientNavGraph(
         }
         composable<Screen.PatientAttachmentViewer>{
             AttachmentViewerScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable<Screen.PatientExports>{
+            ExportsScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                },
+                onExportClicked = { exportId ->
+                    navController.navigate(Screen.PatientExportDetails(exportId))
+                }
+            )
+        }
+        composable<Screen.PatientExportDetails>{
+            ExportDetailsScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                },
+                onOpenPdf = { exportId ->
+                    navController.navigate(Screen.PatientExportPdf(exportId))
+                },
+                onExportDeleted = { exportId ->
+                    navController.previousBackStackEntry
+                        ?.savedStateHandle
+                        ?.set(ExportsViewModel.DELETED_EXPORT_ID_KEY, exportId)
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable<Screen.PatientExportPdf>{
+            ExportPdfScreen(
                 modifier = modifier
                     .fillMaxSize(),
                 onGoBackClicked = {

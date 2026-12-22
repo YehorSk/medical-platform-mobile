@@ -16,6 +16,7 @@ import com.yehorsk.medical_platform_mobile.core.ui.components.cards.DefaultGridC
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
 import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
 import medicalplatformmobile.shared.generated.resources.UiRes
+import medicalplatformmobile.shared.generated.resources.exports
 import medicalplatformmobile.shared.generated.resources.files_24px
 import medicalplatformmobile.shared.generated.resources.lab_profile_24px
 import medicalplatformmobile.shared.generated.resources.my_files
@@ -85,5 +86,6 @@ private fun medicalMenuItems(role: UserRole): List<MedicalMenuItem> = buildList 
         add(MedicalMenuItem(UiRes.string.medical_card, UiRes.drawable.medical_information_24px, MedicalMainDestination.MedicalCard))
         add(MedicalMenuItem(UiRes.string.medical_records, UiRes.drawable.lab_profile_24px, MedicalMainDestination.MedicalRecords))
         add(MedicalMenuItem(UiRes.string.my_files, UiRes.drawable.files_24px, MedicalMainDestination.MyFiles))
+        add(MedicalMenuItem(UiRes.string.exports, UiRes.drawable.files_24px, MedicalMainDestination.Exports))
     }
 }

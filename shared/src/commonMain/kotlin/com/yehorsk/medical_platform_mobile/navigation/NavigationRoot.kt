@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import com.yehorsk.medical_platform_mobile.feature.auth.presentation.terms.TermsScreen
 import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.BottomBarScreen
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.MainScaffold
@@ -59,6 +61,11 @@ fun NavigationRoot(
                     navController = navController,
                     onChatFullScreenChange = { isChatFullScreen = it }
                 )
+                composable<Screen.Terms> {
+                    TermsScreen(
+                        onGoBackClicked = { navController.navigateUp() }
+                    )
+                }
             }
         }
     )

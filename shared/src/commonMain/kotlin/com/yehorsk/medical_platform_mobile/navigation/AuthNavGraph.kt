@@ -61,6 +61,11 @@ fun NavGraphBuilder.authGraph(
                 },
                 onRegisterSuccess = {
                     navController.navigate(Screen.RegisterSuccess(it))
+                },
+                onTermsClicked = {
+                    navController.navigate(Screen.Terms){
+                        launchSingleTop = true
+                    }
                 }
             )
         }
