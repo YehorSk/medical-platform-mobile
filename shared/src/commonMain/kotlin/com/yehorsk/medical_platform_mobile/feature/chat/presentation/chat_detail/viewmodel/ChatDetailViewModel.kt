@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yehorsk.medical_platform_mobile.core.data.network.ConnectionState
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
-import com.yehorsk.medical_platform_mobile.core.domain.model.AccessStatus
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
@@ -18,7 +17,6 @@ import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.chat_notice_access_revoked
 import medicalplatformmobile.shared.generated.resources.chat_notice_not_approved
 import medicalplatformmobile.shared.generated.resources.chat_notice_unavailable
-import kotlin.time.Instant
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.service.ChatConnectionClient
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.service.ConversationService
 import com.yehorsk.medical_platform_mobile.feature.chat.presentation.chat_list.mappers.toUiList
@@ -68,7 +66,7 @@ class ChatDetailViewModel(
         if (id != null) messages.toUiList(id, pending) else emptyList()
     }
 
-    // From REST (relation status, 404) when the chat opens
+    // From REST (conversation active flag, 404) when the chat opens
     private val _restBlock = MutableStateFlow<ConversationBlockReason?>(null)
 
     // A live signal from the socket (ACCESS_REVOKED, CONVERSATION_NOT_ACTIVE) wins over the REST snapshot
@@ -83,7 +81,6 @@ class ChatDetailViewModel(
     private var conversationJob: Job? = null
     private var connectionJob: Job? = null
     private var messagesJob: Job? = null
-    private var accessJob: Job? = null
 
     private val blockAndConnection = combine(blockReason, connectionClient.connectionState) { block, connection ->
         block to connection
@@ -158,7 +155,6 @@ class ChatDetailViewModel(
         conversationJob?.cancel()
         connectionJob?.cancel()
         messagesJob?.cancel()
-        accessJob?.cancel()
     }
 
     fun switchChat(chatId: String?) {
@@ -220,7 +216,7 @@ class ChatDetailViewModel(
                 .onSuccess { response ->
                     if (_chatId.value != chatId) return@onSuccess
                     _conversation.value = response.data
-                    loadAccessStatus(response.data)
+                    applyAccessStatus(response.data)
                     onLoaded()
                 }
                 .onFailure { error ->
@@ -235,38 +231,15 @@ class ChatDetailViewModel(
     }
 
     /**
-     * Sending needs an APPROVED patient–doctor relation. Checking it up front disables the input
-     * before the user types; if the lookup fails, the server's CONVERSATION_NOT_ACTIVE still covers it.
+     * Sending needs an APPROVED patient–doctor relation. Applying the flag up front disables the input
+     * before the user types; the server's CONVERSATION_NOT_ACTIVE still covers later changes.
      */
-    private fun loadAccessStatus(conversation: Conversation) {
-        accessJob?.cancel()
-        accessJob = viewModelScope.launch {
-            conversationService.getConversationAccess()
-                .onSuccess { relations ->
-                    if (_chatId.value != conversation.id) return@onSuccess
-                    val relation = relations
-                        .filter {
-                            it.doctorId == conversation.doctor.userId &&
-                                    it.patientId == conversation.patient.userId
-                        }
-                        .maxByOrNull { it.createdAt ?: Instant.DISTANT_PAST }
-                    logger.debug("Conversation ${conversation.id} relation -> ${relation?.status}")
-
-                    _restBlock.value = when (relation?.status) {
-                        AccessStatus.APPROVED -> {
-                            connectionClient.clearConversationBlock(conversation.id)
-                            null
-                        }
-                        AccessStatus.REVOKED -> ConversationBlockReason.ACCESS_REVOKED
-                        AccessStatus.PENDING,
-                        AccessStatus.REJECTED -> ConversationBlockReason.NOT_APPROVED
-                        // No match / unknown status: let the server decide on send
-                        AccessStatus.UNKNOWN, null -> null
-                    }
-                }
-                .onFailure { error ->
-                    logger.debug("REST relation status failed -> $error")
-                }
+    private fun applyAccessStatus(conversation: Conversation) {
+        if (conversation.active) {
+            connectionClient.clearConversationBlock(conversation.id)
+            _restBlock.value = null
+        } else {
+            _restBlock.value = ConversationBlockReason.NOT_APPROVED
         }
     }
 

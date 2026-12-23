@@ -115,6 +115,9 @@ class MedicalCardViewModel(
             MedicalCardAction.OnSaveClicked -> {
                 saveMedicalCard()
             }
+            MedicalCardAction.OnRetryClicked -> {
+                getMedicalCard()
+            }
             MedicalCardAction.OnGoBackClicked -> {}
         }
     }
@@ -169,7 +172,9 @@ class MedicalCardViewModel(
     }
 
     private fun saveMedicalCard() {
-        val form = _uiState.value.form
+        val state = _uiState.value
+        if (state.medicalCard == null || state.isLoading) return
+        val form = state.form
         viewModelScope.launch {
             _uiState.update {
                 it.copy(

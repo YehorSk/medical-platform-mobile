@@ -13,12 +13,6 @@ interface PatientHasDoctorService{
 
     suspend fun patientGiveAccessToDoctor(request: UserOrResIdRequest): Result<ApiResponseWithData<PatientHasDoctor>, DataError.Remote>
 
-    suspend fun doctorRequestPatient(request: UserOrResIdRequest): Result<ApiResponseWithData<PatientHasDoctor>, DataError.Remote>
-
-    suspend fun approveAccess(request: UserOrResIdRequest): Result<ApiResponseWithData<PatientHasDoctor>, DataError.Remote>
-
-    suspend fun rejectAccess(request: UserOrResIdRequest): Result<ApiResponseWithData<PatientHasDoctor>, DataError.Remote>
-
     suspend fun revokeAccess(request: UserOrResIdRequest): Result<ApiResponseWithData<PatientHasDoctor>, DataError.Remote>
 
     suspend fun searchMyPatients(request: GetMyPatientsWithFilter, page: Int, size: Int): Result<PagedResponseDto<MyPatientSummary>, DataError.Remote>

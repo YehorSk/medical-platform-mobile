@@ -27,18 +27,6 @@ class PatientHasDoctorServiceImpl(
         return requestOrUpdateAccess("/patient-doctor-access/give-access", request)
     }
 
-    override suspend fun doctorRequestPatient(request: UserOrResIdRequest): Result<ApiResponseWithData<PatientHasDoctor>, DataError.Remote> {
-        return requestOrUpdateAccess("/patient-doctor-access/request/patient", request)
-    }
-
-    override suspend fun approveAccess(request: UserOrResIdRequest): Result<ApiResponseWithData<PatientHasDoctor>, DataError.Remote> {
-        return requestOrUpdateAccess("/patient-doctor-access/approve", request)
-    }
-
-    override suspend fun rejectAccess(request: UserOrResIdRequest): Result<ApiResponseWithData<PatientHasDoctor>, DataError.Remote> {
-        return requestOrUpdateAccess("/patient-doctor-access/reject", request)
-    }
-
     override suspend fun revokeAccess(request: UserOrResIdRequest): Result<ApiResponseWithData<PatientHasDoctor>, DataError.Remote> {
         return requestOrUpdateAccess("/patient-doctor-access/revoke", request)
     }

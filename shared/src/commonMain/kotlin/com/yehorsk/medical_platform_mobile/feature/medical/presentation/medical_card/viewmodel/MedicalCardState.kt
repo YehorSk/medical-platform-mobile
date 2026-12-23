@@ -1,6 +1,5 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_card.viewmodel
 
-import com.kizitonwose.calendar.core.now
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.BloodType
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Gender
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.InsuranceCompany
@@ -11,7 +10,7 @@ import kotlinx.serialization.Serializable
 data class MedicalCardState(
     val form: MedicalCardForm = MedicalCardForm(),
     val isConnected: Boolean = false,
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val isSaving: Boolean = false,
     val isFormValid: Boolean = false,
     val error: String? = null,
@@ -25,5 +24,5 @@ data class MedicalCardForm(
     val bloodType: BloodType? = null,
     val insuranceCompany: InsuranceCompany ?= null,
     val insuranceNumber: String = "",
-    val dateOfBirth: LocalDate? = LocalDate.now()
+    val dateOfBirth: LocalDate? = null
 )

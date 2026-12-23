@@ -7,5 +7,6 @@ data class Conversation(
     val patient: Participant,
     val doctor: Participant,
     val lastMessageAt: Instant? = null,
-    val lastMessage: Message? = null
+    val lastMessage: Message? = null,
+    val active: Boolean = true
 )

@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yehorsk.medical_platform_mobile.core.domain.model.AccessStatus
 import com.yehorsk.medical_platform_mobile.core.domain.model.Doctor
-import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doctor_details.component.DoctorHeaderCard
@@ -29,9 +28,7 @@ import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doct
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doctor_details.viewmodel.DoctorDetailsViewModel
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.about
-import medicalplatformmobile.shared.generated.resources.approve_access
 import medicalplatformmobile.shared.generated.resources.cancel_btn
-import medicalplatformmobile.shared.generated.resources.decline_access
 import medicalplatformmobile.shared.generated.resources.find_doctors
 import medicalplatformmobile.shared.generated.resources.grant_access
 import medicalplatformmobile.shared.generated.resources.grant_access_btn
@@ -126,10 +123,7 @@ fun DoctorDetailsScreenRoot(
                         onBookClicked = {onAction(DoctorDetailsAction.OnBookAppointmentClicked)}
                     )
                     val accessStatus = state.patientAccess?.status
-                    val initiatedBy = state.patientAccess?.initiatedBy
-                    val showGiveAccess = accessStatus == null ||
-                            listOf(AccessStatus.UNKNOWN, AccessStatus.REVOKED, AccessStatus.REJECTED).contains(accessStatus)
-                    val showPendingStatusByDoctor = accessStatus == AccessStatus.PENDING && initiatedBy == UserRole.DOCTOR
+                    val showGiveAccess = accessStatus != AccessStatus.APPROVED
                     val showApprovedAccess = accessStatus == AccessStatus.APPROVED
                     if(showGiveAccess){
                         DefaultButton(
@@ -156,22 +150,6 @@ fun DoctorDetailsScreenRoot(
                             enabled = state.isConnected,
                             onClick = { onAction(DoctorDetailsAction.OnRevokeAccessClicked) },
                             text = stringResource(UiRes.string.revoke_access)
-                        )
-                    }
-                    if(showPendingStatusByDoctor){
-                        DefaultButton(
-                            modifier = Modifier
-                                .padding(vertical = 12.dp),
-                            enabled = state.isConnected,
-                            onClick = { onAction(DoctorDetailsAction.OnApproveAccessClicked) },
-                            text = stringResource(UiRes.string.approve_access)
-                        )
-                        DefaultButton(
-                            modifier = Modifier
-                                .padding(vertical = 12.dp),
-                            enabled = state.isConnected,
-                            onClick = { onAction(DoctorDetailsAction.OnRejectAccessClicked) },
-                            text = stringResource(UiRes.string.decline_access)
                         )
                     }
                 }

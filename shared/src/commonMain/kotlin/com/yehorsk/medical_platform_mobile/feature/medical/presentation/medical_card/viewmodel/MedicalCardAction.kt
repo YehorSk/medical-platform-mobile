@@ -29,6 +29,8 @@ sealed interface MedicalCardAction {
 
     data object OnSaveClicked : MedicalCardAction
 
+    data object OnRetryClicked : MedicalCardAction
+
     data object OnGoBackClicked : MedicalCardAction
 
     data object ShowSaveConfirmationDialog: MedicalCardAction

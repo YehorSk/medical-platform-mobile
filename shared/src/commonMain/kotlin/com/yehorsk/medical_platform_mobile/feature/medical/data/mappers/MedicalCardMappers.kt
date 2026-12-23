@@ -17,7 +17,7 @@ fun MedicalCardResponseDto.toDomain(): MedicalCard =
         patient = patient?.toDomain(),
         createdAt = createdAt,
         updatedAt = updatedAt,
-        dateOfBirth = dateOfBirth.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) },
+        dateOfBirth = runCatching { LocalDate.parse(dateOfBirth) }.getOrNull(),
         gender = getGender(gender),
         insuranceProvider = getInsuranceProvider(insuranceProvider)
     )

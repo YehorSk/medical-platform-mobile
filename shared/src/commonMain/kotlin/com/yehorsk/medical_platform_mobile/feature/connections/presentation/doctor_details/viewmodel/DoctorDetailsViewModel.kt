@@ -50,8 +50,6 @@ class DoctorDetailsViewModel(
                 getDoctor(action.id)
             }
             DoctorDetailsAction.OnGrantAccessClicked -> { grantAccess() }
-            DoctorDetailsAction.OnApproveAccessClicked -> { approveAccess() }
-            DoctorDetailsAction.OnRejectAccessClicked -> { rejectAccess() }
             DoctorDetailsAction.OnRevokeAccessClicked -> { revokeAccess() }
             DoctorDetailsAction.OnBookAppointmentClicked -> {}
             DoctorDetailsAction.OnOpenChatClicked -> {}
@@ -129,51 +127,6 @@ class DoctorDetailsViewModel(
             }
         }
     }
-
-    private fun approveAccess() {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoadingDoctor = true) }
-            _uiState.value.patientAccess?.let { access ->
-                patientHasDoctorService
-                    .approveAccess(UserOrResIdRequest(access.id))
-                    .onSuccess { response ->
-                        _uiState.update {
-                            it.copy(
-                                isLoadingDoctor = false,
-                                patientAccess = response.data
-                            )
-                        }
-                    }
-                    .onFailure { dataErrorRemote ->
-                        _uiState.update { it.copy(isLoadingDoctor = false) }
-                        SnackbarController.sendEvent(SnackbarEvent(error = dataErrorRemote))
-                    }
-            }
-        }
-    }
-
-    private fun rejectAccess() {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoadingDoctor = true) }
-            _uiState.value.patientAccess?.let { access ->
-                patientHasDoctorService
-                    .rejectAccess(UserOrResIdRequest(access.id))
-                    .onSuccess { response ->
-                        _uiState.update {
-                            it.copy(
-                                isLoadingDoctor = false,
-                                patientAccess = response.data
-                            )
-                        }
-                    }
-                    .onFailure { dataErrorRemote ->
-                        _uiState.update { it.copy(isLoadingDoctor = false) }
-                        SnackbarController.sendEvent(SnackbarEvent(error = dataErrorRemote))
-                    }
-            }
-        }
-    }
-
 
     private fun getDoctor(id: String) {
         viewModelScope.launch {

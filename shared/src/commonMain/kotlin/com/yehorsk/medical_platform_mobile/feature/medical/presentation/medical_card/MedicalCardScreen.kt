@@ -1,6 +1,7 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_card
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -12,9 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -32,6 +35,7 @@ import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.BloodType
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Gender
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.InsuranceCompany
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.response.MedicalCard
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_card.viewmodel.MedicalCardAction
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_card.viewmodel.MedicalCardState
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_card.viewmodel.MedicalCardViewModel
@@ -51,7 +55,9 @@ import medicalplatformmobile.shared.generated.resources.medical_card
 import medicalplatformmobile.shared.generated.resources.please_verify_medical_card
 import medicalplatformmobile.shared.generated.resources.save_medical_card
 import medicalplatformmobile.shared.generated.resources.save_medical_card_btn
+import medicalplatformmobile.shared.generated.resources.select_date
 import medicalplatformmobile.shared.generated.resources.shield_24px
+import medicalplatformmobile.shared.generated.resources.try_again
 import medicalplatformmobile.shared.generated.resources.update_medical_card
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -92,7 +98,9 @@ fun MedicalCardScreenRoot(
                     title = stringResource(UiRes.string.date_of_birth_title),
                     content = {
                         DefaultDatePicker(
-                            value = state.form.dateOfBirth ?: LocalDate.now(),
+                            value = state.form.dateOfBirth,
+                            placeholder = stringResource(UiRes.string.select_date),
+                            maxDate = LocalDate.now(),
                             onValueChange = { onAction(MedicalCardAction.BirthOfDateChanged(it)) },
                             trailingIcon = painterResource(UiRes.drawable.calendar_month_24px)
                         )
@@ -201,32 +209,51 @@ fun MedicalCardScreenRoot(
             showGoBackButton = true,
             onGoBackClicked = { onAction(MedicalCardAction.OnGoBackClicked) }
         )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            cards.chunked(if (isExpanded) 2 else 1).forEach { rowCards ->
-                Row(
-                    modifier = Modifier.height(IntrinsicSize.Max),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    rowCards.forEach { card ->
-                        card(Modifier.weight(1f).fillMaxHeight())
-                    }
-                }
-            }
-            DefaultButton(
-                text = stringResource(UiRes.string.save_medical_card),
-                loading = state.isLoading,
-                onClick = {
-                    onAction(
-                        MedicalCardAction.ShowSaveConfirmationDialog
+        if (state.medicalCard == null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(12.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                if (state.isLoading) {
+                    CircularProgressIndicator()
+                } else {
+                    DefaultButton(
+                        text = stringResource(UiRes.string.try_again),
+                        onClick = { onAction(MedicalCardAction.OnRetryClicked) }
                     )
                 }
-            )
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                cards.chunked(if (isExpanded) 2 else 1).forEach { rowCards ->
+                    Row(
+                        modifier = Modifier.height(IntrinsicSize.Max),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        rowCards.forEach { card ->
+                            card(Modifier.weight(1f).fillMaxHeight())
+                        }
+                    }
+                }
+                DefaultButton(
+                    text = stringResource(UiRes.string.save_medical_card),
+                    loading = state.isLoading,
+                    enabled = !state.isLoading,
+                    onClick = {
+                        onAction(
+                            MedicalCardAction.ShowSaveConfirmationDialog
+                        )
+                    }
+                )
+            }
         }
     }
     if(state.showUpdateConfirmation) {
@@ -255,7 +282,20 @@ fun MedicalCardScreenRootPreview(){
     AppTheme {
         MedicalCardScreenRoot(
             onAction = {},
-            state = MedicalCardState()
+            state = MedicalCardState(
+                isLoading = false,
+                medicalCard = MedicalCard(
+                    id = "",
+                    bloodType = null,
+                    gender = null,
+                    insuranceProvider = null,
+                    insuranceNumber = null,
+                    dateOfBirth = null,
+                    patient = null,
+                    createdAt = "",
+                    updatedAt = ""
+                )
+            )
         )
     }
 }

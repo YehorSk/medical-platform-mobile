@@ -12,10 +12,6 @@ sealed interface DoctorDetailsAction {
 
     data object OnRevokeAccessClicked: DoctorDetailsAction
 
-    data object OnApproveAccessClicked: DoctorDetailsAction
-
-    data object OnRejectAccessClicked: DoctorDetailsAction
-
     data object OnBookAppointmentClicked: DoctorDetailsAction
 
     data object ShowConfirmationDialog: DoctorDetailsAction

@@ -140,8 +140,6 @@
     <string name="revoke_access">Revoke Access</string>
     <string name="open_chat_with_doctor">Open Chat</string>
     <string name="book_appointment">Book Appointment</string>
-    <string name="approve_access">Approve Access</string>
-    <string name="decline_access">Decline Access</string>
 
     <string name="account_successfully_created">MedConnect account successfully created!</string>
     <string name="verification_email_sent_to_x">We've sent a verification email to %1$s</string>
