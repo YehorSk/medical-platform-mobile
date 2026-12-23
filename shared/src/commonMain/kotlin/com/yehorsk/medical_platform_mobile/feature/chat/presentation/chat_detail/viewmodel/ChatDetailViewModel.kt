@@ -103,7 +103,6 @@ class ChatDetailViewModel(
             inputNotice = blockReason?.toNotice(),
             isMessageTooLong = isTooLong,
             isConnecting = connection != ConnectionState.CONNECTED,
-            // Sending while reconnecting is fine: the message is queued and goes out after reconnect
             canSendMessage = conversation != null &&
                     blockReason == null &&
                     content.isNotEmpty() &&
@@ -320,7 +319,6 @@ class ChatDetailViewModel(
     }
 
     private companion object {
-        // Server rejects longer messages with INVALID_CONTENT
-        const val MAX_MESSAGE_LENGTH = 2000
+        const val MAX_MESSAGE_LENGTH = 255
     }
 }

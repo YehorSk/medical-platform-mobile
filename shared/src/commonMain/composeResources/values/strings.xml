@@ -414,7 +414,7 @@
     <string name="chat_notice_access_revoked">Access to this chat has been revoked</string>
     <string name="chat_notice_not_approved">You can chat once access is approved</string>
     <string name="chat_notice_unavailable">This conversation is unavailable</string>
-    <string name="chat_message_too_long">Message is too long (max 2000 characters)</string>
+    <string name="chat_message_too_long">Message is too long (max 255 characters)</string>
     <string name="chat_scroll_to_latest">Scroll to latest message</string>
     <string name="chat_back">Back</string>
     <string name="chat_connecting">Connecting…</string>

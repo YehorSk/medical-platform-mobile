@@ -34,7 +34,6 @@ fun MessageBox(
     modifier: Modifier = Modifier,
     placeholder: String = "Message",
     isConnected: Boolean = true,
-    // When set, writing is not allowed in this chat: the notice replaces the input
     notice: String? = null,
     error: String = ""
 ) {
