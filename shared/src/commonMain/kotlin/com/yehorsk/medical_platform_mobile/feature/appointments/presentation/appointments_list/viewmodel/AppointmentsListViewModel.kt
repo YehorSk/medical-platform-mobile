@@ -64,7 +64,7 @@ class AppointmentsListViewModel(
                 if (isCalendarVisible == action.visible) return
                 isCalendarVisible = action.visible
                 if (action.visible) loadDoctorSchedule(force = false)
-                if (_uiState.value.filter.isActive && hasLoadedOnce) getAllAppointments(isRefresh = true)
+                if (_uiState.value.filter != AppointmentsFilter() && hasLoadedOnce) getAllAppointments(isRefresh = true)
             }
             AppointmentsListAction.OnFiltersClicked -> _uiState.update {
                 it.copy(showFilterSheet = true, filterDraft = it.filter)

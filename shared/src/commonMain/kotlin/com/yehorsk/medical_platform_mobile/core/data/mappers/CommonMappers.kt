@@ -5,6 +5,7 @@ import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.Clinic
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.DayScheduleResponseDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.DoctorDetailsResponseDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.DoctorResponseDto
+import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.DoctorUserDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.PatientHasDoctorDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.SpecializationResponseDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.WorkplaceResponseDto
@@ -14,10 +15,11 @@ import com.yehorsk.medical_platform_mobile.core.domain.model.Doctor
 import com.yehorsk.medical_platform_mobile.core.domain.model.DoctorDetailsResponse
 import com.yehorsk.medical_platform_mobile.core.domain.model.PatientHasDoctor
 import com.yehorsk.medical_platform_mobile.core.domain.model.Specialization
+import com.yehorsk.medical_platform_mobile.core.domain.model.User
+import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.domain.model.WeekDay
 import com.yehorsk.medical_platform_mobile.core.domain.model.Workplace
 import com.yehorsk.medical_platform_mobile.core.util.ValidationErrorsDto
-import com.yehorsk.medical_platform_mobile.feature.auth.data.mappers.toUser
 import com.yehorsk.medical_platform_mobile.feature.auth.presentation.register.viewmodel.RegisterFormErrors
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.find_doctor.viewmodel.GetDoctorsWithFilter
 import com.yehorsk.medical_platform_mobile.util.getAccessStatus
@@ -64,6 +66,16 @@ fun ClinicResponseDto.toClinic() = Clinic(
     city = city
 )
 
+fun DoctorUserDto.toUser() = User(
+    id = id,
+    email = email,
+    firstName = firstName,
+    lastName = lastName,
+    role = UserRole.DOCTOR.name,
+    title = title,
+    phone = phone
+)
+
 fun DoctorResponseDto.toDoctor() = Doctor(
     id = id,
     licenseNumber = licenseNumber,
@@ -73,7 +85,6 @@ fun DoctorResponseDto.toDoctor() = Doctor(
     updatedAt = updatedAt?.let(Instant::parse),
     approvedAt = approvedAt?.let(Instant::parse),
     user = user?.toUser(),
-    approvedBy = approvedBy?.toUser(),
     workplace = workplace?.toWorkplace(),
     specialization = specialization?.toSpecialization(),
     currentPatientHasDoctor = currentPatientHasDoctor,

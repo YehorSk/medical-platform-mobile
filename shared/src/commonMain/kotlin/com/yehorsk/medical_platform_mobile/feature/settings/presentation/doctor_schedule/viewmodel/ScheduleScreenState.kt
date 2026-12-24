@@ -2,13 +2,26 @@ package com.yehorsk.medical_platform_mobile.feature.settings.presentation.doctor
 
 import androidx.compose.runtime.Stable
 import com.yehorsk.medical_platform_mobile.core.domain.model.WeekDay
+import com.yehorsk.medical_platform_mobile.util.UiText
 import java.time.LocalTime
 
 data class DoctorScheduleUiState(
     val schedule: List<DayScheduleUiState> = defaultWeekSchedule(),
+    val savedSchedule: List<DayScheduleUiState> = schedule,
+    val expandedDay: WeekDay? = null,
     val isLoading: Boolean = false,
+    val loadError: UiText? = null,
     val isSaving: Boolean = false,
-)
+) {
+    val canSave: Boolean
+        get() = !isSaving && schedule != savedSchedule && schedule.all { it.error == null }
+}
+
+enum class DayScheduleError {
+    END_NOT_AFTER_START,
+    LUNCH_END_NOT_AFTER_START,
+    LUNCH_OUTSIDE_WORKING_HOURS,
+}
 
 @Stable
 data class DayScheduleUiState(
@@ -21,7 +34,19 @@ data class DayScheduleUiState(
     val hasBreak: Boolean = false,
     val lunchStart: LocalTime? = null,
     val lunchEnd: LocalTime? = null,
-)
+) {
+    val error: DayScheduleError?
+        get() {
+            if (!isWorkingDay || startTime == null || endTime == null) return null
+            if (endTime <= startTime) return DayScheduleError.END_NOT_AFTER_START
+            if (!hasBreak || lunchStart == null || lunchEnd == null) return null
+            if (lunchEnd <= lunchStart) return DayScheduleError.LUNCH_END_NOT_AFTER_START
+            if (lunchStart < startTime || lunchEnd > endTime) {
+                return DayScheduleError.LUNCH_OUTSIDE_WORKING_HOURS
+            }
+            return null
+        }
+}
 
 val WEEKEND = setOf(WeekDay.SATURDAY, WeekDay.SUNDAY)
 

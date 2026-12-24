@@ -113,19 +113,18 @@ fun AppointmentsListScreenRoot(
                 }
             }
         )
-        if (canShowCalendar && !showCalendar) {
+        if (canShowCalendar) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Calendar/List switch is hidden for now, desktop always shows the calendar
-//                AppointmentsViewTabs(
-//                    modifier = Modifier.width(260.dp),
-//                    selectedMode = state.viewMode,
-//                    onModeSelected = { onAction(AppointmentsListAction.OnViewModeChanged(it)) }
-//                )
+                AppointmentsViewTabs(
+                    modifier = Modifier.width(260.dp),
+                    selectedMode = state.viewMode,
+                    onModeSelected = { onAction(AppointmentsListAction.OnViewModeChanged(it)) }
+                )
                 Spacer(Modifier.weight(1f))
                 RefreshButton(
                     isRefreshing = state.isRefreshing,
@@ -163,15 +162,7 @@ fun AppointmentsListScreenRoot(
                     onModeChange = { onAction(AppointmentsListAction.OnCalendarModeChanged(it)) },
                     onSelectedDateChange = { onAction(AppointmentsListAction.OnSelectedDateChanged(it)) },
                     onDayClick = { onAction(AppointmentsListAction.OnDayClicked(it)) },
-                    onAppointmentClick = { onAction(AppointmentsListAction.OnAppointmentClicked(it)) },
-                    headerActions = {
-                        Spacer(Modifier.width(8.dp))
-                        RefreshButton(
-                            isRefreshing = state.isRefreshing,
-                            enabled = !state.isLoading,
-                            onClick = { onAction(AppointmentsListAction.OnRefreshClicked) }
-                        )
-                    }
+                    onAppointmentClick = { onAction(AppointmentsListAction.OnAppointmentClicked(it)) }
                 )
             }else{
                 Column {

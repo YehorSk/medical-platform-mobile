@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,8 +70,6 @@ private const val YEARS_RANGE = 1
 /**
  * Desktop calendar for a doctor with Month, Week and Day views.
  * All three share [selectedDate], so switching views keeps the same date in view.
- *
- * @param headerActions extra buttons at the end of the header (e.g. refresh)
  */
 @Composable
 fun AppointmentsCalendar(
@@ -85,7 +82,6 @@ fun AppointmentsCalendar(
     onSelectedDateChange: (LocalDate) -> Unit,
     onDayClick: (LocalDate) -> Unit,
     onAppointmentClick: (String) -> Unit,
-    headerActions: @Composable RowScope.() -> Unit = {},
 ) {
     val today = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()) }
     val firstDayOfWeek = remember { firstDayOfWeekFromLocale() }
@@ -115,8 +111,7 @@ fun AppointmentsCalendar(
                 onPreviousClicked = { onSelectedDateChange(previousDate) },
                 onNextClicked = { onSelectedDateChange(nextDate) },
                 onTodayClicked = { onSelectedDateChange(today) },
-                onModeChange = onModeChange,
-                actions = headerActions
+                onModeChange = onModeChange
             )
             when (mode) {
                 CalendarMode.MONTH -> CalendarMonthView(
@@ -166,7 +161,6 @@ private fun CalendarHeader(
     onNextClicked: () -> Unit,
     onTodayClicked: () -> Unit,
     onModeChange: (CalendarMode) -> Unit,
-    actions: @Composable RowScope.() -> Unit,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -212,7 +206,6 @@ private fun CalendarHeader(
             selectedMode = mode,
             onModeSelected = onModeChange
         )
-        actions()
     }
 }
 

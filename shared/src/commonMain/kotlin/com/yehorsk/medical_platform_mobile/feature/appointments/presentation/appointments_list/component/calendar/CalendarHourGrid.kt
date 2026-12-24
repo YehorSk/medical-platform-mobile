@@ -15,13 +15,17 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +34,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -42,16 +47,19 @@ import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.App
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.StatusBox
 import com.yehorsk.medical_platform_mobile.util.localizedName
 import com.yehorsk.medical_platform_mobile.util.toColor
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.calendar_no_patient
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 internal val HourHeight = 120.dp
 // Below this a block has no room for two lines, so time and name share one
 private val CompactBlockHeight = 52.dp
 internal val TimeColumnWidth = 56.dp
+private val HiddenAppointmentMargin = 40.dp
 private const val DEFAULT_START_HOUR = 8
 private const val DEFAULT_END_HOUR = 18
 private const val DEFAULT_SLOT_MINUTES = 30
@@ -82,24 +90,97 @@ internal fun HourGrid(
     }
     val totalHours = hourRange.last - hourRange.first
 
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-    ) {
-        HourLabels(startHour = hourRange.first, endHour = hourRange.last)
-        days.forEach { day ->
-            DayColumn(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(HourHeight * totalHours),
-                schedule = scheduleByDay[day.dayOfWeek],
-                appointments = appointmentsByDate[day].orEmpty(),
-                startHour = hourRange.first,
-                totalHours = totalHours,
-                isToday = day == today,
-                detailed = detailed,
-                onAppointmentClick = onAppointmentClick
+    val scrollState = rememberScrollState()
+
+    Box(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(scrollState)
+        ) {
+            HourLabels(startHour = hourRange.first, endHour = hourRange.last)
+            days.forEach { day ->
+                DayColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(HourHeight * totalHours),
+                    schedule = scheduleByDay[day.dayOfWeek],
+                    appointments = appointmentsByDate[day].orEmpty(),
+                    startHour = hourRange.first,
+                    totalHours = totalHours,
+                    isToday = day == today,
+                    detailed = detailed,
+                    onAppointmentClick = onAppointmentClick
+                )
+            }
+        }
+        Row(modifier = Modifier.matchParentSize()) {
+            Spacer(Modifier.width(TimeColumnWidth))
+            days.forEach { day ->
+                HiddenAppointmentsOverlay(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    appointments = appointmentsByDate[day].orEmpty(),
+                    startHour = hourRange.first,
+                    slotMinutes = scheduleByDay[day.dayOfWeek].slotMinutes(),
+                    scrollState = scrollState
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HiddenAppointmentsOverlay(
+    modifier: Modifier,
+    appointments: List<Appointment>,
+    startHour: Int,
+    slotMinutes: Int,
+    scrollState: ScrollState,
+) {
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val hourPx = with(density) { HourHeight.toPx() }
+    val marginPx = with(density) { HiddenAppointmentMargin.toPx() }
+    val blockPx = hourPx * slotMinutes / 60f
+    val tops = remember(appointments, startHour, hourPx) {
+        appointments
+            .filterNot { it.status.isInactive() }
+            .map { (it.time.toMinutes() - startHour * 60) / 60f * hourPx }
+            .sorted()
+    }
+    val hiddenAbove by remember(tops, blockPx, scrollState) {
+        derivedStateOf { tops.count { it + blockPx / 2 < scrollState.value } }
+    }
+    val hiddenBelow by remember(tops, blockPx, scrollState) {
+        derivedStateOf {
+            val viewport = scrollState.viewportSize
+            if (viewport == 0) 0 else tops.count { it + blockPx / 2 > scrollState.value + viewport }
+        }
+    }
+
+    Box(modifier = modifier) {
+        if (hiddenAbove > 0) {
+            HiddenAppointmentsButton(
+                modifier = Modifier.align(Alignment.TopCenter),
+                count = hiddenAbove,
+                isAbove = true,
+                onClick = {
+                    val target = tops[hiddenAbove - 1] - marginPx
+                    scope.launch { scrollState.animateScrollTo(target.roundToInt()) }
+                }
+            )
+        }
+        if (hiddenBelow > 0) {
+            HiddenAppointmentsButton(
+                modifier = Modifier.align(Alignment.BottomCenter),
+                count = hiddenBelow,
+                isAbove = false,
+                onClick = {
+                    val target = tops[tops.size - hiddenBelow] + blockPx + marginPx - scrollState.viewportSize
+                    scope.launch { scrollState.animateScrollTo(target.roundToInt()) }
+                }
             )
         }
     }

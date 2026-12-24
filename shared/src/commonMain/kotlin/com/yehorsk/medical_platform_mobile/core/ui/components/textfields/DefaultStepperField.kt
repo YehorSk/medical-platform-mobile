@@ -23,6 +23,7 @@ fun DefaultStepperField(
     label: String,
     value: Int,
     unit: String,
+    minValue: Int = 5,
     onValueChange: (Int) -> Unit,
 ) {
     Column(
@@ -31,7 +32,10 @@ fun DefaultStepperField(
         Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(4.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { if (value > 5) onValueChange(value - 5) }) {
+            IconButton(
+                onClick = { onValueChange((value - 5).coerceAtLeast(minValue)) },
+                enabled = value > minValue
+            ) {
                 Icon(
                     painter = painterResource(UiRes.drawable.remove_24px),
                     contentDescription = "Decrease $label"

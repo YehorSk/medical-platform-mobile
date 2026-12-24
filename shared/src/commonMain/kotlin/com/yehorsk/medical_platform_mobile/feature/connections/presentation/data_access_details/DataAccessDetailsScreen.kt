@@ -39,12 +39,13 @@ import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultEmpty
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultOutcomeBadge
 import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
 import com.yehorsk.medical_platform_mobile.feature.connections.domain.models.response.AuditLog
-import com.yehorsk.medical_platform_mobile.feature.connections.domain.models.response.AuditLogActions
+import com.yehorsk.medical_platform_mobile.feature.connections.domain.models.response.AuditLogAction
 import com.yehorsk.medical_platform_mobile.feature.connections.domain.models.response.AuditLogActor
 import com.yehorsk.medical_platform_mobile.feature.connections.domain.models.response.AuditLogActorRole
+import com.yehorsk.medical_platform_mobile.feature.connections.domain.models.response.AuditLogSubject
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.data_access.common.actionLabel
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.data_access.common.icon
-import com.yehorsk.medical_platform_mobile.feature.connections.presentation.data_access.common.isFilesAdded
+import com.yehorsk.medical_platform_mobile.feature.connections.presentation.data_access.common.resourceLabel
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.data_access.common.roleLabel
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.data_access.common.title
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.data_access.viewmodel.DataAccessViewModel
@@ -61,8 +62,6 @@ import medicalplatformmobile.shared.generated.resources.audit_manage_access
 import medicalplatformmobile.shared.generated.resources.audit_note_denied
 import medicalplatformmobile.shared.generated.resources.audit_note_doctor_access
 import medicalplatformmobile.shared.generated.resources.audit_reference_hint
-import medicalplatformmobile.shared.generated.resources.audit_resource_medical_card
-import medicalplatformmobile.shared.generated.resources.audit_resource_medical_record
 import medicalplatformmobile.shared.generated.resources.audit_section_reference
 import medicalplatformmobile.shared.generated.resources.audit_section_what
 import medicalplatformmobile.shared.generated.resources.audit_section_when
@@ -241,10 +240,7 @@ private fun WhatCard(log: AuditLog) {
         iconRes = painterResource(UiRes.drawable.medical_information_24px),
         title = stringResource(UiRes.string.audit_section_what),
         content = log.actionLabel(),
-        secondContent = stringResource(
-            if (log.isFilesAdded) UiRes.string.audit_resource_medical_record
-            else UiRes.string.audit_resource_medical_card
-        )
+        secondContent = log.resourceLabel()
     )
 }
 
@@ -301,7 +297,7 @@ private fun NoteCard(text: String, isWarning: Boolean) {
 
 private fun AuditLog.noteRes() = when {
     outcome == AuditLogOutcome.DENIED -> UiRes.string.audit_note_denied
-    actor.role == AuditLogActorRole.DOCTOR && outcome == AuditLogOutcome.SUCCESS ->
+    actor.role == AuditLogActorRole.DOCTOR && outcome == AuditLogOutcome.SUCCESS && subject.needsApprovedAccess ->
         UiRes.string.audit_note_doctor_access
     else -> null
 }
@@ -313,9 +309,9 @@ private fun DataAccessDetailsScreenPreview() {
         DataAccessDetailsScreenRoot(
             log = AuditLog(
                 id = "8f0c2a4e-1b7d-4e2a-9c51-3d6f0a9b1e22",
-                action = AuditLogActions.READ,
+                action = AuditLogAction.READ,
+                subject = AuditLogSubject.CONVERSATION,
                 outcome = AuditLogOutcome.DENIED,
-                detail = "",
                 createdAt = Instant.parse("2026-11-17T09:41:12.345Z"),
                 actor = AuditLogActor(id = "a", doctorId = "d", name = "MUDr. Jan Novak", role = AuditLogActorRole.DOCTOR)
             ),

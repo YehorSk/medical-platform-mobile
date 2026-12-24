@@ -261,7 +261,6 @@ class ChatDetailViewModel(
                         _restBlock.value = ConversationBlockReason.UNAVAILABLE
                     }
                     _state.update {
-                        // A failed reload shouldn't replace a chat that's already on screen.
                         if (_messages.value.isEmpty()) {
                             it.copy(isLoading = false, error = error.toChatUiText())
                         } else {
@@ -277,7 +276,6 @@ class ChatDetailViewModel(
         val chatId = _chatId.value ?: return
         if (!current.canSendMessage) return
 
-        // Queued in the client: shown as "sending" now, resent after a reconnect, marked failed on an ERROR
         connectionClient.sendMessage(chatId, current.message.trim())
         _state.update { it.copy(message = "") }
     }

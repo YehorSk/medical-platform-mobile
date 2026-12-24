@@ -6,10 +6,11 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class AuditLogDto(
     val id: String,
-    // Kept as String: the backend enum also has account values that never appear in this feed
+    // Enums kept as String so a new backend value doesn't break parsing of the whole page
     val action: String,
+    // Null for entries older than this field
+    val subject: String? = null,
     val outcome: String,
-    val detail: String = "",
     val createdAt: String,
     val actor: AuditLogActorDto
 )

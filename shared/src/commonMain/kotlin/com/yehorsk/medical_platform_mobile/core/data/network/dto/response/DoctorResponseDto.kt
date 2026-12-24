@@ -6,8 +6,7 @@ import kotlinx.serialization.Serializable
 data class DoctorResponseDto(
     val id: String,
     val licenseNumber: String,
-    val user: UserResponseDto? = null,
-    val approvedBy: UserResponseDto? = null,
+    val user: DoctorUserDto? = null,
     val approved: Boolean = false,
     val description: String = "",
     val specialization: SpecializationResponseDto? = null,

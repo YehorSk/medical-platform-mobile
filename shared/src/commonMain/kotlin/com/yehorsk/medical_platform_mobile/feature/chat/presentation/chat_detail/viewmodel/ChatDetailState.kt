@@ -1,6 +1,5 @@
 package com.yehorsk.medical_platform_mobile.feature.chat.presentation.chat_detail.viewmodel
 
-import com.yehorsk.medical_platform_mobile.feature.auth.domain.models.AuthData
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.model.Conversation
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.model.ConversationBlockReason
 import com.yehorsk.medical_platform_mobile.feature.chat.presentation.chat_list.model.MessageUi
