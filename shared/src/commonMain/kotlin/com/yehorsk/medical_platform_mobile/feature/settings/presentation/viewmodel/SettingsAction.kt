@@ -1,5 +1,7 @@
 package com.yehorsk.medical_platform_mobile.feature.settings.presentation.viewmodel
 
+import com.yehorsk.medical_platform_mobile.core.domain.model.Specialization
+
 sealed interface SettingsAction {
 
     data class UpdateFirstName(val value: String): SettingsAction
@@ -15,6 +17,10 @@ sealed interface SettingsAction {
     data class UpdateEmergencyContactName(val value: String): SettingsAction
 
     data class UpdateEmergencyContactPhone(val value: String): SettingsAction
+
+    data class UpdateSpecialization(val value: Specialization): SettingsAction
+
+    data object OnDoctorProfileOpened: SettingsAction
 
     data object OnSaveDataClicked: SettingsAction
 

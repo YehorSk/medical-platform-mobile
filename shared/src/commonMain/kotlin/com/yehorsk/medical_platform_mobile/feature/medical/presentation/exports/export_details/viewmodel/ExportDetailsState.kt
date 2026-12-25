@@ -7,5 +7,6 @@ data class ExportDetailsState(
     val isLoading: Boolean = true,
     val isConnected: Boolean = true,
     val showDeleteDialog: Boolean = false,
-    val isDeleting: Boolean = false
+    val isDeleting: Boolean = false,
+    val isDownloading: Boolean = false
 )

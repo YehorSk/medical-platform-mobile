@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.di
 
+import com.yehorsk.medical_platform_mobile.feature.medical.data.file.PdfFileSaver
 import com.yehorsk.medical_platform_mobile.feature.medical.data.service.MedicalCardServiceImpl
 import com.yehorsk.medical_platform_mobile.feature.medical.data.service.MedicalRecordServiceImpl
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.service.MedicalCardService
@@ -30,6 +31,7 @@ val medicalRecordModule = module {
     viewModelOf(::ExportsViewModel)
     viewModelOf(::ExportDetailsViewModel)
     viewModelOf(::ExportPdfViewModel)
+    singleOf(::PdfFileSaver)
     singleOf(::MedicalCardServiceImpl) bind MedicalCardService::class
     singleOf(::MedicalRecordServiceImpl) bind MedicalRecordService::class
 }

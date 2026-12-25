@@ -4,6 +4,7 @@ import com.yehorsk.medical_platform_mobile.core.data.mappers.toDoctor
 import com.yehorsk.medical_platform_mobile.core.data.mappers.toDoctorDetailsResponse
 import com.yehorsk.medical_platform_mobile.core.data.mappers.toGetDoctorsWithFilterDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.request.GetDoctorsWithFilterDto
+import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.ApiResponseDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.ApiResponseWithData
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.DoctorDetailsResponseDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.DoctorResponseDto
@@ -18,6 +19,7 @@ import com.yehorsk.medical_platform_mobile.core.util.Result
 import com.yehorsk.medical_platform_mobile.core.util.map
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.find_doctor.viewmodel.GetDoctorsWithFilter
 import io.ktor.client.HttpClient
+import io.ktor.http.encodeURLPathPart
 
 class DoctorServiceImpl(
     private val httpClient: HttpClient
@@ -55,6 +57,13 @@ class DoctorServiceImpl(
                 message = response.message
             )
         }
+    }
+
+    override suspend fun setMySpecialization(specializationId: String): Result<ApiResponseDto, DataError.Remote> {
+        return httpClient.post<Unit, ApiResponseDto>(
+            route = "/doctors/specializations/${specializationId.encodeURLPathPart()}",
+            body = Unit
+        )
     }
 
 }

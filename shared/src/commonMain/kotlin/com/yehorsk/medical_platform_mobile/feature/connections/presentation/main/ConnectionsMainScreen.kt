@@ -22,12 +22,10 @@ import medicalplatformmobile.shared.generated.resources.calendar_today_24px
 import medicalplatformmobile.shared.generated.resources.connect
 import medicalplatformmobile.shared.generated.resources.data_access
 import medicalplatformmobile.shared.generated.resources.find_a_doctor
-import medicalplatformmobile.shared.generated.resources.hourglass_24px
 import medicalplatformmobile.shared.generated.resources.my_appointments
 import medicalplatformmobile.shared.generated.resources.my_doctors
 import medicalplatformmobile.shared.generated.resources.my_patients
 import medicalplatformmobile.shared.generated.resources.patient_list_24px
-import medicalplatformmobile.shared.generated.resources.pending_requests
 import medicalplatformmobile.shared.generated.resources.search_24px
 import medicalplatformmobile.shared.generated.resources.shield_24px
 import org.jetbrains.compose.resources.DrawableResource
@@ -99,7 +97,6 @@ private fun connectionsMenuItems(role: UserRole): List<ConnectionsMenuItem> = bu
     if (role == UserRole.DOCTOR) {
         add(ConnectionsMenuItem(UiRes.string.my_patients, UiRes.drawable.patient_list_24px, ConnectionsMainDestination.MyPatients))
     }
-    add(ConnectionsMenuItem(UiRes.string.pending_requests, UiRes.drawable.hourglass_24px, ConnectionsMainDestination.PendingRequests))
     if (role == UserRole.PATIENT) {
         add(ConnectionsMenuItem(UiRes.string.data_access, UiRes.drawable.shield_24px, ConnectionsMainDestination.DataAccess))
     }

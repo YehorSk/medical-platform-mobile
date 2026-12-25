@@ -14,12 +14,14 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultDropdownTextField
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.viewmodel.SettingsAction
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.component.SettingsMainHeader
@@ -33,6 +35,8 @@ import medicalplatformmobile.shared.generated.resources.first_name_input
 import medicalplatformmobile.shared.generated.resources.last_name_input
 import medicalplatformmobile.shared.generated.resources.phone_input
 import medicalplatformmobile.shared.generated.resources.save_btn
+import medicalplatformmobile.shared.generated.resources.select_specialization
+import medicalplatformmobile.shared.generated.resources.specialization
 import medicalplatformmobile.shared.generated.resources.title_input
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -44,6 +48,12 @@ fun ProfileScreen(
     onGoBackClicked: () -> Unit
 ){
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state.isDoctor) {
+        if (state.isDoctor) {
+            viewModel.onAction(SettingsAction.OnDoctorProfileOpened)
+        }
+    }
 
     ProfileScreenRoot(
         modifier = modifier,
@@ -118,6 +128,17 @@ fun ProfileForm(
             onValueChange = { onAction(SettingsAction.UpdateTitle(it)) }
         )
         Spacer(modifier = Modifier.height(16.dp))
+        if (state.isDoctor && state.specializations.isNotEmpty()) {
+            DefaultDropdownTextField(
+                value = state.selectedSpecialization,
+                header = stringResource(UiRes.string.specialization),
+                placeholder = stringResource(UiRes.string.select_specialization),
+                options = state.specializations,
+                optionText = { it.name },
+                onOptionSelected = { onAction(SettingsAction.UpdateSpecialization(it)) }
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+        }
         DefaultTextField(
             value = state.form.phone,
             header = stringResource(UiRes.string.phone_input),

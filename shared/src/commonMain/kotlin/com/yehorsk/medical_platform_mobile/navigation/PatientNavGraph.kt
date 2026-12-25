@@ -78,7 +78,6 @@ fun NavGraphBuilder.patientNavGraph(
                         ConnectionsMainDestination.DataAccess -> navController.navigate(Screen.DataAccessGDPR)
                         ConnectionsMainDestination.FindDoctor -> navController.navigate(Screen.FindDoctor)
                         ConnectionsMainDestination.MyDoctors -> navController.navigate(Screen.PatientDoctors)
-                        ConnectionsMainDestination.PendingRequests -> {}
                         else -> {}
                     }
                 }

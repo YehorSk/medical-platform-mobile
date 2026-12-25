@@ -35,6 +35,8 @@ import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.export_details.viewmodel.ExportDetailsViewModel
 import com.yehorsk.medical_platform_mobile.util.toLocalShortDisplay
 import com.yehorsk.theme.AppTheme
+import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
+import io.github.vinceglb.filekit.dialogs.compose.rememberFileSaverLauncher
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.cancel_btn
 import medicalplatformmobile.shared.generated.resources.export_completed_at
@@ -42,6 +44,8 @@ import medicalplatformmobile.shared.generated.resources.export_delete
 import medicalplatformmobile.shared.generated.resources.export_delete_dialog_description
 import medicalplatformmobile.shared.generated.resources.export_delete_dialog_title
 import medicalplatformmobile.shared.generated.resources.export_details
+import medicalplatformmobile.shared.generated.resources.export_download_note
+import medicalplatformmobile.shared.generated.resources.export_download_pdf
 import medicalplatformmobile.shared.generated.resources.export_expires_at
 import medicalplatformmobile.shared.generated.resources.export_not_found
 import medicalplatformmobile.shared.generated.resources.export_open_pdf
@@ -64,8 +68,18 @@ fun ExportDetailsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val saveLauncher = rememberFileSaverLauncher(
+        dialogSettings = FileKitDialogSettings.createDefault(),
+        onError = { viewModel.onAction(ExportDetailsAction.OnSaveDialogFailed) },
+        onResult = { viewModel.onAction(ExportDetailsAction.OnSaveLocationSelected(it)) }
+    )
+
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
+            is ExportDetailsEvent.ChooseSaveLocation -> saveLauncher.launch(
+                suggestedName = event.suggestedName,
+                defaultExtension = "pdf"
+            )
             is ExportDetailsEvent.ExportDeleted -> onExportDeleted(event.exportId)
         }
     }
@@ -108,6 +122,7 @@ fun ExportDetailsScreenRoot(
                 export != null -> ExportDetailsContent(
                     export = export,
                     isDeleting = state.isDeleting,
+                    isDownloading = state.isDownloading,
                     onAction = onAction
                 )
                 !state.isLoading -> DefaultEmptyState(stringResource(UiRes.string.export_not_found))
@@ -143,6 +158,7 @@ fun ExportDetailsScreenRoot(
 private fun ExportDetailsContent(
     export: ExportJob,
     isDeleting: Boolean,
+    isDownloading: Boolean,
     onAction: (ExportDetailsAction) -> Unit
 ) {
     Column(
@@ -176,13 +192,20 @@ private fun ExportDetailsContent(
                 onClick = { onAction(ExportDetailsAction.OnOpenPdfClicked) },
                 enabled = !isDeleting
             )
+            DefaultButton(
+                text = stringResource(UiRes.string.export_download_pdf),
+                onClick = { onAction(ExportDetailsAction.OnDownloadPdfClicked) },
+                loading = isDownloading,
+                enabled = !isDeleting && !isDownloading
+            )
+            DetailText(stringResource(UiRes.string.export_download_note))
         }
         DefaultButton(
             text = stringResource(UiRes.string.export_delete),
             color = MaterialTheme.colorScheme.error,
             textColor = MaterialTheme.colorScheme.onError,
             onClick = { onAction(ExportDetailsAction.OnDeleteClicked) },
-            enabled = !isDeleting
+            enabled = !isDeleting && !isDownloading
         )
     }
 }

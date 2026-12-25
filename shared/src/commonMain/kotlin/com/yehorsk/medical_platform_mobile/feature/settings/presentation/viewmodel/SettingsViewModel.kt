@@ -3,8 +3,13 @@ package com.yehorsk.medical_platform_mobile.feature.settings.presentation.viewmo
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yehorsk.medical_platform_mobile.core.data.push.PushTokenManager
+import com.yehorsk.medical_platform_mobile.core.domain.model.Specialization
 import com.yehorsk.medical_platform_mobile.core.domain.repository.PinStorage
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
+import com.yehorsk.medical_platform_mobile.core.domain.service.DoctorService
+import com.yehorsk.medical_platform_mobile.core.domain.service.ScheduleService
+import com.yehorsk.medical_platform_mobile.core.domain.service.SpecializationService
+import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
@@ -12,6 +17,7 @@ import com.yehorsk.medical_platform_mobile.core.util.onSuccess
 import com.yehorsk.medical_platform_mobile.feature.auth.data.mappers.toAuthDataDto
 import com.yehorsk.medical_platform_mobile.feature.auth.domain.AuthService
 import com.yehorsk.medical_platform_mobile.feature.settings.domain.SettingsService
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,8 +35,13 @@ class SettingsViewModel(
     private val pinStorage: PinStorage,
     private val authService: AuthService,
     private val settingsService: SettingsService,
-    private val pushTokenManager: PushTokenManager
+    private val pushTokenManager: PushTokenManager,
+    private val doctorService: DoctorService,
+    private val scheduleService: ScheduleService,
+    private val specializationService: SpecializationService
 ): ViewModel() {
+
+    private var specializationJob: Job? = null
 
     private val eventChannel = Channel<SettingsScreenEvent>()
     val events = eventChannel.receiveAsFlow()
@@ -56,6 +67,8 @@ class SettingsViewModel(
             is SettingsAction.UpdatePhone -> { updatePhone(action.value) }
             is SettingsAction.UpdateSecondName -> { updateSecondName(action.value) }
             is SettingsAction.UpdateTitle -> { updateTitle(action.value) }
+            is SettingsAction.UpdateSpecialization -> { updateSpecialization(action.value) }
+            SettingsAction.OnDoctorProfileOpened -> { loadSpecialization() }
             SettingsAction.OnLogoutClicked -> { logout() }
             SettingsAction.ShowLogoutConfirmationDialog -> {
                 _uiState.update {
@@ -128,6 +141,50 @@ class SettingsViewModel(
         _uiState.update { it.copy(form = it.form.copy(address = value)) }
     }
 
+    private fun updateSpecialization(value: Specialization) {
+        _uiState.update { it.copy(selectedSpecialization = value) }
+    }
+
+    private fun loadSpecialization() {
+        if (specializationJob?.isActive == true || _uiState.value.specializations.isNotEmpty()) return
+        specializationJob = viewModelScope.launch {
+            scheduleService
+                .getMySchedule()
+                .onSuccess { schedule ->
+                    specializationService
+                        .getAll()
+                        .onSuccess { response ->
+                            _uiState.update {
+                                it.copy(
+                                    specializations = response.data,
+                                    savedSpecialization = schedule.data.doctor.specialization,
+                                    selectedSpecialization = schedule.data.doctor.specialization
+                                )
+                            }
+                        }
+                        .onFailure { error ->
+                            SnackbarController.sendEvent(SnackbarEvent(error = error))
+                        }
+                }
+                .onFailure { error ->
+                    SnackbarController.sendEvent(SnackbarEvent(error = error))
+                }
+        }
+    }
+
+    private suspend fun saveSpecialization(): DataError.Remote? {
+        val selected = _uiState.value.selectedSpecialization ?: return null
+        if (selected == _uiState.value.savedSpecialization) return null
+        var failure: DataError.Remote? = null
+        doctorService
+            .setMySpecialization(selected.id)
+            .onSuccess {
+                _uiState.update { it.copy(savedSpecialization = selected) }
+            }
+            .onFailure { error -> failure = error }
+        return failure
+    }
+
     private fun logout() {
         viewModelScope.launch {
             _uiState.update { it.copy(
@@ -174,13 +231,16 @@ class SettingsViewModel(
                             user = response.data
                         )
                         sessionStorage.setAuthData(authData = updated.toAuthDataDto())
+                        val specializationError = saveSpecialization()
                         _uiState.update { it.copy(
                             isLoading = false
                         ) }
                         SnackbarController.sendEvent(
-                            event = SnackbarEvent(
-                                message = response.message
-                            )
+                            event = if (specializationError != null) {
+                                SnackbarEvent(error = specializationError)
+                            } else {
+                                SnackbarEvent(message = response.message)
+                            }
                         )
                     }
                 }.onFailure { dataErrorRemote ->

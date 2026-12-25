@@ -9,7 +9,12 @@ import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
 import com.yehorsk.medical_platform_mobile.core.util.onSuccess
+import com.yehorsk.medical_platform_mobile.feature.medical.data.file.PdfFileSaver
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.ExportJob
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.ExportStatus
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.service.MedicalRecordService
+import com.yehorsk.medical_platform_mobile.util.UiText
+import io.github.vinceglb.filekit.PlatformFile
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -25,11 +30,18 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import medicalplatformmobile.shared.generated.resources.UiRes
+import medicalplatformmobile.shared.generated.resources.export_pdf_save_failed
+import medicalplatformmobile.shared.generated.resources.export_pdf_saved
+import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(FlowPreview::class)
 class ExportDetailsViewModel(
     private val medicalRecordService: MedicalRecordService,
+    private val pdfFileSaver: PdfFileSaver,
     private val mainLogger: MainLogger,
     private val connectivityObserver: ConnectivityObserver,
     savedStateHandle: SavedStateHandle
@@ -41,6 +53,7 @@ class ExportDetailsViewModel(
 
     private var hasLoadedInitialData = false
     private var loadJob: Job? = null
+    private var pendingPdf: ByteArray? = null
 
     private val eventChannel = Channel<ExportDetailsEvent>()
     val events = eventChannel.receiveAsFlow()
@@ -67,6 +80,9 @@ class ExportDetailsViewModel(
         when (action) {
             ExportDetailsAction.OnGoBackClicked -> {}
             ExportDetailsAction.OnOpenPdfClicked -> {}
+            ExportDetailsAction.OnDownloadPdfClicked -> downloadPdf()
+            is ExportDetailsAction.OnSaveLocationSelected -> savePdf(action.file)
+            ExportDetailsAction.OnSaveDialogFailed -> onSaveDialogFailed()
             ExportDetailsAction.OnDeleteClicked -> _uiState.update { it.copy(showDeleteDialog = true) }
             ExportDetailsAction.OnDismissDeleteDialog -> _uiState.update {
                 if (it.isDeleting) it else it.copy(showDeleteDialog = false)
@@ -102,6 +118,69 @@ class ExportDetailsViewModel(
                     SnackbarController.sendEvent(SnackbarEvent(error = error))
                 }
         }
+    }
+
+    private fun downloadPdf() {
+        val state = _uiState.value
+        val export = state.export ?: return
+        if (export.status != ExportStatus.READY || state.isDownloading || state.isDeleting) return
+        _uiState.update { it.copy(isDownloading = true) }
+        viewModelScope.launch {
+            medicalRecordService
+                .downloadExport(exportId)
+                .onSuccess { bytes ->
+                    pendingPdf = bytes
+                    eventChannel.send(ExportDetailsEvent.ChooseSaveLocation(export.toFileName()))
+                }
+                .onFailure { error ->
+                    mainLogger.debug("Export download error: $error")
+                    _uiState.update { it.copy(isDownloading = false) }
+                    SnackbarController.sendEvent(SnackbarEvent(error = error))
+                }
+        }
+    }
+
+    private fun savePdf(file: PlatformFile?) {
+        val bytes = pendingPdf
+        pendingPdf = null
+        if (file == null) {
+            _uiState.update { it.copy(isDownloading = false) }
+            return
+        }
+        viewModelScope.launch {
+            if (bytes == null) {
+                pdfFileSaver.discard(file)
+                _uiState.update { it.copy(isDownloading = false) }
+                showMessage(UiRes.string.export_pdf_save_failed)
+                return@launch
+            }
+            pdfFileSaver
+                .save(file, bytes)
+                .onSuccess {
+                    _uiState.update { it.copy(isDownloading = false) }
+                    showMessage(UiRes.string.export_pdf_saved)
+                }
+                .onFailure { error ->
+                    mainLogger.debug("Export save error: $error")
+                    _uiState.update { it.copy(isDownloading = false) }
+                    showMessage(UiRes.string.export_pdf_save_failed)
+                }
+        }
+    }
+
+    private fun onSaveDialogFailed() {
+        pendingPdf = null
+        _uiState.update { it.copy(isDownloading = false) }
+        viewModelScope.launch { showMessage(UiRes.string.export_pdf_save_failed) }
+    }
+
+    private suspend fun showMessage(message: StringResource) {
+        SnackbarController.sendEvent(SnackbarEvent(message = UiText.Resource(message).asStringAsync()))
+    }
+
+    private fun ExportJob.toFileName(): String {
+        val date = createdAt?.toLocalDateTime(TimeZone.currentSystemDefault())?.date
+        return listOfNotNull("medical-record", date).joinToString("-")
     }
 
     private fun deleteExport() {
