@@ -15,6 +15,8 @@ import com.yehorsk.medical_platform_mobile.feature.settings.presentation.viewmod
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.auth.authProvider
 import io.ktor.client.plugins.auth.providers.BearerAuthProvider
+import com.yehorsk.medical_platform_mobile.core.domain.model.UserLang
+import com.yehorsk.medical_platform_mobile.core.data.network.dto.request.UpdateLanguageRequestDto
 
 class SettingsServiceImpl(
     private val httpClient: HttpClient
@@ -30,6 +32,13 @@ class SettingsServiceImpl(
                 message = response.message
             )
         }
+    }
+
+    override suspend fun updateLanguage(lang: UserLang): Result<ApiResponseDto, DataError.Remote> {
+        return httpClient.post<UpdateLanguageRequestDto, ApiResponseDto>(
+            route = "/user/language",
+            body = UpdateLanguageRequestDto(lang = lang)
+        )
     }
 
     override suspend fun updatePassword(form: UpdatePwdForm): Result<ApiResponseDto, DataError.Remote> {

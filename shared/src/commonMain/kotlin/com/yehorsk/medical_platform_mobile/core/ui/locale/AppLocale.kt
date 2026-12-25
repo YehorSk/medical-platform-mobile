@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.yehorsk.medical_platform_mobile.core.domain.model.AppLanguage
 import java.util.Locale
+import com.yehorsk.medical_platform_mobile.core.domain.model.UserLang
 
 val LocalAppLocale = staticCompositionLocalOf<Locale> { Locale.getDefault() }
 
@@ -25,6 +26,19 @@ fun AppLanguage.toLocale(): Locale {
         .setRegion(system.country)
         .build()
 }
+
+fun AppLanguage.toUserLangOrNull(): UserLang? = when (this) {
+    AppLanguage.SYSTEM -> null
+    AppLanguage.ENGLISH -> UserLang.EN
+    AppLanguage.UKRAINIAN -> UserLang.UA
+    AppLanguage.RUSSIAN -> UserLang.RU
+    AppLanguage.SLOVAK -> UserLang.SK
+}
+
+fun AppLanguage.toUserLang(): UserLang =
+    toUserLangOrNull()
+        ?: AppLanguage.fromCode(toLocale().language).toUserLangOrNull()
+        ?: UserLang.EN
 
 @Composable
 fun ProvideAppLanguage(

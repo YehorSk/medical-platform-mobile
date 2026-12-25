@@ -27,10 +27,14 @@ import kotlinx.coroutines.launch
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.error_email_not_verified
 import medicalplatformmobile.shared.generated.resources.error_invalid_credentials
+import com.yehorsk.medical_platform_mobile.core.domain.repository.SettingsStorage
+import kotlinx.coroutines.flow.first
+import com.yehorsk.medical_platform_mobile.core.ui.locale.toUserLangOrNull
 
 class LoginScreenViewModel(
     private val authService: AuthService,
-    private val sessionStorage: SessionStorage
+    private val sessionStorage: SessionStorage,
+    private val settingsStorage: SettingsStorage
 ): ViewModel() {
 
     private val eventChannel = Channel<LoginEvent>()
@@ -74,7 +78,9 @@ class LoginScreenViewModel(
                 ) }
                 authService
                     .login(
-                        form = _uiState.value.loginForm
+                        form = _uiState.value.loginForm.copy(
+                            lang = settingsStorage.observeLanguage().first().toUserLangOrNull()
+                        )
                     )
                     .onSuccess { response ->
                         sessionStorage.setAuthData(authData = response.data.toAuthDataDto())

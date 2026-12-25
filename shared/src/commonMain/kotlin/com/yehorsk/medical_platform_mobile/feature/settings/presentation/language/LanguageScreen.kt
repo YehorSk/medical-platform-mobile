@@ -78,7 +78,7 @@ fun LanguageScreenRoot(
                 LanguageRow(
                     language = language,
                     selected = language == state.selectedLanguage,
-                    onClick = { onAction(LanguageAction.OnLanguageSelected(language)) }
+                    onClick = { onAction(LanguageAction.OnAccountLanguageSelected(language)) }
                 )
                 HorizontalDivider()
             }

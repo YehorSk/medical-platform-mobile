@@ -6,6 +6,8 @@ sealed interface LanguageAction {
 
     data class OnLanguageSelected(val language: AppLanguage): LanguageAction
 
+    data class OnAccountLanguageSelected(val language: AppLanguage): LanguageAction
+
     data object OnGoBackClicked: LanguageAction
 
 }

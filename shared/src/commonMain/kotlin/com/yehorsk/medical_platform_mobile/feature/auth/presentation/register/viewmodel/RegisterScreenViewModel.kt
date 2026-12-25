@@ -19,9 +19,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.yehorsk.medical_platform_mobile.core.domain.repository.SettingsStorage
+import kotlinx.coroutines.flow.first
+import com.yehorsk.medical_platform_mobile.core.ui.locale.toUserLang
 
 class RegisterScreenViewModel(
-    private val authService: AuthService
+    private val authService: AuthService,
+    private val settingsStorage: SettingsStorage
 ): ViewModel() {
 
     private val eventChannel = Channel<RegisterEvent>()
@@ -161,7 +165,9 @@ class RegisterScreenViewModel(
                 clearFormErrors()
                 authService
                     .register(
-                        form = _uiState.value.registerForm
+                        form = _uiState.value.registerForm.copy(
+                            lang = settingsStorage.observeLanguage().first().toUserLang()
+                        )
                     )
                     .onSuccess { response ->
                         _uiState.update { it.copy(

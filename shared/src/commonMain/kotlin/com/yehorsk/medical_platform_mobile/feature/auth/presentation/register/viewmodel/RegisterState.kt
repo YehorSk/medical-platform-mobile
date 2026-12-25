@@ -1,6 +1,7 @@
 package com.yehorsk.medical_platform_mobile.feature.auth.presentation.register.viewmodel
 
 import kotlinx.serialization.Serializable
+import com.yehorsk.medical_platform_mobile.core.domain.model.UserLang
 
 data class RegisterState(
     val registerForm: RegisterForm = RegisterForm(),
@@ -36,4 +37,5 @@ data class RegisterForm(
     val passwordConfirm: String = "12345678",
     val role: String = "Patient",
     val termsAccepted: Boolean = false,
+    val lang: UserLang? = null,
 )
