@@ -26,6 +26,10 @@ import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.calendar_month_24px
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Clock
+import medicalplatformmobile.shared.generated.resources.date
+import medicalplatformmobile.shared.generated.resources.time
+import com.yehorsk.medical_platform_mobile.util.label
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AppointmentInfoCard(
@@ -95,9 +99,7 @@ fun AppointmentInfoCard(
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
                         Text(
-                            text = appointment.status.name
-                                .lowercase()
-                                .replaceFirstChar { it.uppercase() },
+                            text = stringResource(appointment.status.label()),
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.Medium,
                             color = Color.White
@@ -111,12 +113,12 @@ fun AppointmentInfoCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 InfoBox(
-                    label = "Date",
+                    label = stringResource(UiRes.string.date),
                     value = dateText,
                     modifier = Modifier.weight(1f)
                 )
                 InfoBox(
-                    label = "Time",
+                    label = stringResource(UiRes.string.time),
                     value = timeText,
                     modifier = Modifier.weight(1f)
                 )

@@ -16,6 +16,9 @@ import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.person_24px
 import medicalplatformmobile.shared.generated.resources.stethoscope_24px
 import org.jetbrains.compose.resources.painterResource
+import medicalplatformmobile.shared.generated.resources.patient
+import medicalplatformmobile.shared.generated.resources.doctor
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun RoleToggle(
@@ -30,14 +33,14 @@ fun RoleToggle(
     ) {
         Row {
             TabToggleButton(
-                label = "Patient",
+                label = stringResource(UiRes.string.patient),
                 icon = painterResource(UiRes.drawable.person_24px),
                 selected = selectedRole == UserRole.PATIENT,
                 onClick = { onRoleSelected(UserRole.PATIENT) },
                 modifier = Modifier.weight(1f)
             )
             TabToggleButton(
-                label = "Doctor",
+                label = stringResource(UiRes.string.doctor),
                 icon = painterResource(UiRes.drawable.stethoscope_24px),
                 selected = selectedRole == UserRole.DOCTOR,
                 onClick = { onRoleSelected(UserRole.DOCTOR) },

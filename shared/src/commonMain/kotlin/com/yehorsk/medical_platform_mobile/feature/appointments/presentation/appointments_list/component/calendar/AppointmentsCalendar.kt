@@ -37,7 +37,7 @@ import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.App
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentPatient
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentStatus
 import com.yehorsk.medical_platform_mobile.feature.appointments.presentation.appointments_list.viewmodel.CalendarMode
-import com.yehorsk.medical_platform_mobile.util.formatDate
+import com.yehorsk.medical_platform_mobile.util.formatDateWithYear
 import com.yehorsk.medical_platform_mobile.util.formatMonth
 import com.yehorsk.theme.AppTheme
 import kotlinx.datetime.DateTimeUnit
@@ -270,18 +270,19 @@ private fun calendarTitle(mode: CalendarMode, date: LocalDate, firstDayOfWeek: D
     when (mode) {
         CalendarMode.MONTH -> formatMonth(date.yearMonth().toString())
         CalendarMode.WEEK -> weekDaysOf(date, firstDayOfWeek).let { weekRangeLabel(it.first(), it.last()) }
-        CalendarMode.DAY -> "${formatDate(date.toString())}, ${date.year}"
+        CalendarMode.DAY -> formatDateWithYear(date.toString())
     }
 
 private fun weekRangeLabel(start: LocalDate, end: LocalDate): String {
     fun monthName(date: LocalDate) =
         java.time.Month.valueOf(date.month.name).getDisplayName(TextStyle.SHORT, Locale.getDefault())
+    val dot = if (Locale.getDefault().language == "sk") "." else ""
     return when {
         start.year != end.year ->
-            "${start.day} ${monthName(start)} ${start.year} – ${end.day} ${monthName(end)} ${end.year}"
+            "${start.day}$dot ${monthName(start)} ${start.year} – ${end.day}$dot ${monthName(end)} ${end.year}"
         start.month != end.month ->
-            "${start.day} ${monthName(start)} – ${end.day} ${monthName(end)} ${end.year}"
-        else -> "${start.day} – ${end.day} ${monthName(end)} ${end.year}"
+            "${start.day}$dot ${monthName(start)} – ${end.day}$dot ${monthName(end)} ${end.year}"
+        else -> "${start.day}$dot – ${end.day}$dot ${monthName(end)} ${end.year}"
     }
 }
 

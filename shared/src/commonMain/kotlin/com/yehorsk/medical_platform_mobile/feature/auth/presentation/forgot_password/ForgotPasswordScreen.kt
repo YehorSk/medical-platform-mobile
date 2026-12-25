@@ -47,15 +47,21 @@ import medicalplatformmobile.shared.generated.resources.mail_24px
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.yehorsk.medical_platform_mobile.core.domain.model.AppLanguage
+import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultLanguageMenu
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageAction
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageViewModel
 
 @Composable
 fun ForgotPasswordScreen(
     modifier: Modifier = Modifier,
     viewModel: ForgotPasswordScreenViewModel = koinViewModel(),
+    languageViewModel: LanguageViewModel = koinViewModel(),
     onUpdatePwdSuccess: () -> Unit
 ) {
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val languageState by languageViewModel.uiState.collectAsStateWithLifecycle()
 
     ObserveAsEvents(viewModel.events) { event ->
         when(event) {
@@ -66,6 +72,8 @@ fun ForgotPasswordScreen(
     ForgotPasswordScreenRoot(
         modifier = modifier,
         state = state,
+        selectedLanguage = languageState.selectedLanguage,
+        onLanguageSelected = { languageViewModel.onAction(LanguageAction.OnLanguageSelected(it)) },
         onAction = { action -> viewModel.onAction(action)}
     )
 
@@ -76,6 +84,8 @@ fun ForgotPasswordScreenRoot(
     modifier: Modifier= Modifier,
     state: ForgotPasswordState,
     onAction: (ForgotPasswordAction) -> Unit,
+    selectedLanguage: AppLanguage = AppLanguage.SYSTEM,
+    onLanguageSelected: (AppLanguage) -> Unit = {},
     windowLayout: WindowLayout = currentWindowLayout()
 ) {
     Scaffold(
@@ -92,6 +102,12 @@ fun ForgotPasswordScreenRoot(
                 icon = painterResource(UiRes.drawable.mail_24px),
                 title = stringResource(UiRes.string.forgot_password),
                 description = stringResource(UiRes.string.forgot_password_instructions),
+                topEndContent = {
+                    DefaultLanguageMenu(
+                        selectedLanguage = selectedLanguage,
+                        onLanguageSelected = onLanguageSelected
+                    )
+                },
                 content = {
                     StepIndicator(
                         currentStep = state.currentStep

@@ -51,7 +51,9 @@ fun AppointmentResponseDto.toAppointment(): Appointment {
         time = LocalTime.parse(time),
 
         createdAt = Instant.parse(createdAt),
-        updatedAt = Instant.parse(updatedAt)
+        updatedAt = Instant.parse(updatedAt),
+
+        medicalRecordId = medicalRecordId
     )
 }
 

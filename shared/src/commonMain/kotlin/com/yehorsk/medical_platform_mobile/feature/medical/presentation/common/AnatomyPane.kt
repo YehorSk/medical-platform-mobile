@@ -33,6 +33,10 @@ import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.b
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.body.backBodyRegions
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.body.frontBodyRegions
 import kotlin.collections.forEach
+import medicalplatformmobile.shared.generated.resources.body_region_front_short
+import medicalplatformmobile.shared.generated.resources.body_region_back_short
+import medicalplatformmobile.shared.generated.resources.UiRes
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -103,16 +107,15 @@ fun AnatomyPane(
                     colors = AssistChipDefaults.assistChipColors(),
                     border = AssistChipDefaults.assistChipBorder(enabled = true),
                     label = {
-                        val partName = part.name.replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() }
                         Text(
-                            text = partName,
+                            text = part.part.text.asString(),
                             style = MaterialTheme.typography.labelSmall
                         )
                     },
                     leadingIcon = {
                         val regionLetter = when (part.region) {
-                            BodyRegion.FRONT -> "F"
-                            BodyRegion.BACK -> "B"
+                            BodyRegion.FRONT -> stringResource(UiRes.string.body_region_front_short)
+                            BodyRegion.BACK -> stringResource(UiRes.string.body_region_back_short)
                         }
                         Text(
                             text = regionLetter,

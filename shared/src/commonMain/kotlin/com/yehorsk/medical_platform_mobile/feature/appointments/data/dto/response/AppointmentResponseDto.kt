@@ -13,7 +13,8 @@ data class AppointmentResponseDto(
     val date: String,
     val time: String,
     val createdAt: String,
-    val updatedAt: String
+    val updatedAt: String,
+    val medicalRecordId: String? = null
 )
 
 @Serializable

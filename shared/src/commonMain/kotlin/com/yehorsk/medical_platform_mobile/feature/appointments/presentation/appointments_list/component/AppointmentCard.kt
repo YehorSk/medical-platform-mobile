@@ -21,6 +21,10 @@ import com.yehorsk.theme.AppTheme
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.time.Clock
+import medicalplatformmobile.shared.generated.resources.no_data
+import com.yehorsk.medical_platform_mobile.util.localizedShortName
+import medicalplatformmobile.shared.generated.resources.UiRes
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AppointmentCard(
@@ -67,7 +71,7 @@ fun AppointmentCard(
                     )
                 }else {
                     Text(
-                        text = "No Data",
+                        text = stringResource(UiRes.string.no_data),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -102,8 +106,7 @@ private fun DateBadge(date: LocalDate) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = date.month.name.take(3).lowercase()
-                .replaceFirstChar { it.uppercase() },
+            text = date.month.localizedShortName(),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onPrimaryContainer
         )

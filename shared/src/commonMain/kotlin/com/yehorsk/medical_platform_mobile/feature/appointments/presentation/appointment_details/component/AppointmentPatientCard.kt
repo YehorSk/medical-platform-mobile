@@ -26,6 +26,12 @@ import com.yehorsk.medical_platform_mobile.util.toDisplayName
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.time.Instant
+import medicalplatformmobile.shared.generated.resources.patient_age
+import medicalplatformmobile.shared.generated.resources.patient_sex
+import medicalplatformmobile.shared.generated.resources.patient_blood
+import medicalplatformmobile.shared.generated.resources.patient
+import medicalplatformmobile.shared.generated.resources.UiRes
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AppointmentPatientCard(
@@ -89,17 +95,17 @@ fun AppointmentPatientCard(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         PatientMetaItem(
-                            label = "Age",
+                            label = stringResource(UiRes.string.patient_age),
                             value = age?.toString() ?: "—"
                         )
 
                         PatientMetaItem(
-                            label = "Sex",
+                            label = stringResource(UiRes.string.patient_sex),
                             value = gender.asString()
                         )
 
                         PatientMetaItem(
-                            label = "Blood",
+                            label = stringResource(UiRes.string.patient_blood),
                             value = bloodType.asString()
                         )
                     }
@@ -115,7 +121,7 @@ fun AppointmentPatientCard(
                     )
                 ) {
                     Text(
-                        text = "Patient",
+                        text = stringResource(UiRes.string.patient),
                         modifier = Modifier.padding(
                             horizontal = 12.dp,
                             vertical = 7.dp

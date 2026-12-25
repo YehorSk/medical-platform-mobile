@@ -63,6 +63,8 @@ import medicalplatformmobile.shared.generated.resources.reject_btn
 import medicalplatformmobile.shared.generated.resources.create_medical_record
 import medicalplatformmobile.shared.generated.resources.doctor
 import medicalplatformmobile.shared.generated.resources.mark_completed
+import medicalplatformmobile.shared.generated.resources.medical_information_24px
+import medicalplatformmobile.shared.generated.resources.view_medical_record
 import medicalplatformmobile.shared.generated.resources.notes
 import medicalplatformmobile.shared.generated.resources.reschedule_btn
 import org.jetbrains.compose.resources.StringResource
@@ -70,6 +72,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
+import medicalplatformmobile.shared.generated.resources.no_data
 
 @Composable
 fun AppointmentDetailsScreen(
@@ -78,6 +81,7 @@ fun AppointmentDetailsScreen(
     viewModel: AppointmentDetailsViewModel = koinViewModel(),
     onGoBackClicked: () -> Unit,
     onCreateMedicalRecordClicked: (String) -> Unit = {},
+    onViewMedicalRecordClicked: (String) -> Unit,
     onRescheduleClicked: (String, String) -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -107,6 +111,9 @@ fun AppointmentDetailsScreen(
                     state.appointment?.let { appointment ->
                         onCreateMedicalRecordClicked(appointment.id)
                     }
+                }
+                AppointmentDetailsAction.OnViewMedicalRecordClicked -> {
+                    state.appointment?.medicalRecordId?.let(onViewMedicalRecordClicked)
                 }
                 else -> {viewModel.onAction(action)}
             }
@@ -294,8 +301,8 @@ private fun AppointmentDetailsContent(
             }
             else -> {
                 DefaultInfoCard(
-                    title = "No Data",
-                    content = "No Data"
+                    title = stringResource(UiRes.string.no_data),
+                    content = stringResource(UiRes.string.no_data)
                 )
             }
         }
@@ -364,6 +371,18 @@ private fun AppointmentDetailsActions(
                 textColor = MaterialTheme.colorScheme.onPrimary,
             )
         }
+        if (AppointmentDetailsUiAction.VIEW_MEDICAL_RECORD in actions) {
+            DefaultButton(
+                onClick = {
+                    onAction(AppointmentDetailsAction.OnViewMedicalRecordClicked)
+                },
+                enabled = isConnected,
+                text = stringResource(UiRes.string.view_medical_record),
+                leadingIcon = painterResource(UiRes.drawable.medical_information_24px),
+                color = MaterialTheme.colorScheme.primary,
+                textColor = MaterialTheme.colorScheme.onPrimary,
+            )
+        }
         if (AppointmentDetailsUiAction.RESCHEDULE in actions) {
             DefaultButton(
                 text = stringResource(UiRes.string.reschedule_btn),
@@ -418,7 +437,7 @@ private fun AppointmentStatus.confirmationTexts(): StatusChangeTexts? = when (th
 }
 
 private enum class AppointmentDetailsUiAction {
-    CONFIRM, REJECT, MARK_COMPLETED, CREATE_MEDICAL_RECORD, RESCHEDULE, CANCEL
+    CONFIRM, REJECT, MARK_COMPLETED, CREATE_MEDICAL_RECORD, VIEW_MEDICAL_RECORD, RESCHEDULE, CANCEL
 }
 
 /**
@@ -436,7 +455,9 @@ private fun Appointment.availableActions(userRole: UserRole): Set<AppointmentDet
         if (isDoctor && status == AppointmentStatus.CONFIRMED) {
             add(AppointmentDetailsUiAction.MARK_COMPLETED)
         }
-        if (isDoctor && (status == AppointmentStatus.CONFIRMED || status == AppointmentStatus.COMPLETED)) {
+        if (medicalRecordId != null) {
+            add(AppointmentDetailsUiAction.VIEW_MEDICAL_RECORD)
+        } else if (isDoctor && (status == AppointmentStatus.CONFIRMED || status == AppointmentStatus.COMPLETED)) {
             add(AppointmentDetailsUiAction.CREATE_MEDICAL_RECORD)
         }
         if (isUpcoming && doctor?.id != null) {

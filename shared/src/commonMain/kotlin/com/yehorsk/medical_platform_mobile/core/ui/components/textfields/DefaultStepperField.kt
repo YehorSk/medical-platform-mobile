@@ -16,6 +16,9 @@ import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.add_24px
 import medicalplatformmobile.shared.generated.resources.remove_24px
 import org.jetbrains.compose.resources.painterResource
+import medicalplatformmobile.shared.generated.resources.decrease_x
+import medicalplatformmobile.shared.generated.resources.increase_x
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun DefaultStepperField(
@@ -38,14 +41,14 @@ fun DefaultStepperField(
             ) {
                 Icon(
                     painter = painterResource(UiRes.drawable.remove_24px),
-                    contentDescription = "Decrease $label"
+                    contentDescription = stringResource(UiRes.string.decrease_x, label)
                 )
             }
             Text("$value $unit", style = MaterialTheme.typography.bodyLarge)
             IconButton(onClick = { onValueChange(value + 5) }) {
                 Icon(
                     painter = painterResource(UiRes.drawable.add_24px),
-                    contentDescription = "Increase $label"
+                    contentDescription = stringResource(UiRes.string.increase_x, label)
                 )
             }
         }

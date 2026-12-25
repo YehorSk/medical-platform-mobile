@@ -10,11 +10,12 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlinx.datetime.Month
 
 fun formatMonth(input: String): String {
     val parser = DateTimeFormatter.ofPattern("yyyy-MM")
     val yearMonth = YearMonth.parse(input, parser)
-    val formatter = DateTimeFormatter.ofPattern("MMMM yyyy")
+    val formatter = DateTimeFormatter.ofPattern("LLLL yyyy")
     return yearMonth.format(formatter)
 }
 
@@ -30,10 +31,23 @@ fun parseTime(input: String): LocalTime {
     return LocalTime.parse(input, parser)
 }
 
+private fun dayMonthPattern(weekday: String, month: String, locale: Locale): String =
+    when (locale.language) {
+        "sk" -> "$weekday d. $month"
+        "uk", "ru" -> "$weekday, d $month"
+        else -> "$weekday, $month d"
+    }
+
+fun formatDateWithYear(input: String): String {
+    val locale = Locale.getDefault()
+    val separator = if (locale.language in setOf("sk", "uk", "ru")) " " else ", "
+    return "${formatDate(input)}$separator${LocalDate.parse(input).year}"
+}
+
 fun formatDate(input: String): String {
     val parser = DateTimeFormatter.ofPattern("yyyy-MM-dd")
     val localDate = LocalDate.parse(input, parser)
-    val formatter = DateTimeFormatter.ofPattern("EEEE, MMMM d")
+    val formatter = DateTimeFormatter.ofPattern(dayMonthPattern("EEEE", "MMMM", Locale.getDefault()))
     return localDate.format(formatter)
 }
 
@@ -44,7 +58,7 @@ fun formatDateTime(
 ): UiText {
     val value = LocalDateTime.parse(input)
 
-    val dateFormatter = DateTimeFormatter.ofPattern("EEEE, MMMM d", locale)
+    val dateFormatter = DateTimeFormatter.ofPattern(dayMonthPattern("EEEE", "MMMM", locale), locale)
     val date = value.format(dateFormatter)
 
     if (!includeTime) return UiText.DynamicString(date)
@@ -61,8 +75,16 @@ fun formatDateTime(
 fun formatShortDateTime(input: String): String {
     val parser = DateTimeFormatter.ofPattern("yyyy-MM-dd")
     val localDate = LocalDate.parse(input, parser)
-    val formatter = DateTimeFormatter.ofPattern("EEE, MMM d")
+    val formatter = DateTimeFormatter.ofPattern(dayMonthPattern("EEE", "MMM", Locale.getDefault()))
     return localDate.format(formatter)
+}
+
+fun Month.localizedShortName(): String {
+    return java.time.Month.valueOf(name)
+        .getDisplayName(
+            TextStyle.SHORT,
+            Locale.getDefault()
+        )
 }
 
 fun DayOfWeek.localizedName(): String {

@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.content.Context
 import androidx.core.content.getSystemService
 import com.yehorsk.medical_platform_mobile.shared.R
+import com.yehorsk.medical_platform_mobile.core.ui.locale.withAppLocale
 
 // Channel ids must match android.notification.channel_id sent by the backend.
 object NotificationChannels {
@@ -14,7 +15,8 @@ object NotificationChannels {
     const val MEDICAL_RECORDS = "medical_records"
 
     // Created at app start so they exist before the system shows a background push.
-    fun createAll(context: Context) {
+    fun createAll(baseContext: Context) {
+        val context = baseContext.withAppLocale()
         val manager = context.getSystemService<NotificationManager>() ?: return
         manager.createNotificationChannels(
             listOf(

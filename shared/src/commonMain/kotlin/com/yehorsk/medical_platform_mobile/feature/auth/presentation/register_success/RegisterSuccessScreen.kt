@@ -47,18 +47,26 @@ import medicalplatformmobile.shared.generated.resources.verification_email_sent_
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.yehorsk.medical_platform_mobile.core.domain.model.AppLanguage
+import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultLanguageMenu
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageAction
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageViewModel
 
 @Composable
 fun RegisterSuccessScreen(
     modifier: Modifier = Modifier,
     viewModel: RegisterSuccessScreenViewModel = koinViewModel(),
+    languageViewModel: LanguageViewModel = koinViewModel(),
     onLoginClick: () -> Unit
 ){
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val languageState by languageViewModel.uiState.collectAsStateWithLifecycle()
 
     RegisterSuccessScreenRoot(
         modifier = modifier,
         state = state,
+        selectedLanguage = languageState.selectedLanguage,
+        onLanguageSelected = { languageViewModel.onAction(LanguageAction.OnLanguageSelected(it)) },
         onAction = { action ->
             when(action){
                 RegisterSuccessAction.OnLoginClick -> onLoginClick()
@@ -73,6 +81,8 @@ fun RegisterSuccessScreenRoot(
     modifier: Modifier = Modifier,
     state: RegisterSuccessState,
     onAction: (RegisterSuccessAction) -> Unit,
+    selectedLanguage: AppLanguage = AppLanguage.SYSTEM,
+    onLanguageSelected: (AppLanguage) -> Unit = {},
     windowLayout: WindowLayout = currentWindowLayout()
 ){
     Scaffold(
@@ -88,11 +98,11 @@ fun RegisterSuccessScreenRoot(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.primary)
-                    .padding(vertical = 48.dp),
+                    .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
+                    modifier = Modifier.padding(vertical = 48.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
@@ -115,6 +125,13 @@ fun RegisterSuccessScreenRoot(
                         fontWeight = FontWeight.Bold
                     )
                 }
+                DefaultLanguageMenu(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(4.dp),
+                    selectedLanguage = selectedLanguage,
+                    onLanguageSelected = onLanguageSelected
+                )
             }
             Column(
                 modifier = Modifier

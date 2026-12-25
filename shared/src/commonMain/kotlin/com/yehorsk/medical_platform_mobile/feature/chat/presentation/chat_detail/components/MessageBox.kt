@@ -24,6 +24,8 @@ import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.Default
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.send_24px
 import org.jetbrains.compose.resources.painterResource
+import medicalplatformmobile.shared.generated.resources.chat_message_placeholder
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun MessageBox(
@@ -32,7 +34,7 @@ fun MessageBox(
     isSendButtonEnabled: Boolean,
     onSendClick: () -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String = "Message",
+    placeholder: String = stringResource(UiRes.string.chat_message_placeholder),
     isConnected: Boolean = true,
     notice: String? = null,
     error: String = ""

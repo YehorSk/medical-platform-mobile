@@ -46,6 +46,7 @@ import medicalplatformmobile.shared.generated.resources.my_files
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.LanguageScreen
 
 fun NavGraphBuilder.patientNavGraph(
     modifier: Modifier = Modifier,
@@ -155,11 +156,23 @@ fun NavGraphBuilder.patientNavGraph(
                 navigateToUpdatePwdPage = {
                     navController.navigate(Screen.UpdatePwd)
                 },
+                navigateToLanguagePage = {
+                    navController.navigate(Screen.Language)
+                },
                 navigateToAccountActivityPage = {
                     navController.navigate(Screen.AccountActivity)
                 },
                 onLogoutClicked = {
                     navController.navigateToLogin()
+                }
+            )
+        }
+        composable<Screen.Language>{
+            LanguageScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
                 }
             )
         }
@@ -245,7 +258,10 @@ fun NavGraphBuilder.patientNavGraph(
                 onRescheduleClicked = { doctorId, appointmentId ->
                     navController.navigate(Screen.BookAppointment(doctorId, appointmentId))
                 },
-                userRole = UserRole.PATIENT
+                userRole = UserRole.PATIENT,
+                onViewMedicalRecordClicked = { recordId ->
+                    navController.navigate(Screen.PatientMedicalRecordDetails(recordId))
+                }
             )
         }
         composable<Screen.Profile>{

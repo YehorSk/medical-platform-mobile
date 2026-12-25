@@ -1,0 +1,686 @@
+<resources>
+    <string name="app_name">MedConnect</string>
+    <string name="app_description">Zdravotnícka platforma pre lekárov a pacientov</string>
+    <string name="email_input">E-mailová adresa</string>
+    <string name="email_input_placeholder">E-mail:</string>
+    <string name="otp_input_placeholder">Zadajte 6-miestny overovací kód</string>
+    <string name="otp_verify_btn">Overiť kód</string>
+    <string name="password_input">Heslo:</string>
+    <string name="did_not_receive_code">Nedostali ste kód?</string>
+    <string name="resend">Odoslať znova</string>
+    <string name="forgot_password">Zabudli ste heslo?</string>
+    <string name="forgot_password_instructions">Nebojte sa, pošleme vám pokyny na obnovenie</string>
+    <string name="send_reset_code">Odoslať kód na obnovenie</string>
+    <string name="reset_password">Obnoviť heslo</string>
+    <string name="sign_in">Prihlásiť sa</string>
+    <string name="sign_up">Zaregistrovať sa</string>
+    <string name="create_account">Vytvoriť účet</string>
+    <string name="join_medconnect_today">Pridajte sa k MedConnect ešte dnes</string>
+    <string name="create_patient_account">Vytvoriť účet pacienta</string>
+    <string name="create_doctor_account">Vytvoriť účet lekára</string>
+    <string name="first_name">Meno</string>
+    <string name="last_name">Priezvisko</string>
+    <string name="phone">Telefón</string>
+    <string name="password">Heslo</string>
+    <string name="confirm_password">Potvrďte heslo</string>
+    <string name="license_number">Číslo licencie</string>
+    <string name="specialization">Špecializácia</string>
+    <string name="select_specialization">Vyberte svoju špecializáciu</string>
+    <string name="welcome_back">Vitajte späť,</string>
+    <string name="find_doctors">Nájsť lekárov</string>
+    <string name="find_doctors_descr">Vyhľadajte špecialistov vo vašom okolí</string>
+    <string name="upcoming_appointments">Nadchádzajúce termíny</string>
+    <string name="recent_messages">Posledné správy</string>
+    <string name="no_recent_messages">Žiadne nedávne správy</string>
+    <string name="no_appointments">Žiadne termíny</string>
+    <string name="quick_actions">Rýchle akcie</string>
+    <string name="view_all">Zobraziť všetko</string>
+    <string name="just_now">práve teraz</string>
+    <string name="m_ago">pred %1$d min</string>
+    <string name="h_ago">pred %1$d h</string>
+    <string name="d_ago">pred %1$d d</string>
+    <string name="today">Dnes</string>
+    <string name="yesterday">Včera</string>
+    <string name="today_x">Dnes, %1$s</string>
+    <string name="yesterday_x">Včera, %1$s</string>
+    <string name="go_back">Späť</string>
+
+    <string name="home">Domov</string>
+    <string name="connect">Spojenia</string>
+    <string name="health">Zdravie</string>
+    <string name="my_health">Moje zdravie</string>
+    <string name="chat">Chat</string>
+    <string name="settings">Nastavenia</string>
+
+    <!-- Profile Form -->
+    <string name="first_name_input">Meno</string>
+    <string name="last_name_input">Priezvisko</string>
+    <string name="phone_input">Telefón</string>
+    <string name="title_input">Titul</string>
+    <string name="address_input">Adresa</string>
+    <string name="emergency_contact_name_input">Meno núdzového kontaktu</string>
+    <string name="emergency_contact_phone_input">Telefón núdzového kontaktu</string>
+    <string name="save_btn">Uložiť zmeny</string>
+
+    <string name="error_disk_full">Zdá sa, že vaše úložisko je plné!</string>
+    <string name="error_not_found">Požadovanú položku sa nepodarilo nájsť</string>
+    <string name="error_unknown">Vyskytla sa neznáma chyba</string>
+    <string name="error_bad_request">Neplatná požiadavka</string>
+    <string name="error_request_timeout">Časový limit požiadavky vypršal</string>
+    <string name="error_unauthorized">Vaša relácia vypršala, prihláste sa znova</string>
+    <string name="error_forbidden">Na túto akciu nemáte oprávnenie</string>
+    <string name="error_conflict">Vyskytol sa konflikt</string>
+    <string name="error_too_many_requests">Prekročili ste limit požiadaviek</string>
+    <string name="error_no_internet">Nepodarilo sa pripojiť. Skontrolujte internetové pripojenie.</string>
+    <string name="error_payload_too_large">Priložený súbor je príliš veľký</string>
+    <string name="error_server">Vyskytla sa chyba na serveri</string>
+    <string name="error_service_unavailable">Služba je nedostupná, skúste to neskôr</string>
+    <string name="error_serialization">Chyba serializácie</string>
+    <string name="error_unable_to_send_message">Pri odosielaní správy sa vyskytla chyba</string>
+    <string name="validation_error">Skontrolujte zadané údaje</string>
+
+    <!-- Settings List -->
+    <string name="settings_account_header">Účet</string>
+
+    <string name="settings_change_password">Zmeniť heslo</string>
+    <string name="settings_change_password_descr">Aktualizujte svoje heslo</string>
+
+    <string name="settings_access_control">Správa prístupu</string>
+    <string name="settings_access_control_descr">Spravujte, kto môže vidieť vaše záznamy</string>
+
+    <string name="settings_sign_out">Odhlásiť sa</string>
+
+    <string name="input_current_password_header">Aktuálne heslo</string>
+    <string name="input_current_password_placeloder">Zadajte aktuálne heslo</string>
+
+    <string name="input_new_password_header">Nové heslo</string>
+    <string name="input_new_password_placeloder">Zadajte nové heslo</string>
+
+    <string name="input_confirm_password_header">Nové heslo</string>
+    <string name="input_confirm_password_placeloder">Zadajte nové heslo znova</string>
+
+    <string name="button_update_password">Aktualizovať heslo</string>
+
+    <!-- Connections Main Screen -->
+    <string name="find_a_doctor">Nájsť lekára</string>
+    <string name="filter_doctors">Filtrovať lekárov</string>
+    <string name="city">Mesto</string>
+    <string name="search_city">Mesto</string>
+    <string name="apply_filters">Použiť filtre</string>
+    <string name="filters">Filtre</string>
+    <string name="clear_filters">Vymazať</string>
+
+    <!-- Appointments filter -->
+    <string name="filter_appointments">Filtrovať termíny</string>
+    <string name="appointment_status">Stav</string>
+    <string name="date_range">Rozsah dátumov</string>
+    <string name="date_from">Od</string>
+    <string name="date_to">Do</string>
+    <string name="clear_date">Vymazať dátum</string>
+    <string name="date_range_invalid">„Od“ musí byť skôr ako „Do“</string>
+    <string name="upcoming_only">Iba nadchádzajúce</string>
+    <string name="sort_order">Poradie zoradenia</string>
+    <string name="sort_oldest_first">Od najstarších</string>
+    <string name="sort_newest_first">Od najnovších</string>
+    <string name="no_appointments_match_filters">Filtrom nezodpovedajú žiadne termíny</string>
+    <string name="my_doctors">Moji lekári</string>
+    <string name="data_access">Prístup k údajom (GDPR)</string>
+    <string name="my_appointments">Moje termíny</string>
+    <string name="my_patients">Moji pacienti</string>
+    <string name="search_doctors">Hľadať lekárov</string>
+
+    <string name="no_internet">Žiadne internetové pripojenie</string>
+
+    <string name="about">O lekárovi</string>
+
+    <!-- Access Buttons -->
+    <string name="grant_access_descr">Udeliť prístup k zdravotným údajom? Vybraný lekár bude môcť zobraziť vaše zdravotné záznamy.</string>
+    <string name="grant_access_btn">Udeliť</string>
+    <string name="grant_access">Udeliť prístup</string>
+    <string name="revoke_access">Odobrať prístup</string>
+    <string name="open_chat_with_doctor">Otvoriť chat</string>
+    <string name="book_appointment">Rezervovať termín</string>
+
+    <string name="account_successfully_created">Účet MedConnect bol úspešne vytvorený!</string>
+    <string name="verification_email_sent_to_x">Overovací e-mail sme poslali na adresu %1$s</string>
+    <string name="resend_verification_email">Znova odoslať overovací e-mail</string>
+    <string name="resent_verification_email">Overovací e-mail bol znova odoslaný</string>
+    <string name="verifying_account">Overuje sa účet...</string>
+    <string name="email_verified_successfully">E-mail bol úspešne overený!</string>
+    <string name="email_verified_failed">E-mail sa nepodarilo overiť</string>
+    <string name="email_verified_successfully_desc">Váš e-mail bol overený. Teraz sa môžete prihlásiť svojimi údajmi.</string>
+    <string name="email_verified_failed_desc">E-mail sa nepodarilo overiť. Odkaz je možno neplatný alebo vypršal.</string>
+
+    <string name="close">Zavrieť</string>
+
+    <string name="logout">Odhlásiť sa</string>
+    <string name="do_you_want_to_logout">Chcete sa odhlásiť?</string>
+    <string name="do_you_want_to_logout_desc">Na používanie aplikácie sa budete musieť znova prihlásiť.</string>
+
+    <string name="update_medical_card">Aktualizovať zdravotnú kartu</string>
+    <string name="please_verify_medical_card">Skontrolujte, či sú tieto údaje správne.</string>
+
+    <string name="my_schedule">Môj rozvrh</string>
+
+    <string name="error_invalid_credentials">Nesprávny e-mail alebo heslo</string>
+    <string name="error_email_not_verified">Prihlásenie zlyhalo, pretože váš e-mail nie je overený</string>
+
+    <string name="book_on_available_day">Rezervovať na dostupný deň</string>
+    <string name="weekly_schedule">Týždenný rozvrh</string>
+    <string name="day_off">Voľno</string>
+    <string name="schedule_hours">%1$s – %2$s</string>
+    <string name="schedule_lunch_summary">Obed %1$s – %2$s</string>
+    <string name="schedule_start_time">Čas začiatku</string>
+    <string name="schedule_end_time">Čas konca</string>
+    <string name="schedule_lunch_break">Obedňajšia prestávka</string>
+    <string name="schedule_lunch_start">Začiatok obeda</string>
+    <string name="schedule_lunch_end">Koniec obeda</string>
+    <string name="schedule_visit_length">Dĺžka návštevy</string>
+    <string name="schedule_time_between_visits">Čas medzi návštevami</string>
+    <string name="schedule_minutes_unit">min</string>
+    <string name="schedule_edit_day">Upraviť hodiny</string>
+    <string name="schedule_close_day">Zavrieť</string>
+    <string name="schedule_copy_to_days">Kopírovať do iných dní</string>
+    <string name="schedule_copy_title">Kopírovať (%1$s) do</string>
+    <string name="schedule_copy_btn">Kopírovať</string>
+    <string name="schedule_save_btn">Uložiť rozvrh</string>
+    <string name="schedule_error_end_time">Čas konca musí byť po čase začiatku</string>
+    <string name="schedule_error_lunch_end">Koniec obeda musí byť po jeho začiatku</string>
+    <string name="schedule_error_lunch_outside">Obed musí byť v rámci pracovného času</string>
+
+    <string name="monday_short">Po</string>
+    <string name="tuesday_short">Ut</string>
+    <string name="wednesday_short">St</string>
+    <string name="thursday_short">Št</string>
+    <string name="friday_short">Pi</string>
+    <string name="saturday_short">So</string>
+    <string name="sunday_short">Ne</string>
+
+    <string name="monday_full">Pondelok</string>
+    <string name="tuesday_full">Utorok</string>
+    <string name="wednesday_full">Streda</string>
+    <string name="thursday_full">Štvrtok</string>
+    <string name="friday_full">Piatok</string>
+    <string name="saturday_full">Sobota</string>
+    <string name="sunday_full">Nedeľa</string>
+
+    <!-- Book Appointment Screen -->
+    <string name="select_date">Vyberte dátum</string>
+    <string name="doctor">Lekár</string>
+    <string name="patient">Pacient</string>
+    <string name="notes">Poznámky</string>
+    <string name="date">Dátum</string>
+    <string name="time">Čas</string>
+    <string name="confirm">Potvrdiť</string>
+    <string name="confirm_appointment">Potvrdiť termín</string>
+    <string name="reschedule_appointment">Presunúť termín</string>
+    <string name="unavailable">Nedostupné</string>
+    <string name="available">Dostupné</string>
+    <string name="selected">Vybrané</string>
+    <string name="select_a_date">Vyberte dátum</string>
+    <string name="select_a_time_slot">Vyberte čas</string>
+    <string name="continue_with_date_time">Pokračovať - %1$s</string>
+
+    <string name="appointment_status_pending">Čaká</string>
+    <string name="appointment_status_confirmed">Potvrdený</string>
+    <string name="appointment_status_rejected">Zamietnutý</string>
+    <string name="appointment_status_cancelled">Zrušený</string>
+    <string name="appointment_status_completed">Dokončený</string>
+    <string name="appointment_status_unknown">Neznámy</string>
+
+    <string name="cancel_btn">Zrušiť</string>
+    <string name="reschedule_btn">Presunúť</string>
+    <string name="complete_appointment">Dokončiť termín</string>
+    <string name="mark_completed">Označiť ako dokončený</string>
+    <string name="reject_btn">Zamietnuť</string>
+    <string name="reject_appointment_title">Zamietnuť termín?</string>
+    <string name="reject_appointment_description">Pacient uvidí tento termín ako zamietnutý. Túto akciu nemožno vrátiť späť.</string>
+    <string name="confirm_status_title">Potvrdiť termín?</string>
+    <string name="confirm_status_description">Pacient uvidí tento termín ako potvrdený.</string>
+    <string name="complete_status_title">Označiť ako dokončený?</string>
+    <string name="complete_status_description">Termín bude uzavretý a potom ho už nebude možné presunúť ani zrušiť.</string>
+    <string name="cancel_status_title">Zrušiť termín?</string>
+    <string name="cancel_status_description">Tento termín bude zrušený. Túto akciu nemožno vrátiť späť.</string>
+    <string name="cancel_appointment_btn">Zrušiť termín</string>
+    <string name="go_back_btn">Späť</string>
+    <string name="create_medical_record_prompt">Chcete vytvoriť zdravotný záznam pre túto návštevu?</string>
+    <string name="create_medical_record">Vytvoriť zdravotný záznam</string>
+    <string name="view_medical_record">Zobraziť zdravotný záznam</string>
+    <string name="just_mark_complete">Iba označiť ako dokončený</string>
+
+    <string name="appointment_doesnt_exist">Termín neexistuje</string>
+
+    <string name="appointment">Termín</string>
+
+    <!-- PIN SCREEN -->
+
+    <string name="error_pin_invalid">PIN musí obsahovať 4 až 6 číslic</string>
+    <string name="pin_session_check_failed">Vašu reláciu sa nepodarilo overiť</string>
+    <string name="try_again">Skúsiť znova</string>
+    <string name="error_pin_weak">Tento PIN sa dá príliš ľahko uhádnuť. Vyhnite sa opakovaným alebo po sebe idúcim čísliciam</string>
+    <string name="error_pin_mismatch">PIN kódy sa nezhodujú</string>
+    <string name="error_pin_incorrect">Nesprávny PIN</string>
+    <string name="error_pin_required">Zadajte svoj PIN</string>
+    <string name="error_pin_save_failed">PIN sa nepodarilo uložiť. Skúste to znova</string>
+    <string name="error_pin_verification_failed">PIN sa nepodarilo overiť. Skúste to znova</string>
+
+    <string name="pin_input">PIN</string>
+    <string name="pin_input_placeholder">Zadajte svoj PIN</string>
+
+    <string name="pin_confirm_input">Potvrďte PIN</string>
+    <string name="pin_confirm_input_placeholder">Zadajte svoj PIN znova</string>
+
+    <string name="pin_create_title">Vytvorte PIN</string>
+    <string name="pin_confirm_title">Potvrďte PIN</string>
+    <string name="pin_enter_title">Zadajte PIN</string>
+    <string name="pin_create_description">Vytvorte si PIN na ochranu svojho účtu</string>
+    <string name="pin_confirm_description">Zadajte svoj PIN znova na potvrdenie</string>
+    <string name="pin_enter_description">Pokračujte zadaním svojho PIN kódu</string>
+    <string name="pin_forgot_button">Zabudli ste PIN?</string>
+    <string name="pin_forgot_title">Obnoviť PIN?</string>
+    <string name="pin_forgot_description">Budete odhlásení. Nový PIN vytvoríte po opätovnom prihlásení heslom.</string>
+
+    <string name="continue_button">Pokračovať</string>
+    <string name="confirm_button">Potvrdiť</string>
+
+    <!-- Body Parts -->
+    <string name="body_part_right_hand">Pravá ruka</string>
+    <string name="body_part_left_hand">Ľavá ruka</string>
+    <string name="body_part_left_forearm">Ľavé predlaktie</string>
+    <string name="body_part_right_forearm">Pravé predlaktie</string>
+    <string name="body_part_right_upper_arm">Pravé nadlaktie</string>
+    <string name="body_part_left_upper_arm">Ľavé nadlaktie</string>
+    <string name="body_part_left_shoulder">Ľavé rameno</string>
+    <string name="body_part_right_shoulder">Pravé rameno</string>
+    <string name="body_part_neck">Krk</string>
+    <string name="body_part_head">Hlava</string>
+    <string name="body_part_chest">Hrudník</string>
+    <string name="body_part_abdomen">Brucho</string>
+    <string name="body_part_pelvis">Panva</string>
+    <string name="body_part_back">Chrbát</string>
+    <string name="body_part_loin">Kríže</string>
+    <string name="body_part_buttocks">Zadok</string>
+    <string name="body_part_left_knee">Ľavé koleno</string>
+    <string name="body_part_right_knee">Pravé koleno</string>
+    <string name="body_part_left_thigh">Ľavé stehno</string>
+    <string name="body_part_right_thigh">Pravé stehno</string>
+    <string name="body_part_left_foot">Ľavé chodidlo</string>
+    <string name="body_part_right_foot">Pravé chodidlo</string>
+    <string name="body_part_left_ankle">Ľavý členok</string>
+    <string name="body_part_right_ankle">Pravý členok</string>
+    <string name="body_part_left_leg">Ľavé predkolenie</string>
+    <string name="body_part_right_leg">Pravé predkolenie</string>
+    <string name="body_part_left_wrist">Ľavé zápästie</string>
+    <string name="body_part_right_wrist">Pravé zápästie</string>
+    <string name="body_part_left_elbow">Ľavý lakeť</string>
+    <string name="body_part_right_elbow">Pravý lakeť</string>
+    <string name="body_part_left_hamstring">Zadná strana ľavého stehna</string>
+    <string name="body_part_right_hamstring">Zadná strana pravého stehna</string>
+    <string name="body_part_left_calf">Ľavé lýtko</string>
+    <string name="body_part_right_calf">Pravé lýtko</string>
+    <string name="body_part_left_sole">Ľavá podošva nohy</string>
+    <string name="body_part_right_sole">Pravá podošva nohy</string>
+    <string name="body_part_left_arm">Ľavé rameno (paža)</string>
+    <string name="body_part_right_arm">Pravé rameno (paža)</string>
+
+    <!-- CREATE MEDICAL RECORD SCREEN -->
+    <string name="create_record">Vytvoriť záznam</string>
+    <string name="details_tab">Podrobnosti</string>
+    <string name="anatomy_tab">Anatómia</string>
+    <string name="anatomy_front_view">Spredu</string>
+    <string name="anatomy_back_view">Zozadu</string>
+
+    <string name="date_time_at_format">%1$s o %2$s</string>
+
+    <string name="patient_age">Vek</string>
+    <string name="patient_sex">Pohlavie</string>
+    <string name="patient_blood">Krv</string>
+    <string name="not_available">—</string>
+
+    <string name="gender_title">Pohlavie</string>
+    <string name="gender_male">Muž</string>
+    <string name="gender_female">Žena</string>
+    <string name="gender_prefer_not_to_say">Neuvádzať</string>
+
+    <string name="date_of_birth_title">Dátum narodenia</string>
+
+    <string name="blood_type_title">Krvná skupina</string>
+    <string name="blood_type_a_positive">A+</string>
+    <string name="blood_type_a_negative">A−</string>
+    <string name="blood_type_b_positive">B+</string>
+    <string name="blood_type_b_negative">B−</string>
+    <string name="blood_type_ab_positive">AB+</string>
+    <string name="blood_type_ab_negative">AB−</string>
+    <string name="blood_type_o_positive">O+</string>
+    <string name="blood_type_o_negative">O−</string>
+
+    <string name="record_type">Typ záznamu</string>
+    <string name="record_save">Uložiť záznam</string>
+    <string name="record_title">Názov</string>
+    <string name="record_title_placeholder">Zadajte názov</string>
+    <string name="record_diagnosis">Diagnóza</string>
+    <string name="record_diagnosis_placeholder">Zadajte diagnózu</string>
+    <string name="record_description_placeholder">Zadajte popis</string>
+    <string name="record_recommendations">Odporúčania</string>
+    <string name="record_recommendations_placeholder">Zadajte odporúčania</string>
+    <string name="record_attachments">Prílohy</string>
+    <string name="record_request_export">Požiadať o export do PDF</string>
+    <string name="record_export_requested">Požiadavka na export do PDF bola odoslaná. Čoskoro bude pripravený.</string>
+    <string name="exports">Exporty</string>
+    <string name="exports_empty">Zatiaľ nemáte žiadne exporty</string>
+    <string name="export_title">Export do PDF</string>
+    <string name="export_details">Podrobnosti exportu</string>
+    <string name="export_not_found">Export sa nenašiel</string>
+    <string name="export_status_pending">Čaká</string>
+    <string name="export_status_ready">Pripravený</string>
+    <string name="export_status_failed">Zlyhal</string>
+    <string name="export_completed_at">Dokončené: %1$s</string>
+    <string name="export_expires_at">Platnosť do: %1$s</string>
+    <string name="export_size">Veľkosť: %1$s</string>
+    <string name="export_open_pdf">Otvoriť PDF</string>
+    <string name="export_download_pdf">Stiahnuť PDF</string>
+    <string name="export_download_note">Uložený súbor sa nachádza mimo aplikácie a nie je ňou chránený. Môže ho otvoriť ktokoľvek s prístupom k vášmu zariadeniu.</string>
+    <string name="export_pdf_saved">PDF bolo uložené</string>
+    <string name="export_pdf_save_failed">PDF sa nepodarilo uložiť. Skúste to znova.</string>
+    <string name="export_delete">Odstrániť</string>
+    <string name="export_delete_dialog_title">Odstrániť export?</string>
+    <string name="export_delete_dialog_description">Súbor PDF bude odstránený. Túto akciu nemožno vrátiť späť.</string>
+    <string name="record_add_files">Pridať súbory</string>
+    <string name="record_remove_file">Odobrať</string>
+    <string name="record_clear_files">Vymazať súbory</string>
+    <string name="record_error_appointment_missing">Údaje o termíne sa ešte načítavajú, skúste to o chvíľu</string>
+    <string name="record_error_title_required">Zadajte názov</string>
+    <string name="record_error_diagnosis_required">Zadajte diagnózu</string>
+    <string name="record_error_body_part_required">Na karte Anatómia vyberte aspoň jednu časť tela</string>
+    <string name="record_error_too_many_files">Maximálny počet priložených súborov: %1$d</string>
+    <string name="record_error_file_too_large">Súbor %1$s je väčší ako 20 MB</string>
+    <string name="record_error_files_total_too_large">Celková veľkosť príloh nemôže presiahnuť 100 MB</string>
+    <string name="record_error_file_type">Typ súboru %1$s nie je podporovaný (iba PDF, JPEG, PNG, WebP, DICOM alebo text)</string>
+    <string name="record_error_already_exists">Tento termín už má zdravotný záznam</string>
+    <string name="record_error_appointment_not_found">Termín tohto pacienta sa nenašiel</string>
+    <string name="record_created_with_failed_files">Záznam bol vytvorený, ale niektoré súbory sa nepodarilo uložiť (%1$d)</string>
+
+    <string name="record_type_visit">Návšteva</string>
+    <string name="record_type_lab_result">Laboratórny výsledok</string>
+    <string name="record_type_prescription">Predpis</string>
+    <string name="record_type_vaccination">Očkovanie</string>
+    <string name="record_type_procedure">Zákrok</string>
+    <string name="record_type_diagnosis">Diagnóza</string>
+    <string name="record_type_clinical_note">Klinická poznámka</string>
+
+    <string name="medical_card">Zdravotná karta</string>
+    <string name="save_medical_card">Uložiť zdravotnú kartu</string>
+    <string name="save_medical_card_btn">Uložiť</string>
+    <string name="medical_records">Zdravotné záznamy</string>
+
+    <string name="insurance_title">Poistenie</string>
+    <string name="insurance_provider">Poisťovňa</string>
+    <string name="insurance_vszp">VSZP</string>
+    <string name="insurance_dovera">DOVERA</string>
+    <string name="insurance_union">UNION</string>
+    <string name="insurance_policy_member_id">Číslo poistky / poistenca</string>
+
+    <string name="you">Vy</string>
+    <string name="no_messages">Žiadne správy</string>
+    <string name="no_messages_subtitle">Pošlite prvú správu!</string>
+    <string name="send_message">Odoslať</string>
+    <string name="chat_sending">Odosiela sa…</string>
+    <string name="chat_retry">Skúsiť znova</string>
+    <string name="chat_discard">Odstrániť</string>
+    <string name="chat_send_error_not_active">Nedoručené: chatovať môžete po schválení prístupu</string>
+    <string name="chat_send_error_forbidden">Nedoručené: táto konverzácia nie je dostupná</string>
+    <string name="chat_send_error_invalid_content">Nedoručené: správa je prázdna alebo dlhšia ako 2000 znakov</string>
+    <string name="chat_send_error_server">Nedoručené, klepnutím na „Skúsiť znova“ odošlete správu ešte raz</string>
+    <string name="chat_notice_access_revoked">Prístup k tomuto chatu bol odobratý</string>
+    <string name="chat_notice_not_approved">Chatovať môžete po schválení prístupu</string>
+    <string name="chat_notice_unavailable">Táto konverzácia nie je dostupná</string>
+    <string name="chat_message_too_long">Správa je príliš dlhá (max. 255 znakov)</string>
+    <string name="chat_scroll_to_latest">Prejsť na najnovšiu správu</string>
+    <string name="chat_back">Späť</string>
+    <string name="chat_connecting">Pripája sa…</string>
+    <string name="chat_role_doctor">Lekár</string>
+    <string name="chat_role_patient">Pacient</string>
+    <string name="chat_participant_email">E-mail</string>
+    <string name="chat_close">Zavrieť</string>
+    <string name="chat_you_prefix">Vy:</string>
+    <string name="chat_select_conversation">Vyberte konverzáciu a začnite písať</string>
+
+    <string name="password_changed_relogin">Heslo bolo zmenené, prihláste sa znova</string>
+    <string name="error_reset_code_expired">Platnosť kódu vypršala, vyžiadajte si nový</string>
+    <string name="error_reset_too_many_attempts">Príliš veľa pokusov, vyžiadajte si nový kód</string>
+    <string name="error_schedule_conflicts_with_appointments">Táto zmena koliduje s nadchádzajúcimi termínmi. Najprv ich zrušte alebo presuňte.</string>
+    <string name="schedule_updated">Rozvrh bol aktualizovaný</string>
+
+    <string name="appointments_view_calendar">Kalendár</string>
+    <string name="appointments_view_list">Zoznam</string>
+    <string name="calendar_previous">Predchádzajúce</string>
+    <string name="calendar_next">Nasledujúce</string>
+    <string name="calendar_mode_month">Mesiac</string>
+    <string name="calendar_mode_week">Týždeň</string>
+    <string name="calendar_mode_day">Deň</string>
+    <string name="calendar_more">+%1$d ďalších</string>
+    <plurals name="calendar_earlier_appointments">
+        <item quantity="one">%1$d skorší termín</item>
+        <item quantity="few">%1$d skoršie termíny</item>
+        <item quantity="many">%1$d skoršieho termínu</item>
+        <item quantity="other">%1$d skorších termínov</item>
+    </plurals>
+    <plurals name="calendar_later_appointments">
+        <item quantity="one">%1$d neskorší termín</item>
+        <item quantity="few">%1$d neskoršie termíny</item>
+        <item quantity="many">%1$d neskoršieho termínu</item>
+        <item quantity="other">%1$d neskorších termínov</item>
+    </plurals>
+    <string name="calendar_no_patient">Pacient</string>
+    <string name="refresh">Obnoviť</string>
+
+    <string name="audit_viewed_card">%1$s: zobrazenie vašej zdravotnej karty</string>
+    <string name="audit_tried_view_card">%1$s: pokus o zobrazenie vašej zdravotnej karty</string>
+    <string name="audit_viewed_record">%1$s: zobrazenie vašich zdravotných záznamov</string>
+    <string name="audit_tried_view_record">%1$s: pokus o zobrazenie vašich zdravotných záznamov</string>
+    <string name="audit_created_record">%1$s: vytvorenie vášho zdravotného záznamu</string>
+    <string name="audit_tried_create_record">%1$s: pokus o vytvorenie vášho zdravotného záznamu</string>
+    <string name="audit_viewed_files">%1$s: zobrazenie súborov vo vašich zdravotných záznamoch</string>
+    <string name="audit_tried_view_files">%1$s: pokus o otvorenie súborov vo vašich zdravotných záznamoch</string>
+    <string name="audit_added_files">%1$s: pridanie súborov do vášho zdravotného záznamu</string>
+    <string name="audit_tried_add_files">%1$s: pokus o pridanie súborov do vášho zdravotného záznamu</string>
+    <string name="audit_viewed_appointment">%1$s: zobrazenie vášho termínu</string>
+    <string name="audit_tried_view_appointment">%1$s: pokus o zobrazenie vášho termínu</string>
+    <string name="audit_changed_appointment">%1$s: zmena vášho termínu</string>
+    <string name="audit_tried_change_appointment">%1$s: pokus o zmenu vášho termínu</string>
+    <string name="audit_opened_chat">%1$s: otvorenie vášho chatu</string>
+    <string name="audit_tried_open_chat">%1$s: pokus o otvorenie vášho chatu</string>
+    <string name="audit_sent_message">%1$s: odoslanie správy pre vás</string>
+    <string name="audit_tried_send_message">%1$s: pokus o odoslanie správy pre vás</string>
+    <string name="audit_requested_pdf">%1$s: vyžiadanie PDF vášho zdravotného záznamu</string>
+    <string name="audit_downloaded_pdf">%1$s: stiahnutie PDF vášho zdravotného záznamu</string>
+    <string name="audit_deleted_pdf">%1$s: odstránenie PDF vášho zdravotného záznamu</string>
+    <string name="audit_tried_access_pdf">%1$s: pokus o prístup k PDF vášho zdravotného záznamu</string>
+    <string name="audit_tried_change_access">%1$s: pokus o zmenu prístupu k vašim údajom</string>
+    <string name="audit_generic_activity">%1$s: prístup k vašim zdravotným údajom</string>
+    <string name="audit_tried_generic">%1$s: pokus o prístup k vašim zdravotným údajom</string>
+    <string name="audit_role_doctor">Lekár</string>
+    <string name="audit_role_patient">Pacient</string>
+    <string name="audit_role_admin">Administrátor</string>
+    <string name="audit_outcome_blocked">Zablokované</string>
+    <string name="audit_outcome_failed">Zlyhalo</string>
+    <string name="audit_empty">K vašim zdravotným údajom zatiaľ nikto nepristupoval</string>
+    <string name="audit_no_medical_card">Zatiaľ nemáte zdravotnú kartu</string>
+    <string name="audit_details_title">Podrobnosti prístupu</string>
+    <string name="audit_section_who">Kto</string>
+    <string name="audit_section_when">Kedy</string>
+    <string name="audit_section_what">Čo sa stalo</string>
+    <string name="audit_section_reference">Referenčné ID</string>
+    <string name="audit_reference_hint">Uveďte toto ID, ak budete kontaktovať podporu v súvislosti s týmto záznamom.</string>
+    <string name="audit_action_read">Zobrazenie</string>
+    <string name="audit_action_create">Vytvorenie</string>
+    <string name="audit_action_add_files">Pridanie súborov</string>
+    <string name="audit_action_update">Zmena</string>
+    <string name="audit_action_delete">Odstránenie</string>
+    <string name="audit_action_send_message">Odoslanie správy</string>
+    <string name="audit_action_request_pdf">Vyžiadanie PDF</string>
+    <string name="audit_action_download_pdf">Stiahnutie PDF</string>
+    <string name="audit_action_unknown">Iná aktivita</string>
+    <string name="audit_outcome_allowed">Povolené</string>
+    <string name="audit_resource_medical_card">Vaša zdravotná karta</string>
+    <string name="audit_resource_medical_record">Vaše zdravotné záznamy</string>
+    <string name="audit_resource_files">Súbory vo vašich zdravotných záznamoch</string>
+    <string name="audit_resource_appointment">Váš termín</string>
+    <string name="audit_resource_chat">Váš chat</string>
+    <string name="audit_resource_pdf">PDF vášho zdravotného záznamu</string>
+    <string name="audit_resource_access">Prístup k vašim údajom</string>
+    <string name="audit_resource_other">Vaše zdravotné údaje</string>
+    <string name="audit_time_zone">Časové pásmo: %1$s</string>
+    <string name="audit_note_denied">Táto osoba nemala schválený prístup, preto sa nezobrazili žiadne vaše údaje. Ak ju nepoznáte, skontrolujte, kto má prístup k vašej zdravotnej karte.</string>
+    <string name="audit_note_doctor_access">Tento lekár mal v tom čase prístup k vašim zdravotným údajom. Prístup môžete kedykoľvek skontrolovať a odobrať.</string>
+    <string name="audit_manage_access">Zobraziť profil lekára</string>
+    <string name="audit_log_not_found">Tento záznam už nie je dostupný</string>
+
+    <string name="account_activity">Aktivita účtu</string>
+    <string name="account_activity_empty">Zatiaľ žiadna aktivita účtu</string>
+    <string name="account_activity_hint">Neúspešné a zablokované pokusy sú zvýraznené. Ak niektorý nepoznáte, zmeňte si heslo.</string>
+    <string name="auth_signed_in">Prihlásenie</string>
+    <string name="auth_failed_wrong_password">Neúspešné prihlásenie: nesprávne heslo</string>
+    <string name="auth_blocked_email_not_verified">Prihlásenie zablokované: e-mail nie je overený</string>
+    <string name="auth_blocked_doctor_not_approved">Prihlásenie zablokované: účet lekára nie je schválený</string>
+    <string name="auth_failed_sign_in">Neúspešné prihlásenie</string>
+    <string name="auth_signed_out">Odhlásenie</string>
+    <string name="auth_reset_requested">Vyžiadaný kód na obnovenie hesla</string>
+    <string name="auth_reset_code_wrong">Nesprávny kód na obnovenie</string>
+    <string name="auth_reset_code_expired">Kód na obnovenie vypršal</string>
+    <string name="auth_reset_code_too_many">Príliš veľa pokusov o zadanie kódu na obnovenie</string>
+    <string name="auth_reset_code_confirmed">Kód na obnovenie bol potvrdený</string>
+    <string name="auth_reset_code_failed">Overenie kódu na obnovenie zlyhalo</string>
+    <string name="auth_password_changed">Heslo bolo zmenené</string>
+    <string name="auth_password_change_failed">Zmena hesla zlyhala</string>
+    <string name="auth_ip_address">IP: %1$s</string>
+    <string name="auth_device_app">Aplikácia Medical Platform</string>
+    <string name="auth_device_browser">%1$s, %2$s</string>
+
+    <string name="notifications">Upozornenia</string>
+    <string name="notifications_empty">Zatiaľ žiadne upozornenia</string>
+    <string name="notifications_mark_all_read">Označiť všetko ako prečítané</string>
+    <string name="notification_new">Nové</string>
+    <string name="notification_new_message">Nová správa</string>
+    <string name="notification_appointment_requested">Žiadosť o termín</string>
+    <string name="notification_appointment_rescheduled">Termín bol presunutý</string>
+    <string name="notification_appointment_confirmed">Termín bol potvrdený</string>
+    <string name="notification_appointment_rejected">Termín bol zamietnutý</string>
+    <string name="notification_appointment_cancelled">Termín bol zrušený</string>
+    <string name="notification_appointment_reminder">Pripomienka termínu</string>
+    <string name="notification_attachment_scan_failed">Príloha neprešla bezpečnostnou kontrolou</string>
+
+    <string name="medical_records_empty">Zatiaľ žiadne zdravotné záznamy</string>
+    <string name="medical_record_attachments">Prílohy: %1$d</string>
+    <string name="medical_records_no_results">Vyhľadávaniu ani filtrom nezodpovedajú žiadne záznamy</string>
+    <string name="search_medical_records">Hľadať podľa názvu alebo lekára</string>
+    <string name="filter_medical_records">Filtrovať záznamy</string>
+    <string name="with_attachments_only">Iba s prílohami</string>
+
+    <string name="search_patients">Hľadať pacientov podľa mena</string>
+    <string name="filter_patients">Filtrovať pacientov</string>
+    <string name="date_of_birth_range">Dátum narodenia</string>
+    <string name="sort_name_asc">A–Z</string>
+    <string name="sort_name_desc">Z–A</string>
+    <string name="my_patients_empty">Zatiaľ nemáte žiadnych pacientov</string>
+    <string name="my_patients_no_results">Vyhľadávaniu ani filtrom nezodpovedajú žiadni pacienti</string>
+
+    <string name="medical_record">Zdravotný záznam</string>
+    <string name="record_description">Popis</string>
+    <string name="record_created_at">Vytvorené: %1$s</string>
+    <string name="record_updated_at">Aktualizované: %1$s</string>
+    <string name="record_not_specified">Neuvedené</string>
+    <string name="record_no_attachments">Žiadne prílohy</string>
+    <string name="record_not_found">Zdravotný záznam sa nepodarilo načítať</string>
+    <string name="attachment_preview_unsupported">Pre tento typ súboru nie je dostupný náhľad</string>
+    <string name="attachment_open_failed">Tento súbor sa nepodarilo otvoriť</string>
+    <string name="attachment_status_available">Dostupný</string>
+    <string name="attachment_status_pending_scan">Kontroluje sa</string>
+    <string name="attachment_status_infected">Infikovaný</string>
+    <string name="attachment_status_scan_failed">Kontrola zlyhala</string>
+    <string name="attachment_status_upload_failed">Nahrávanie zlyhalo</string>
+    <string name="attachment_status_unknown">Nedostupný</string>
+
+    <string name="my_files">Moje súbory</string>
+    <string name="my_files_empty">Zatiaľ žiadne súbory</string>
+    <string name="my_files_no_results">Vyhľadávaniu ani filtrom nezodpovedajú žiadne súbory</string>
+    <string name="search_files">Hľadať podľa názvu súboru alebo záznamu</string>
+    <string name="filter_files">Filtrovať súbory</string>
+    <string name="file_type">Typ súboru</string>
+    <string name="file_status">Stav</string>
+    <string name="attachment_kind_image">Obrázok</string>
+    <string name="attachment_kind_pdf">PDF</string>
+    <string name="attachment_kind_dicom">DICOM</string>
+    <string name="attachment_kind_text">Text</string>
+    <string name="attachment_kind_other">Iné</string>
+
+    <string name="medical_files">Zdravotné súbory</string>
+    <string name="patient_medical_records_subtitle">Diagnózy, návštevy a poznámky</string>
+    <string name="patient_medical_files_subtitle">Prílohy zo všetkých záznamov</string>
+    <string name="medical_card_not_found">Zdravotnú kartu sa nepodarilo načítať</string>
+
+    <string name="terms_accept_prefix">Prijímam</string>
+    <string name="terms_of_use">Podmienky používania</string>
+    <string name="terms_title">Podmienky používania</string>
+    <string name="terms_intro">Tu nájdete, aké údaje zhromažďujeme a ako ich spracúvame.</string>
+    <string name="terms_section_account_title">Informácie o účte</string>
+    <string name="terms_section_account_body">• E-mailová adresa a heslo (heslo uchovávame iba v hašovanej podobe, nikdy nie v čitateľnom texte)\n• Meno, priezvisko a nepovinný titul\n• Nepovinné: adresa bydliska, telefónne číslo a meno a telefónne číslo núdzového kontaktu\n• Preferovaný jazyk aplikácie\n• Či bola vaša e-mailová adresa overená\n• Kedy bol váš účet vytvorený a naposledy aktualizovaný</string>
+    <string name="terms_section_medical_card_title">Zdravotná karta</string>
+    <string name="terms_section_medical_card_body">• Dátum narodenia, pohlavie a krvná skupina\n• Zdravotná poisťovňa a číslo poistenia\n• Alergie, ich závažnosť a nepovinná krátka poznámka</string>
+    <string name="terms_section_records_title">Zdravotné záznamy (vytvorené vašimi lekármi)</string>
+    <string name="terms_section_records_body">• Názov záznamu, typ, diagnóza, popis a odporúčania\n• Časti tela, ktorých sa záznam týka\n• Lekár, ktorý ho napísal, a termín, ku ktorému patrí</string>
+    <string name="terms_section_files_title">Súbory, ktoré nahráte vy alebo váš lekár</string>
+    <string name="terms_section_files_body">• Samotný súbor, jeho pôvodný názov, typ, veľkosť a kontrolný súčet\n• Výsledok automatickej antivírusovej kontroly</string>
+    <string name="terms_section_appointments_title">Termíny</string>
+    <string name="terms_section_appointments_body">• Dátum a čas, stav, lekár a akákoľvek poznámka, ktorú pridáte\n• Či bola odoslaná pripomienka</string>
+    <string name="terms_section_chat_title">Chat</string>
+    <string name="terms_section_chat_body">• Správy medzi vami a vašimi lekármi s časom odoslania každej z nich</string>
+    <string name="terms_section_access_title">Prístup lekárov</string>
+    <string name="terms_section_access_body">• Ktorým lekárom ste udelili prístup k svojej zdravotnej karte, kto oň požiadal a jeho aktuálny stav</string>
+    <string name="terms_section_exports_title">Exporty do PDF</string>
+    <string name="terms_section_exports_body">• Kto a kedy požiadal o export zdravotného záznamu. PDF sa po uplynutí obdobia na stiahnutie automaticky odstráni.</string>
+    <string name="terms_section_audit_title">Záznam zabezpečenia a aktivity</string>
+    <string name="terms_section_audit_body">• Záznam každej akcie s vašimi zdravotnými údajmi (zobrazenie, vytvorenie, úprava, odstránenie) a udalostí prihlásenia vrátane zablokovaných pokusov\n• Pri každom zázname: kto akciu vykonal, čo urobil, či bola úspešná, čas, IP adresa a zariadenie alebo prehliadač (user agent)</string>
+    <string name="terms_section_sessions_title">Relácie prihlásenia</string>
+    <string name="terms_section_sessions_body">• Tokeny relácií uložené v hašovanej podobe s dátumami skončenia platnosti. Tie, ktorým platnosť vypršala, sa odstraňujú automaticky.</string>
+    <string name="terms_section_notifications_title">Upozornenia</string>
+    <string name="terms_section_notifications_body">• Token push upozornení pre vaše zariadenie a informácia, či ide o Android alebo počítač\n• História upozornení, ktoré sme vám poslali: iba typ upozornenia, odkaz na súvisiacu položku a čas prečítania. Text správ sa neukladá.</string>
+    <string name="terms_section_third_party_title">Služby tretích strán, ktoré spracúvajú vaše údaje</string>
+    <string name="terms_section_third_party_body">• Google Firebase Cloud Messaging: doručuje push upozornenia na Android. Dostáva token vášho zariadenia, typ upozornenia a identifikátory, ale žiadny zdravotný obsah.\n• Poskytovateľ e-mailu (SMTP): odosiela e-maily, napríklad na overenie a obnovenie hesla. Dostáva vašu e-mailovú adresu.\n• Úložisko súborov (MinIO / S3) a antivírusový skener ClamAV: bežia na našich vlastných serveroch.</string>
+    <string name="terms_section_not_collected_title">Čo nezhromažďujeme</string>
+    <string name="terms_section_not_collected_body">Polohu, kontakty, analytické ani reklamné sledovače, ani sledovanie používania mimo aplikácie.</string>
+    <string name="terms_section_doctors_title">Ďalšie údaje pre lekárov</string>
+    <string name="terms_section_doctors_body">Číslo licencie, špecializácia, pracovisko alebo klinika, pracovný rozvrh, popis profilu a stav schválenia (kto a kedy účet schválil).</string>
+    <string name="terms_dialog_title">Prečítajte si naše Podmienky používania</string>
+    <string name="terms_dialog_description">Ak chcete naďalej používať MedConnect, prijmite naše Podmienky používania. Vysvetľujú, aké údaje zhromažďujeme a ako ich chránime.</string>
+    <string name="terms_dialog_accept">Súhlasím</string>
+    <string name="terms_dialog_read">Prečítať Podmienky používania</string>
+    <string name="terms_dialog_later">Teraz nie</string>
+
+    <string name="terms_banner_title">Prijmite naše Podmienky používania</string>
+    <string name="terms_banner_subtitle">Potrebné na ďalšie používanie MedConnect</string>
+    <string name="terms_banner_review">Zobraziť</string>
+
+    <string name="ok_btn">OK</string>
+    <string name="pick_date">Vybrať dátum</string>
+    <string name="pick_time">Vybrať čas</string>
+    <string name="decrease_x">Znížiť: %1$s</string>
+    <string name="increase_x">Zvýšiť: %1$s</string>
+    <string name="no_data">Žiadne údaje</string>
+    <string name="note_for_doctor_optional">POZNÁMKA PRE LEKÁRA (nepovinné)</string>
+    <string name="appointment_summary">SÚHRN TERMÍNU</string>
+    <string name="previous_month">Predchádzajúci mesiac</string>
+    <string name="next_month">Nasledujúci mesiac</string>
+    <string name="chat_message_placeholder">Správa</string>
+    <string name="chat_no_conversations">Zatiaľ žiadne konverzácie</string>
+    <string name="schedule_break_range">Prestávka %1$s-%2$s</string>
+    <string name="body_region_front_short">P</string>
+    <string name="body_region_back_short">Z</string>
+
+    <string name="language">Jazyk</string>
+    <string name="language_system">Podľa zariadenia</string>
+    <string name="language_english">English</string>
+    <string name="language_ukrainian">Українська</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_slovak">Slovenčina</string>
+</resources>

@@ -34,6 +34,8 @@ import com.yehorsk.medical_platform_mobile.feature.notifications.presentation.no
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.SettingsScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.account_activity.AccountActivityScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.doctor_schedule.DoctorScheduleScreen
+import medicalplatformmobile.shared.generated.resources.medical_records
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.LanguageScreen
 
 fun NavGraphBuilder.doctorNavGraph(
     modifier: Modifier = Modifier,
@@ -76,7 +78,7 @@ fun NavGraphBuilder.doctorNavGraph(
                 contentAlignment = Alignment.Center
             ){
                 Text(
-                    text = "Records"
+                    text = stringResource(UiRes.string.medical_records)
                 )
             }
         }
@@ -212,8 +214,20 @@ fun NavGraphBuilder.doctorNavGraph(
                 navigateToMySchedulePage = {
                     navController.navigate(Screen.MySchedule)
                 },
+                navigateToLanguagePage = {
+                    navController.navigate(Screen.Language)
+                },
                 navigateToAccountActivityPage = {
                     navController.navigate(Screen.AccountActivity)
+                }
+            )
+        }
+        composable<Screen.Language>{
+            LanguageScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
                 }
             )
         }
@@ -308,6 +322,9 @@ fun NavGraphBuilder.doctorNavGraph(
                 userRole = UserRole.DOCTOR,
                 onCreateMedicalRecordClicked = { appointmentId ->
                     navController.navigate(Screen.CreateMedicalRecord(appointmentId))
+                },
+                onViewMedicalRecordClicked = { recordId ->
+                    navController.navigate(Screen.DoctorMedicalRecordDetails(recordId))
                 }
             )
         }

@@ -12,12 +12,14 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageViewModel
 
 val settingsModule = module {
     viewModelOf(::SettingsViewModel)
     viewModelOf(::UpdatePasswordViewModel)
     viewModelOf(::DoctorScheduleViewModel)
     viewModelOf(::AccountActivityViewModel)
+    viewModelOf(::LanguageViewModel)
     singleOf(::SettingsServiceImpl) bind SettingsService::class
     singleOf(::AccountActivityServiceImpl) bind AccountActivityService::class
 }

@@ -30,6 +30,7 @@ import medicalplatformmobile.shared.generated.resources.settings_account_header
 import medicalplatformmobile.shared.generated.resources.settings_change_password
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import medicalplatformmobile.shared.generated.resources.language
 
 @Composable
 fun SettingsScreen(
@@ -39,6 +40,7 @@ fun SettingsScreen(
     navigateToUpdatePwdPage: () -> Unit,
     navigateToMySchedulePage: () -> Unit = {},
     navigateToAccountActivityPage: () -> Unit,
+    navigateToLanguagePage: () -> Unit,
     onLogoutClicked: () -> Unit,
 ){
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -65,6 +67,9 @@ fun SettingsScreen(
                 }
                 is SettingsAction.GoToAccountActivityClicked -> {
                     navigateToAccountActivityPage()
+                }
+                is SettingsAction.GoToLanguageClicked -> {
+                    navigateToLanguagePage()
                 }
                 else -> viewModel.onAction(action)
             }
@@ -139,6 +144,12 @@ fun SettingsList(
             SettingsListItem(
                 text = stringResource(UiRes.string.account_activity),
                 onClick = { onAction(SettingsAction.GoToAccountActivityClicked) }
+            )
+        }
+        item {
+            SettingsListItem(
+                text = stringResource(UiRes.string.language),
+                onClick = { onAction(SettingsAction.GoToLanguageClicked) }
             )
         }
         if(userRole == UserRole.DOCTOR){

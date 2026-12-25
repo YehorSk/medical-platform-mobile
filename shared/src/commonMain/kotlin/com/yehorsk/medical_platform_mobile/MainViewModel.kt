@@ -25,13 +25,15 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.yehorsk.medical_platform_mobile.core.domain.repository.SettingsStorage
 
 class MainViewModel(
     private val sessionStorage: SessionStorage,
     private val authService: AuthService,
     private val appLockManager: AppLockManager,
     private val notificationRepository: NotificationRepository,
-    private val connectionClient: ChatConnectionClient
+    private val connectionClient: ChatConnectionClient,
+    private val settingsStorage: SettingsStorage
 ): ViewModel() {
 
     private val eventChannel = Channel<MainEvent>()
@@ -63,6 +65,11 @@ class MainViewModel(
                 userRole = authInfo?.user?.getUserRole()
             ) }
         }
+
+        settingsStorage
+            .observeLanguage()
+            .onEach { language -> _uiState.update { it.copy(language = language) } }
+            .launchIn(viewModelScope)
 
         appLockManager.lockEvents
             .onEach {

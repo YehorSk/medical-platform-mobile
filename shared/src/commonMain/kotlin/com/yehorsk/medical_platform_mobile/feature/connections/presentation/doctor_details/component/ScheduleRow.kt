@@ -14,6 +14,7 @@ import com.yehorsk.medical_platform_mobile.util.shortName
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.day_off
 import org.jetbrains.compose.resources.stringResource
+import medicalplatformmobile.shared.generated.resources.schedule_break_range
 
 
 @Composable
@@ -55,7 +56,7 @@ fun ScheduleRow(
                 Spacer(Modifier.width(8.dp))
 
                 ScheduleChip(
-                    text = "Break ${daySchedule.lunchStart}-${daySchedule.lunchEnd}",
+                    text = stringResource(UiRes.string.schedule_break_range, daySchedule.lunchStart.toString(), daySchedule.lunchEnd.toString()),
                     background = MaterialTheme.colorScheme.tertiaryContainer,
                     content = MaterialTheme.colorScheme.onTertiaryContainer
                 )

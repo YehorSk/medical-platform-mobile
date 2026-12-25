@@ -26,16 +26,17 @@ fun ForgotPwdHeader(
     icon: Painter,
     title: String,
     description: String,
+    topEndContent: @Composable () -> Unit = {},
     content: @Composable () -> Unit = {}
 ){
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.primary)
-            .padding(vertical = 48.dp),
+            .background(MaterialTheme.colorScheme.primary),
         contentAlignment = Alignment.Center
     ){
         Column(
+            modifier = Modifier.padding(vertical = 48.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
@@ -64,6 +65,13 @@ fun ForgotPwdHeader(
             )
             Spacer(modifier = Modifier.height(16.dp))
             content()
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(4.dp)
+        ) {
+            topEndContent()
         }
     }
 }

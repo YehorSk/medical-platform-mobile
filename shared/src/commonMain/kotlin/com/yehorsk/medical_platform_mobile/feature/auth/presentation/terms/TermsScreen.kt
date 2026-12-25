@@ -52,6 +52,13 @@ import medicalplatformmobile.shared.generated.resources.terms_section_third_part
 import medicalplatformmobile.shared.generated.resources.terms_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import com.yehorsk.medical_platform_mobile.core.domain.model.AppLanguage
+import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultLanguageMenu
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageAction
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageViewModel
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.compose.viewmodel.koinViewModel
 
 private val termsSections: List<Pair<StringResource, StringResource>> = listOf(
     UiRes.string.terms_section_account_title to UiRes.string.terms_section_account_body,
@@ -73,13 +80,37 @@ private val termsSections: List<Pair<StringResource, StringResource>> = listOf(
 @Composable
 fun TermsScreen(
     modifier: Modifier = Modifier,
+    languageViewModel: LanguageViewModel = koinViewModel(),
+    onGoBackClicked: () -> Unit
+) {
+    val languageState by languageViewModel.uiState.collectAsStateWithLifecycle()
+
+    TermsScreenRoot(
+        modifier = modifier,
+        selectedLanguage = languageState.selectedLanguage,
+        onLanguageSelected = { languageViewModel.onAction(LanguageAction.OnLanguageSelected(it)) },
+        onGoBackClicked = onGoBackClicked
+    )
+}
+
+@Composable
+fun TermsScreenRoot(
+    modifier: Modifier = Modifier,
+    selectedLanguage: AppLanguage = AppLanguage.SYSTEM,
+    onLanguageSelected: (AppLanguage) -> Unit = {},
     onGoBackClicked: () -> Unit
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         AppTopBar(
             title = stringResource(UiRes.string.terms_title),
             showGoBackButton = true,
-            onGoBackClicked = onGoBackClicked
+            onGoBackClicked = onGoBackClicked,
+            actions = {
+                DefaultLanguageMenu(
+                    selectedLanguage = selectedLanguage,
+                    onLanguageSelected = onLanguageSelected
+                )
+            }
         )
         Box(
             modifier = Modifier
@@ -121,6 +152,6 @@ fun TermsScreen(
 @Composable
 fun TermsScreenPreview() {
     AppTheme {
-        TermsScreen(onGoBackClicked = {})
+        TermsScreenRoot(onGoBackClicked = {})
     }
 }

@@ -28,6 +28,10 @@ import org.jetbrains.compose.resources.painterResource
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import medicalplatformmobile.shared.generated.resources.pick_time
+import medicalplatformmobile.shared.generated.resources.ok_btn
+import medicalplatformmobile.shared.generated.resources.cancel_btn
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,7 +43,7 @@ fun DefaultTimePicker(
     leadingIcon: Painter? = null,
     leadingIconDescr: String = "",
     trailingIcon: Painter? = null,
-    trailingIconDescr: String = "Pick time",
+    trailingIconDescr: String = stringResource(UiRes.string.pick_time),
     onValueChange: (LocalTime) -> Unit,
     error: String = "",
     is24Hour: Boolean = true,
@@ -88,10 +92,10 @@ fun DefaultTimePicker(
                         onValueChange(LocalTime.of(timePickerState.hour, timePickerState.minute))
                         showDialog = false
                     }
-                ) { Text("OK") }
+                ) { Text(stringResource(UiRes.string.ok_btn)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showDialog = false }) { Text(stringResource(UiRes.string.cancel_btn)) }
             }
         ) {
             TimePicker(state = timePickerState)

@@ -25,6 +25,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yehorsk.medical_platform_mobile.util.formatShortDateTime
+import medicalplatformmobile.shared.generated.resources.appointment_summary
+import medicalplatformmobile.shared.generated.resources.date
+import medicalplatformmobile.shared.generated.resources.time
+import medicalplatformmobile.shared.generated.resources.UiRes
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AppointmentSummaryCard(
@@ -55,7 +60,7 @@ fun AppointmentSummaryCard(
             Column {
 
                 Text(
-                    text = "APPOINTMENT SUMMARY",
+                    text = stringResource(UiRes.string.appointment_summary),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f),
                     fontWeight = FontWeight.Bold
@@ -111,13 +116,13 @@ fun AppointmentSummaryCard(
 
                     SummaryInfoCard(
                         modifier = Modifier.weight(1f),
-                        label = "Date",
+                        label = stringResource(UiRes.string.date),
                         value = formatShortDateTime(date)
                     )
 
                     SummaryInfoCard(
                         modifier = Modifier.weight(1f),
-                        label = "Time",
+                        label = stringResource(UiRes.string.time),
                         value = time
                     )
                 }
@@ -163,7 +168,7 @@ private fun SummaryInfoCard(
 
 private fun initials(name: String): String =
     name.split(" ")
-        .take(2)
+        .takeLast(2)
         .mapNotNull { it.firstOrNull()?.uppercase() }
         .joinToString("")
 

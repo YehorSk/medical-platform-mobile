@@ -10,6 +10,8 @@ sealed interface AppointmentDetailsAction {
 
     data object OnCreateMedicalRecordClicked: AppointmentDetailsAction
 
+    data object OnViewMedicalRecordClicked: AppointmentDetailsAction
+
     data object ShowBottomSheet: AppointmentDetailsAction
 
     /** Opens the confirmation dialog; nothing is sent until [OnStatusChangeConfirmed]. */

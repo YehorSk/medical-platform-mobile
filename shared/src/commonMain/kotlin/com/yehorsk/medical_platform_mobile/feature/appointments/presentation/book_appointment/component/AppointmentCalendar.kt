@@ -70,6 +70,8 @@ import medicalplatformmobile.shared.generated.resources.available
 import medicalplatformmobile.shared.generated.resources.selected
 import medicalplatformmobile.shared.generated.resources.unavailable
 import kotlin.time.Clock
+import medicalplatformmobile.shared.generated.resources.previous_month
+import medicalplatformmobile.shared.generated.resources.next_month
 
 private val CalendarMaxWidth = 360.dp
 
@@ -212,7 +214,7 @@ private fun CalendarHeader(
         ) {
             Icon(
                 painter = painterResource(UiRes.drawable.arrow_back_24px),
-                contentDescription = "Previous month"   // TODO: move to string resources
+                contentDescription = stringResource(UiRes.string.previous_month)
             )
         }
         Text(
@@ -230,7 +232,7 @@ private fun CalendarHeader(
         ) {
             Icon(
                 painter = painterResource(UiRes.drawable.arrow_forward_24px),
-                contentDescription = "Next month"       // TODO: move to string resources
+                contentDescription = stringResource(UiRes.string.next_month)
             )
         }
     }

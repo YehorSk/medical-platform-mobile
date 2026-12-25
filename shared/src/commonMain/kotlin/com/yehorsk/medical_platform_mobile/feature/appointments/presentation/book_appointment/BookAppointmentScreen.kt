@@ -44,6 +44,7 @@ import medicalplatformmobile.shared.generated.resources.select_a_time_slot
 import medicalplatformmobile.shared.generated.resources.select_date
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import medicalplatformmobile.shared.generated.resources.note_for_doctor_optional
 
 @Composable
 fun BookAppointmentScreen(
@@ -170,8 +171,8 @@ fun BookAppointmentScreenRoot(
                                 AppointmentSummaryCard(
                                     modifier = Modifier
                                         .padding(vertical = 12.dp),
-                                    doctorName = "Dr. Sarah Chen",
-                                    specialty = "Cardiology",
+                                    doctorName = state.doctor?.user?.let { "${it.title} ${it.firstName} ${it.lastName}".trim() }.orEmpty(),
+                                    specialty = state.doctor?.specialization?.name.orEmpty(),
                                     date = state.form.selectedDate,
                                     time = state.form.selectedTime ?: ""
                                 )
@@ -179,7 +180,7 @@ fun BookAppointmentScreenRoot(
                                     modifier = Modifier
                                         .padding(vertical = 12.dp),
                                     minLines = 3,
-                                    placeholder = "NOTE FOR DOCTOR (optional)",
+                                    placeholder = stringResource(UiRes.string.note_for_doctor_optional),
                                     value = state.form.note,
                                     onValueChange = {
                                         onAction(BookAppointmentAction.OnNoteChanged(it))

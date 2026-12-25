@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import kotlin.time.Clock
+import com.yehorsk.medical_platform_mobile.core.ui.locale.withAppLocale
 
 class AppFirebaseMessagingService : FirebaseMessagingService() {
 
@@ -45,7 +46,7 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
 
         val publicVersion = NotificationCompat.Builder(this, NotificationChannels.forType(data[PushPayload.KEY_TYPE]))
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(getString(R.string.notification_public_title))
+            .setContentTitle(withAppLocale().getString(R.string.notification_public_title))
             .build()
 
         val built = NotificationCompat.Builder(this, NotificationChannels.forType(data[PushPayload.KEY_TYPE]))

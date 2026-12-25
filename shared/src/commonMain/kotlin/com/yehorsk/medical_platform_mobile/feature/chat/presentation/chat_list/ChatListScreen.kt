@@ -26,6 +26,7 @@ import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.chat
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import medicalplatformmobile.shared.generated.resources.chat_no_conversations
 
 @Composable
 fun ChatListScreen(
@@ -69,7 +70,7 @@ fun ChatListScreenRoot(
                 }
                 state.conversations.isEmpty() -> {
                     Text(
-                        text = "No conversations yet",
+                        text = stringResource(UiRes.string.chat_no_conversations),
                         color = Color(0xFF717182),
                         modifier = Modifier.align(Alignment.Center)
                     )

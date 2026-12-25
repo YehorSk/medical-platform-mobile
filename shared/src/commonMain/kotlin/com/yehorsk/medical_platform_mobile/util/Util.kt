@@ -72,6 +72,19 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import medicalplatformmobile.shared.generated.resources.appointment_status_cancelled
+import medicalplatformmobile.shared.generated.resources.appointment_status_completed
+import medicalplatformmobile.shared.generated.resources.appointment_status_confirmed
+import medicalplatformmobile.shared.generated.resources.appointment_status_pending
+import medicalplatformmobile.shared.generated.resources.appointment_status_rejected
+import medicalplatformmobile.shared.generated.resources.appointment_status_unknown
+import org.jetbrains.compose.resources.StringResource
+import com.yehorsk.medical_platform_mobile.core.domain.model.AppLanguage
+import medicalplatformmobile.shared.generated.resources.language_system
+import medicalplatformmobile.shared.generated.resources.language_english
+import medicalplatformmobile.shared.generated.resources.language_ukrainian
+import medicalplatformmobile.shared.generated.resources.language_russian
+import medicalplatformmobile.shared.generated.resources.language_slovak
 
 fun BloodType.toDisplayName(): UiText {
     return when (this) {
@@ -220,6 +233,23 @@ fun AppointmentStatus.toColor(): Color {
         AppointmentStatus.COMPLETED -> colors.statusCompleted
         else -> colors.statusCancelled
     }
+}
+
+fun AppointmentStatus.label(): StringResource = when (this) {
+    AppointmentStatus.PENDING -> UiRes.string.appointment_status_pending
+    AppointmentStatus.CONFIRMED -> UiRes.string.appointment_status_confirmed
+    AppointmentStatus.REJECTED -> UiRes.string.appointment_status_rejected
+    AppointmentStatus.CANCELLED -> UiRes.string.appointment_status_cancelled
+    AppointmentStatus.COMPLETED -> UiRes.string.appointment_status_completed
+    AppointmentStatus.UNKNOWN -> UiRes.string.appointment_status_unknown
+}
+
+fun AppLanguage.label(): StringResource = when (this) {
+    AppLanguage.SYSTEM -> UiRes.string.language_system
+    AppLanguage.ENGLISH -> UiRes.string.language_english
+    AppLanguage.UKRAINIAN -> UiRes.string.language_ukrainian
+    AppLanguage.RUSSIAN -> UiRes.string.language_russian
+    AppLanguage.SLOVAK -> UiRes.string.language_slovak
 }
 
 sealed class TimeAgo {

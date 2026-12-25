@@ -36,6 +36,8 @@ sealed interface SettingsAction {
 
     data object GoToAccountActivityClicked: SettingsAction
 
+    data object GoToLanguageClicked: SettingsAction
+
     data object ShowLogoutConfirmationDialog: SettingsAction
 
     data object HideLogoutConfirmationDialog: SettingsAction

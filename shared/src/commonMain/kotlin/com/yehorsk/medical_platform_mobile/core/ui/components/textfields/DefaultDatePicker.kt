@@ -29,6 +29,10 @@ import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.calendar_month_24px
 import org.jetbrains.compose.resources.painterResource
 import kotlin.time.Instant
+import medicalplatformmobile.shared.generated.resources.pick_date
+import medicalplatformmobile.shared.generated.resources.ok_btn
+import medicalplatformmobile.shared.generated.resources.cancel_btn
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,7 +45,7 @@ fun DefaultDatePicker(
     leadingIcon: Painter? = null,
     leadingIconDescr: String = "",
     trailingIcon: Painter? = null,
-    trailingIconDescr: String = "Pick date",
+    trailingIconDescr: String = stringResource(UiRes.string.pick_date),
     onValueChange: (LocalDate) -> Unit,
     error: String = "",
     minDate: LocalDate? = null,
@@ -102,10 +106,10 @@ fun DefaultDatePicker(
                         }
                         showDialog = false
                     }
-                ) { Text("OK") }
+                ) { Text(stringResource(UiRes.string.ok_btn)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showDialog = false }) { Text(stringResource(UiRes.string.cancel_btn)) }
             }
         ) {
             DatePicker(state = datePickerState)

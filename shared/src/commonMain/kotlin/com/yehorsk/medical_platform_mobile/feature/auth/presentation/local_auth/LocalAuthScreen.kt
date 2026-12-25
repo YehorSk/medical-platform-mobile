@@ -78,15 +78,22 @@ import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.toUiText
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import com.yehorsk.medical_platform_mobile.core.domain.model.AppLanguage
+import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultLanguageMenu
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageAction
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageViewModel
+import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 fun LocalAuthScreen(
     modifier: Modifier = Modifier,
     viewModel: LocalAuthScreenViewModel,
+    languageViewModel: LanguageViewModel = koinViewModel(),
     onPinIsCorrect: (UserRole) -> Unit,
     onPinIsIncorrect: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val languageState by languageViewModel.uiState.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -106,6 +113,8 @@ fun LocalAuthScreen(
     LocalAuthScreenRoot(
         modifier = modifier,
         state = state,
+        selectedLanguage = languageState.selectedLanguage,
+        onLanguageSelected = { languageViewModel.onAction(LanguageAction.OnLanguageSelected(it)) },
         onAction = viewModel::onAction
     )
 }
@@ -116,6 +125,8 @@ fun LocalAuthScreenRoot(
     modifier: Modifier = Modifier,
     state: LocalAuthState,
     onAction: (LocalAuthAction) -> Unit,
+    selectedLanguage: AppLanguage = AppLanguage.SYSTEM,
+    onLanguageSelected: (AppLanguage) -> Unit = {},
     windowLayout: WindowLayout = currentWindowLayout()
 ) {
     // Until we know whether a PIN exists, show no form at all, so a "create PIN"
@@ -180,11 +191,11 @@ fun LocalAuthScreenRoot(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.primary)
-                    .padding(vertical = 48.dp),
+                    .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
+                    modifier = Modifier.padding(vertical = 48.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
@@ -244,6 +255,13 @@ fun LocalAuthScreenRoot(
                         fontSize = 14.sp
                     )
                 }
+                DefaultLanguageMenu(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(4.dp),
+                    selectedLanguage = selectedLanguage,
+                    onLanguageSelected = onLanguageSelected
+                )
             }
 
             Column(

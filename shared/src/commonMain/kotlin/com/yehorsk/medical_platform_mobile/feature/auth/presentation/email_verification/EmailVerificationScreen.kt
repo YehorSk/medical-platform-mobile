@@ -52,20 +52,27 @@ import medicalplatformmobile.shared.generated.resources.verifying_account
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.yehorsk.medical_platform_mobile.core.domain.model.AppLanguage
+import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultLanguageMenu
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageAction
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageViewModel
 
 @Composable
 fun EmailVerificationScreen(
     modifier: Modifier = Modifier,
     viewModel: EmailVerificationViewModel = koinViewModel(),
+    languageViewModel: LanguageViewModel = koinViewModel(),
     goToLoginPage: () -> Unit
 ){
 
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val languageState by languageViewModel.uiState.collectAsStateWithLifecycle()
 
     EmailVerificationScreenRoot(
         modifier = modifier,
         state = state,
-        token = viewModel.token ?: "Empty",
+        selectedLanguage = languageState.selectedLanguage,
+        onLanguageSelected = { languageViewModel.onAction(LanguageAction.OnLanguageSelected(it)) },
         onAction = { action ->
             when(action){
                 EmailVerificationAction.OnCloseClick -> { goToLoginPage() }
@@ -80,8 +87,9 @@ fun EmailVerificationScreen(
 fun EmailVerificationScreenRoot(
     modifier: Modifier = Modifier,
     state: EmailVerificationState,
-    token: String = "Empty",
     onAction: (EmailVerificationAction) -> Unit,
+    selectedLanguage: AppLanguage = AppLanguage.SYSTEM,
+    onLanguageSelected: (AppLanguage) -> Unit = {},
     windowLayout: WindowLayout = currentWindowLayout()
 ){
     Scaffold(
@@ -97,11 +105,11 @@ fun EmailVerificationScreenRoot(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.primary)
-                    .padding(vertical = 48.dp),
+                    .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
+                    modifier = Modifier.padding(vertical = 48.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
@@ -123,12 +131,14 @@ fun EmailVerificationScreenRoot(
                         fontSize = 28.sp,
                         fontWeight = FontWeight.Bold
                     )
-                    Text(
-                        text = token,
-                        color = Color.White.copy(alpha = 0.8f),
-                        fontSize = 14.sp
-                    )
                 }
+                DefaultLanguageMenu(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(4.dp),
+                    selectedLanguage = selectedLanguage,
+                    onLanguageSelected = onLanguageSelected
+                )
             }
             Column(
                 modifier = Modifier

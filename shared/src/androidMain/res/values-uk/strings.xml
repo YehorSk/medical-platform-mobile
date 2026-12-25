@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_messages">Повідомлення</string>
+    <string name="notification_channel_messages_description">Нові повідомлення в чаті</string>
+    <string name="notification_channel_appointments">Прийоми</string>
+    <string name="notification_channel_appointments_description">Запити на прийом, зміни та нагадування</string>
+    <string name="notification_channel_medical_records">Медичні записи</string>
+    <string name="notification_channel_medical_records_description">Проблеми з файлами, прикріпленими до медичних записів</string>
+    <string name="notification_public_title">Нове сповіщення</string>
+</resources>

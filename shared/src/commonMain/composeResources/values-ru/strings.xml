@@ -1,0 +1,686 @@
+<resources>
+    <string name="app_name">MedConnect</string>
+    <string name="app_description">Медицинская платформа для врачей и пациентов</string>
+    <string name="email_input">Электронная почта</string>
+    <string name="email_input_placeholder">Эл. почта:</string>
+    <string name="otp_input_placeholder">Введите 6-значный код подтверждения</string>
+    <string name="otp_verify_btn">Проверить код</string>
+    <string name="password_input">Пароль:</string>
+    <string name="did_not_receive_code">Не получили код?</string>
+    <string name="resend">Отправить ещё раз</string>
+    <string name="forgot_password">Забыли пароль?</string>
+    <string name="forgot_password_instructions">Не волнуйтесь, мы отправим инструкции по сбросу</string>
+    <string name="send_reset_code">Отправить код сброса</string>
+    <string name="reset_password">Сбросить пароль</string>
+    <string name="sign_in">Войти</string>
+    <string name="sign_up">Зарегистрироваться</string>
+    <string name="create_account">Создать аккаунт</string>
+    <string name="join_medconnect_today">Присоединяйтесь к MedConnect сегодня</string>
+    <string name="create_patient_account">Создать аккаунт пациента</string>
+    <string name="create_doctor_account">Создать аккаунт врача</string>
+    <string name="first_name">Имя</string>
+    <string name="last_name">Фамилия</string>
+    <string name="phone">Телефон</string>
+    <string name="password">Пароль</string>
+    <string name="confirm_password">Подтвердите пароль</string>
+    <string name="license_number">Номер лицензии</string>
+    <string name="specialization">Специализация</string>
+    <string name="select_specialization">Выберите свою специализацию</string>
+    <string name="welcome_back">С возвращением,</string>
+    <string name="find_doctors">Найти врачей</string>
+    <string name="find_doctors_descr">Ищите специалистов рядом</string>
+    <string name="upcoming_appointments">Предстоящие приёмы</string>
+    <string name="recent_messages">Последние сообщения</string>
+    <string name="no_recent_messages">Нет последних сообщений</string>
+    <string name="no_appointments">Нет приёмов</string>
+    <string name="quick_actions">Быстрые действия</string>
+    <string name="view_all">Показать все</string>
+    <string name="just_now">только что</string>
+    <string name="m_ago">%1$d мин назад</string>
+    <string name="h_ago">%1$d ч назад</string>
+    <string name="d_ago">%1$d дн. назад</string>
+    <string name="today">Сегодня</string>
+    <string name="yesterday">Вчера</string>
+    <string name="today_x">Сегодня, %1$s</string>
+    <string name="yesterday_x">Вчера, %1$s</string>
+    <string name="go_back">Назад</string>
+
+    <string name="home">Главная</string>
+    <string name="connect">Связи</string>
+    <string name="health">Здоровье</string>
+    <string name="my_health">Моё здоровье</string>
+    <string name="chat">Чат</string>
+    <string name="settings">Настройки</string>
+
+    <!-- Profile Form -->
+    <string name="first_name_input">Имя</string>
+    <string name="last_name_input">Фамилия</string>
+    <string name="phone_input">Телефон</string>
+    <string name="title_input">Титул</string>
+    <string name="address_input">Адрес</string>
+    <string name="emergency_contact_name_input">Имя экстренного контакта</string>
+    <string name="emergency_contact_phone_input">Телефон экстренного контакта</string>
+    <string name="save_btn">Сохранить изменения</string>
+
+    <string name="error_disk_full">Похоже, ваше хранилище заполнено!</string>
+    <string name="error_not_found">Не удалось найти запрошенный элемент</string>
+    <string name="error_unknown">Произошла неизвестная ошибка</string>
+    <string name="error_bad_request">Некорректный запрос</string>
+    <string name="error_request_timeout">Время ожидания запроса истекло</string>
+    <string name="error_unauthorized">Ваш сеанс истёк, войдите снова</string>
+    <string name="error_forbidden">Вам не разрешено это действие</string>
+    <string name="error_conflict">Произошёл конфликт</string>
+    <string name="error_too_many_requests">Вы превысили лимит запросов</string>
+    <string name="error_no_internet">Не удалось подключиться. Проверьте подключение к интернету.</string>
+    <string name="error_payload_too_large">Прикреплённый файл слишком большой</string>
+    <string name="error_server">Произошла ошибка на сервере</string>
+    <string name="error_service_unavailable">Сервис недоступен, попробуйте позже</string>
+    <string name="error_serialization">Ошибка сериализации</string>
+    <string name="error_unable_to_send_message">При отправке сообщения произошла ошибка</string>
+    <string name="validation_error">Проверьте введённые данные</string>
+
+    <!-- Settings List -->
+    <string name="settings_account_header">Аккаунт</string>
+
+    <string name="settings_change_password">Изменить пароль</string>
+    <string name="settings_change_password_descr">Обновите свой пароль</string>
+
+    <string name="settings_access_control">Управление доступом</string>
+    <string name="settings_access_control_descr">Управляйте тем, кто видит ваши записи</string>
+
+    <string name="settings_sign_out">Выйти</string>
+
+    <string name="input_current_password_header">Текущий пароль</string>
+    <string name="input_current_password_placeloder">Введите текущий пароль</string>
+
+    <string name="input_new_password_header">Новый пароль</string>
+    <string name="input_new_password_placeloder">Введите новый пароль</string>
+
+    <string name="input_confirm_password_header">Новый пароль</string>
+    <string name="input_confirm_password_placeloder">Введите новый пароль ещё раз</string>
+
+    <string name="button_update_password">Обновить пароль</string>
+
+    <!-- Connections Main Screen -->
+    <string name="find_a_doctor">Найти врача</string>
+    <string name="filter_doctors">Фильтр врачей</string>
+    <string name="city">Город</string>
+    <string name="search_city">Город</string>
+    <string name="apply_filters">Применить фильтры</string>
+    <string name="filters">Фильтры</string>
+    <string name="clear_filters">Очистить</string>
+
+    <!-- Appointments filter -->
+    <string name="filter_appointments">Фильтр приёмов</string>
+    <string name="appointment_status">Статус</string>
+    <string name="date_range">Диапазон дат</string>
+    <string name="date_from">С</string>
+    <string name="date_to">По</string>
+    <string name="clear_date">Очистить дату</string>
+    <string name="date_range_invalid">«С» должно быть раньше, чем «По»</string>
+    <string name="upcoming_only">Только предстоящие</string>
+    <string name="sort_order">Порядок сортировки</string>
+    <string name="sort_oldest_first">Сначала старые</string>
+    <string name="sort_newest_first">Сначала новые</string>
+    <string name="no_appointments_match_filters">Нет приёмов, соответствующих фильтрам</string>
+    <string name="my_doctors">Мои врачи</string>
+    <string name="data_access">Доступ к данным (GDPR)</string>
+    <string name="my_appointments">Мои приёмы</string>
+    <string name="my_patients">Мои пациенты</string>
+    <string name="search_doctors">Поиск врачей</string>
+
+    <string name="no_internet">Нет подключения к интернету</string>
+
+    <string name="about">О враче</string>
+
+    <!-- Access Buttons -->
+    <string name="grant_access_descr">Предоставить медицинский доступ? Выбранный врач сможет просматривать ваши медицинские записи.</string>
+    <string name="grant_access_btn">Предоставить</string>
+    <string name="grant_access">Предоставить доступ</string>
+    <string name="revoke_access">Отозвать доступ</string>
+    <string name="open_chat_with_doctor">Открыть чат</string>
+    <string name="book_appointment">Записаться на приём</string>
+
+    <string name="account_successfully_created">Аккаунт MedConnect успешно создан!</string>
+    <string name="verification_email_sent_to_x">Мы отправили письмо для подтверждения на %1$s</string>
+    <string name="resend_verification_email">Отправить письмо ещё раз</string>
+    <string name="resent_verification_email">Письмо для подтверждения отправлено повторно</string>
+    <string name="verifying_account">Проверка аккаунта...</string>
+    <string name="email_verified_successfully">Электронная почта подтверждена!</string>
+    <string name="email_verified_failed">Не удалось подтвердить электронную почту</string>
+    <string name="email_verified_successfully_desc">Ваша электронная почта подтверждена. Теперь вы можете войти со своими данными.</string>
+    <string name="email_verified_failed_desc">Не удалось подтвердить электронную почту. Возможно, ссылка недействительна или устарела.</string>
+
+    <string name="close">Закрыть</string>
+
+    <string name="logout">Выйти</string>
+    <string name="do_you_want_to_logout">Выйти из аккаунта?</string>
+    <string name="do_you_want_to_logout_desc">Чтобы пользоваться приложением, нужно будет войти снова.</string>
+
+    <string name="update_medical_card">Обновить медицинскую карту</string>
+    <string name="please_verify_medical_card">Убедитесь, что эта информация верна.</string>
+
+    <string name="my_schedule">Моё расписание</string>
+
+    <string name="error_invalid_credentials">Неверная электронная почта или пароль</string>
+    <string name="error_email_not_verified">Не удалось войти: электронная почта не подтверждена</string>
+
+    <string name="book_on_available_day">Запись на доступный день</string>
+    <string name="weekly_schedule">Недельное расписание</string>
+    <string name="day_off">Выходной</string>
+    <string name="schedule_hours">%1$s – %2$s</string>
+    <string name="schedule_lunch_summary">Обед %1$s – %2$s</string>
+    <string name="schedule_start_time">Время начала</string>
+    <string name="schedule_end_time">Время окончания</string>
+    <string name="schedule_lunch_break">Обеденный перерыв</string>
+    <string name="schedule_lunch_start">Начало обеда</string>
+    <string name="schedule_lunch_end">Конец обеда</string>
+    <string name="schedule_visit_length">Длительность визита</string>
+    <string name="schedule_time_between_visits">Время между визитами</string>
+    <string name="schedule_minutes_unit">мин</string>
+    <string name="schedule_edit_day">Изменить часы</string>
+    <string name="schedule_close_day">Закрыть</string>
+    <string name="schedule_copy_to_days">Копировать на другие дни</string>
+    <string name="schedule_copy_title">Копировать (%1$s) на</string>
+    <string name="schedule_copy_btn">Копировать</string>
+    <string name="schedule_save_btn">Сохранить расписание</string>
+    <string name="schedule_error_end_time">Время окончания должно быть позже времени начала</string>
+    <string name="schedule_error_lunch_end">Конец обеда должен быть позже его начала</string>
+    <string name="schedule_error_lunch_outside">Обед должен быть в пределах рабочего времени</string>
+
+    <string name="monday_short">Пн</string>
+    <string name="tuesday_short">Вт</string>
+    <string name="wednesday_short">Ср</string>
+    <string name="thursday_short">Чт</string>
+    <string name="friday_short">Пт</string>
+    <string name="saturday_short">Сб</string>
+    <string name="sunday_short">Вс</string>
+
+    <string name="monday_full">Понедельник</string>
+    <string name="tuesday_full">Вторник</string>
+    <string name="wednesday_full">Среда</string>
+    <string name="thursday_full">Четверг</string>
+    <string name="friday_full">Пятница</string>
+    <string name="saturday_full">Суббота</string>
+    <string name="sunday_full">Воскресенье</string>
+
+    <!-- Book Appointment Screen -->
+    <string name="select_date">Выберите дату</string>
+    <string name="doctor">Врач</string>
+    <string name="patient">Пациент</string>
+    <string name="notes">Заметки</string>
+    <string name="date">Дата</string>
+    <string name="time">Время</string>
+    <string name="confirm">Подтвердить</string>
+    <string name="confirm_appointment">Подтвердить приём</string>
+    <string name="reschedule_appointment">Перенести приём</string>
+    <string name="unavailable">Недоступно</string>
+    <string name="available">Доступно</string>
+    <string name="selected">Выбрано</string>
+    <string name="select_a_date">Выберите дату</string>
+    <string name="select_a_time_slot">Выберите время</string>
+    <string name="continue_with_date_time">Продолжить - %1$s</string>
+
+    <string name="appointment_status_pending">Ожидает</string>
+    <string name="appointment_status_confirmed">Подтверждён</string>
+    <string name="appointment_status_rejected">Отклонён</string>
+    <string name="appointment_status_cancelled">Отменён</string>
+    <string name="appointment_status_completed">Завершён</string>
+    <string name="appointment_status_unknown">Неизвестно</string>
+
+    <string name="cancel_btn">Отмена</string>
+    <string name="reschedule_btn">Перенести</string>
+    <string name="complete_appointment">Завершить приём</string>
+    <string name="mark_completed">Отметить завершённым</string>
+    <string name="reject_btn">Отклонить</string>
+    <string name="reject_appointment_title">Отклонить приём?</string>
+    <string name="reject_appointment_description">Пациент увидит, что приём отклонён. Это действие нельзя отменить.</string>
+    <string name="confirm_status_title">Подтвердить приём?</string>
+    <string name="confirm_status_description">Пациент увидит, что приём подтверждён.</string>
+    <string name="complete_status_title">Отметить завершённым?</string>
+    <string name="complete_status_description">Приём будет закрыт, после этого его нельзя будет перенести или отменить.</string>
+    <string name="cancel_status_title">Отменить приём?</string>
+    <string name="cancel_status_description">Этот приём будет отменён. Это действие нельзя отменить.</string>
+    <string name="cancel_appointment_btn">Отменить приём</string>
+    <string name="go_back_btn">Назад</string>
+    <string name="create_medical_record_prompt">Создать медицинскую запись для этого визита?</string>
+    <string name="create_medical_record">Создать медицинскую запись</string>
+    <string name="view_medical_record">Открыть медицинскую запись</string>
+    <string name="just_mark_complete">Только завершить</string>
+
+    <string name="appointment_doesnt_exist">Такого приёма не существует</string>
+
+    <string name="appointment">Приём</string>
+
+    <!-- PIN SCREEN -->
+
+    <string name="error_pin_invalid">PIN-код должен содержать от 4 до 6 цифр</string>
+    <string name="pin_session_check_failed">Не удалось проверить ваш сеанс</string>
+    <string name="try_again">Попробовать ещё раз</string>
+    <string name="error_pin_weak">Этот PIN-код слишком легко угадать. Избегайте повторяющихся или последовательных цифр</string>
+    <string name="error_pin_mismatch">PIN-коды не совпадают</string>
+    <string name="error_pin_incorrect">Неверный PIN-код</string>
+    <string name="error_pin_required">Введите PIN-код</string>
+    <string name="error_pin_save_failed">Не удалось сохранить PIN-код. Попробуйте ещё раз</string>
+    <string name="error_pin_verification_failed">Не удалось проверить PIN-код. Попробуйте ещё раз</string>
+
+    <string name="pin_input">PIN-код</string>
+    <string name="pin_input_placeholder">Введите PIN-код</string>
+
+    <string name="pin_confirm_input">Подтвердите PIN-код</string>
+    <string name="pin_confirm_input_placeholder">Введите PIN-код ещё раз</string>
+
+    <string name="pin_create_title">Создайте PIN-код</string>
+    <string name="pin_confirm_title">Подтвердите PIN-код</string>
+    <string name="pin_enter_title">Введите PIN-код</string>
+    <string name="pin_create_description">Создайте PIN-код для защиты аккаунта</string>
+    <string name="pin_confirm_description">Введите PIN-код ещё раз для подтверждения</string>
+    <string name="pin_enter_description">Введите PIN-код, чтобы продолжить</string>
+    <string name="pin_forgot_button">Забыли PIN-код?</string>
+    <string name="pin_forgot_title">Сбросить PIN-код?</string>
+    <string name="pin_forgot_description">Вы выйдете из аккаунта. Войдите снова с паролем, чтобы создать новый PIN-код.</string>
+
+    <string name="continue_button">Продолжить</string>
+    <string name="confirm_button">Подтвердить</string>
+
+    <!-- Body Parts -->
+    <string name="body_part_right_hand">Правая кисть</string>
+    <string name="body_part_left_hand">Левая кисть</string>
+    <string name="body_part_left_forearm">Левое предплечье</string>
+    <string name="body_part_right_forearm">Правое предплечье</string>
+    <string name="body_part_right_upper_arm">Правое плечо (верхняя часть руки)</string>
+    <string name="body_part_left_upper_arm">Левое плечо (верхняя часть руки)</string>
+    <string name="body_part_left_shoulder">Левый плечевой сустав</string>
+    <string name="body_part_right_shoulder">Правый плечевой сустав</string>
+    <string name="body_part_neck">Шея</string>
+    <string name="body_part_head">Голова</string>
+    <string name="body_part_chest">Грудь</string>
+    <string name="body_part_abdomen">Живот</string>
+    <string name="body_part_pelvis">Таз</string>
+    <string name="body_part_back">Спина</string>
+    <string name="body_part_loin">Поясница</string>
+    <string name="body_part_buttocks">Ягодицы</string>
+    <string name="body_part_left_knee">Левое колено</string>
+    <string name="body_part_right_knee">Правое колено</string>
+    <string name="body_part_left_thigh">Левое бедро</string>
+    <string name="body_part_right_thigh">Правое бедро</string>
+    <string name="body_part_left_foot">Левая стопа</string>
+    <string name="body_part_right_foot">Правая стопа</string>
+    <string name="body_part_left_ankle">Левая лодыжка</string>
+    <string name="body_part_right_ankle">Правая лодыжка</string>
+    <string name="body_part_left_leg">Левая голень</string>
+    <string name="body_part_right_leg">Правая голень</string>
+    <string name="body_part_left_wrist">Левое запястье</string>
+    <string name="body_part_right_wrist">Правое запястье</string>
+    <string name="body_part_left_elbow">Левый локоть</string>
+    <string name="body_part_right_elbow">Правый локоть</string>
+    <string name="body_part_left_hamstring">Задняя поверхность левого бедра</string>
+    <string name="body_part_right_hamstring">Задняя поверхность правого бедра</string>
+    <string name="body_part_left_calf">Левая икра</string>
+    <string name="body_part_right_calf">Правая икра</string>
+    <string name="body_part_left_sole">Левая подошва</string>
+    <string name="body_part_right_sole">Правая подошва</string>
+    <string name="body_part_left_arm">Левая рука</string>
+    <string name="body_part_right_arm">Правая рука</string>
+
+    <!-- CREATE MEDICAL RECORD SCREEN -->
+    <string name="create_record">Создать запись</string>
+    <string name="details_tab">Детали</string>
+    <string name="anatomy_tab">Анатомия</string>
+    <string name="anatomy_front_view">Спереди</string>
+    <string name="anatomy_back_view">Сзади</string>
+
+    <string name="date_time_at_format">%1$s в %2$s</string>
+
+    <string name="patient_age">Возраст</string>
+    <string name="patient_sex">Пол</string>
+    <string name="patient_blood">Кровь</string>
+    <string name="not_available">—</string>
+
+    <string name="gender_title">Пол</string>
+    <string name="gender_male">Мужской</string>
+    <string name="gender_female">Женский</string>
+    <string name="gender_prefer_not_to_say">Не указывать</string>
+
+    <string name="date_of_birth_title">Дата рождения</string>
+
+    <string name="blood_type_title">Группа крови</string>
+    <string name="blood_type_a_positive">A+</string>
+    <string name="blood_type_a_negative">A−</string>
+    <string name="blood_type_b_positive">B+</string>
+    <string name="blood_type_b_negative">B−</string>
+    <string name="blood_type_ab_positive">AB+</string>
+    <string name="blood_type_ab_negative">AB−</string>
+    <string name="blood_type_o_positive">O+</string>
+    <string name="blood_type_o_negative">O−</string>
+
+    <string name="record_type">Тип записи</string>
+    <string name="record_save">Сохранить запись</string>
+    <string name="record_title">Название</string>
+    <string name="record_title_placeholder">Введите название</string>
+    <string name="record_diagnosis">Диагноз</string>
+    <string name="record_diagnosis_placeholder">Введите диагноз</string>
+    <string name="record_description_placeholder">Введите описание</string>
+    <string name="record_recommendations">Рекомендации</string>
+    <string name="record_recommendations_placeholder">Введите рекомендации</string>
+    <string name="record_attachments">Вложения</string>
+    <string name="record_request_export">Запросить экспорт в PDF</string>
+    <string name="record_export_requested">Запрос на экспорт в PDF отправлен. Файл скоро будет готов.</string>
+    <string name="exports">Экспорты</string>
+    <string name="exports_empty">У вас пока нет экспортов</string>
+    <string name="export_title">Экспорт в PDF</string>
+    <string name="export_details">Детали экспорта</string>
+    <string name="export_not_found">Экспорт не найден</string>
+    <string name="export_status_pending">Ожидает</string>
+    <string name="export_status_ready">Готов</string>
+    <string name="export_status_failed">Ошибка</string>
+    <string name="export_completed_at">Завершён: %1$s</string>
+    <string name="export_expires_at">Действует до: %1$s</string>
+    <string name="export_size">Размер: %1$s</string>
+    <string name="export_open_pdf">Открыть PDF</string>
+    <string name="export_download_pdf">Скачать PDF</string>
+    <string name="export_download_note">Сохранённый файл находится вне приложения и не защищён им. Его может открыть любой, у кого есть доступ к вашему устройству.</string>
+    <string name="export_pdf_saved">PDF сохранён</string>
+    <string name="export_pdf_save_failed">Не удалось сохранить PDF. Попробуйте ещё раз.</string>
+    <string name="export_delete">Удалить</string>
+    <string name="export_delete_dialog_title">Удалить экспорт?</string>
+    <string name="export_delete_dialog_description">PDF-файл будет удалён. Это действие нельзя отменить.</string>
+    <string name="record_add_files">Добавить файлы</string>
+    <string name="record_remove_file">Убрать</string>
+    <string name="record_clear_files">Очистить файлы</string>
+    <string name="record_error_appointment_missing">Данные о приёме ещё загружаются, попробуйте чуть позже</string>
+    <string name="record_error_title_required">Введите название</string>
+    <string name="record_error_diagnosis_required">Введите диагноз</string>
+    <string name="record_error_body_part_required">Выберите хотя бы одну часть тела на вкладке «Анатомия»</string>
+    <string name="record_error_too_many_files">Максимальное количество вложенных файлов: %1$d</string>
+    <string name="record_error_file_too_large">Файл %1$s больше 20 МБ</string>
+    <string name="record_error_files_total_too_large">Общий размер вложений не может превышать 100 МБ</string>
+    <string name="record_error_file_type">Тип файла %1$s не поддерживается (только PDF, JPEG, PNG, WebP, DICOM или текст)</string>
+    <string name="record_error_already_exists">Для этого приёма уже есть медицинская запись</string>
+    <string name="record_error_appointment_not_found">Приём этого пациента не найден</string>
+    <string name="record_created_with_failed_files">Запись создана, но не удалось сохранить файлы (%1$d)</string>
+
+    <string name="record_type_visit">Визит</string>
+    <string name="record_type_lab_result">Результат анализа</string>
+    <string name="record_type_prescription">Рецепт</string>
+    <string name="record_type_vaccination">Вакцинация</string>
+    <string name="record_type_procedure">Процедура</string>
+    <string name="record_type_diagnosis">Диагноз</string>
+    <string name="record_type_clinical_note">Клиническая заметка</string>
+
+    <string name="medical_card">Медицинская карта</string>
+    <string name="save_medical_card">Сохранить медицинскую карту</string>
+    <string name="save_medical_card_btn">Сохранить</string>
+    <string name="medical_records">Медицинские записи</string>
+
+    <string name="insurance_title">Страхование</string>
+    <string name="insurance_provider">Страховая компания</string>
+    <string name="insurance_vszp">VSZP</string>
+    <string name="insurance_dovera">DOVERA</string>
+    <string name="insurance_union">UNION</string>
+    <string name="insurance_policy_member_id">Номер полиса / застрахованного лица</string>
+
+    <string name="you">Вы</string>
+    <string name="no_messages">Нет сообщений</string>
+    <string name="no_messages_subtitle">Отправьте первое сообщение!</string>
+    <string name="send_message">Отправить</string>
+    <string name="chat_sending">Отправка…</string>
+    <string name="chat_retry">Повторить</string>
+    <string name="chat_discard">Удалить</string>
+    <string name="chat_send_error_not_active">Не доставлено: чат станет доступен после одобрения доступа</string>
+    <string name="chat_send_error_forbidden">Не доставлено: этот разговор недоступен</string>
+    <string name="chat_send_error_invalid_content">Не доставлено: сообщение пустое или длиннее 2000 символов</string>
+    <string name="chat_send_error_server">Не доставлено, нажмите «Повторить», чтобы отправить ещё раз</string>
+    <string name="chat_notice_access_revoked">Доступ к этому чату отозван</string>
+    <string name="chat_notice_not_approved">Чат станет доступен после одобрения доступа</string>
+    <string name="chat_notice_unavailable">Этот разговор недоступен</string>
+    <string name="chat_message_too_long">Сообщение слишком длинное (макс. 255 символов)</string>
+    <string name="chat_scroll_to_latest">Прокрутить к последнему сообщению</string>
+    <string name="chat_back">Назад</string>
+    <string name="chat_connecting">Подключение…</string>
+    <string name="chat_role_doctor">Врач</string>
+    <string name="chat_role_patient">Пациент</string>
+    <string name="chat_participant_email">Эл. почта</string>
+    <string name="chat_close">Закрыть</string>
+    <string name="chat_you_prefix">Вы: </string>
+    <string name="chat_select_conversation">Выберите разговор, чтобы начать общение</string>
+
+    <string name="password_changed_relogin">Пароль изменён, войдите снова</string>
+    <string name="error_reset_code_expired">Срок действия кода истёк, запросите новый</string>
+    <string name="error_reset_too_many_attempts">Слишком много попыток, запросите новый код</string>
+    <string name="error_schedule_conflicts_with_appointments">Это изменение конфликтует с предстоящими приёмами. Сначала отмените или перенесите их.</string>
+    <string name="schedule_updated">Расписание обновлено</string>
+
+    <string name="appointments_view_calendar">Календарь</string>
+    <string name="appointments_view_list">Список</string>
+    <string name="calendar_previous">Назад</string>
+    <string name="calendar_next">Далее</string>
+    <string name="calendar_mode_month">Месяц</string>
+    <string name="calendar_mode_week">Неделя</string>
+    <string name="calendar_mode_day">День</string>
+    <string name="calendar_more">ещё %1$d</string>
+    <plurals name="calendar_earlier_appointments">
+        <item quantity="one">%1$d более ранний приём</item>
+        <item quantity="few">%1$d более ранних приёма</item>
+        <item quantity="many">%1$d более ранних приёмов</item>
+        <item quantity="other">%1$d более раннего приёма</item>
+    </plurals>
+    <plurals name="calendar_later_appointments">
+        <item quantity="one">%1$d более поздний приём</item>
+        <item quantity="few">%1$d более поздних приёма</item>
+        <item quantity="many">%1$d более поздних приёмов</item>
+        <item quantity="other">%1$d более позднего приёма</item>
+    </plurals>
+    <string name="calendar_no_patient">Пациент</string>
+    <string name="refresh">Обновить</string>
+
+    <string name="audit_viewed_card">%1$s: просмотр вашей медицинской карты</string>
+    <string name="audit_tried_view_card">%1$s: попытка просмотра вашей медицинской карты</string>
+    <string name="audit_viewed_record">%1$s: просмотр ваших медицинских записей</string>
+    <string name="audit_tried_view_record">%1$s: попытка просмотра ваших медицинских записей</string>
+    <string name="audit_created_record">%1$s: создание вашей медицинской записи</string>
+    <string name="audit_tried_create_record">%1$s: попытка создания вашей медицинской записи</string>
+    <string name="audit_viewed_files">%1$s: просмотр файлов в ваших медицинских записях</string>
+    <string name="audit_tried_view_files">%1$s: попытка открыть файлы в ваших медицинских записях</string>
+    <string name="audit_added_files">%1$s: добавление файлов в вашу медицинскую запись</string>
+    <string name="audit_tried_add_files">%1$s: попытка добавить файлы в вашу медицинскую запись</string>
+    <string name="audit_viewed_appointment">%1$s: просмотр вашего приёма</string>
+    <string name="audit_tried_view_appointment">%1$s: попытка просмотра вашего приёма</string>
+    <string name="audit_changed_appointment">%1$s: изменение вашего приёма</string>
+    <string name="audit_tried_change_appointment">%1$s: попытка изменить ваш приём</string>
+    <string name="audit_opened_chat">%1$s: открытие вашего чата</string>
+    <string name="audit_tried_open_chat">%1$s: попытка открыть ваш чат</string>
+    <string name="audit_sent_message">%1$s: отправка вам сообщения</string>
+    <string name="audit_tried_send_message">%1$s: попытка отправить вам сообщение</string>
+    <string name="audit_requested_pdf">%1$s: запрос PDF вашей медицинской записи</string>
+    <string name="audit_downloaded_pdf">%1$s: скачивание PDF вашей медицинской записи</string>
+    <string name="audit_deleted_pdf">%1$s: удаление PDF вашей медицинской записи</string>
+    <string name="audit_tried_access_pdf">%1$s: попытка получить доступ к PDF вашей медицинской записи</string>
+    <string name="audit_tried_change_access">%1$s: попытка изменить, у кого есть доступ к вашим данным</string>
+    <string name="audit_generic_activity">%1$s: доступ к вашим медицинским данным</string>
+    <string name="audit_tried_generic">%1$s: попытка доступа к вашим медицинским данным</string>
+    <string name="audit_role_doctor">Врач</string>
+    <string name="audit_role_patient">Пациент</string>
+    <string name="audit_role_admin">Администратор</string>
+    <string name="audit_outcome_blocked">Заблокировано</string>
+    <string name="audit_outcome_failed">Ошибка</string>
+    <string name="audit_empty">Никто ещё не получал доступ к вашим медицинским данным</string>
+    <string name="audit_no_medical_card">У вас пока нет медицинской карты</string>
+    <string name="audit_details_title">Детали доступа</string>
+    <string name="audit_section_who">Кто</string>
+    <string name="audit_section_when">Когда</string>
+    <string name="audit_section_what">Что произошло</string>
+    <string name="audit_section_reference">Идентификатор записи</string>
+    <string name="audit_reference_hint">Укажите этот идентификатор, если будете обращаться в поддержку по поводу этой записи.</string>
+    <string name="audit_action_read">Просмотр</string>
+    <string name="audit_action_create">Создание</string>
+    <string name="audit_action_add_files">Добавление файлов</string>
+    <string name="audit_action_update">Изменение</string>
+    <string name="audit_action_delete">Удаление</string>
+    <string name="audit_action_send_message">Отправка сообщения</string>
+    <string name="audit_action_request_pdf">Запрос PDF</string>
+    <string name="audit_action_download_pdf">Скачивание PDF</string>
+    <string name="audit_action_unknown">Другое действие</string>
+    <string name="audit_outcome_allowed">Разрешено</string>
+    <string name="audit_resource_medical_card">Ваша медицинская карта</string>
+    <string name="audit_resource_medical_record">Ваши медицинские записи</string>
+    <string name="audit_resource_files">Файлы в ваших медицинских записях</string>
+    <string name="audit_resource_appointment">Ваш приём</string>
+    <string name="audit_resource_chat">Ваш чат</string>
+    <string name="audit_resource_pdf">PDF вашей медицинской записи</string>
+    <string name="audit_resource_access">Доступ к вашим данным</string>
+    <string name="audit_resource_other">Ваши медицинские данные</string>
+    <string name="audit_time_zone">Часовой пояс: %1$s</string>
+    <string name="audit_note_denied">У этого человека не было одобренного доступа, поэтому ваши данные не были показаны. Если вы его не знаете, проверьте, у кого есть доступ к вашей медицинской карте.</string>
+    <string name="audit_note_doctor_access">У этого врача на тот момент был доступ к вашим медицинским данным. Вы можете в любое время проверить и отозвать доступ.</string>
+    <string name="audit_manage_access">Посмотреть профиль врача</string>
+    <string name="audit_log_not_found">Эта запись больше недоступна</string>
+
+    <string name="account_activity">Активность аккаунта</string>
+    <string name="account_activity_empty">Активности пока нет</string>
+    <string name="account_activity_hint">Неудачные и заблокированные попытки выделены. Если какая-то из них вам незнакома, смените пароль.</string>
+    <string name="auth_signed_in">Вход выполнен</string>
+    <string name="auth_failed_wrong_password">Неудачный вход: неверный пароль</string>
+    <string name="auth_blocked_email_not_verified">Вход заблокирован: электронная почта не подтверждена</string>
+    <string name="auth_blocked_doctor_not_approved">Вход заблокирован: аккаунт врача не одобрен</string>
+    <string name="auth_failed_sign_in">Неудачный вход</string>
+    <string name="auth_signed_out">Выход выполнен</string>
+    <string name="auth_reset_requested">Запрос кода для сброса пароля</string>
+    <string name="auth_reset_code_wrong">Неверный код сброса</string>
+    <string name="auth_reset_code_expired">Просроченный код сброса</string>
+    <string name="auth_reset_code_too_many">Слишком много попыток ввода кода сброса</string>
+    <string name="auth_reset_code_confirmed">Код сброса подтверждён</string>
+    <string name="auth_reset_code_failed">Не удалось проверить код сброса</string>
+    <string name="auth_password_changed">Пароль изменён</string>
+    <string name="auth_password_change_failed">Не удалось изменить пароль</string>
+    <string name="auth_ip_address">IP: %1$s</string>
+    <string name="auth_device_app">Приложение Medical Platform</string>
+    <string name="auth_device_browser">%1$s, %2$s</string>
+
+    <string name="notifications">Уведомления</string>
+    <string name="notifications_empty">Уведомлений пока нет</string>
+    <string name="notifications_mark_all_read">Отметить все прочитанными</string>
+    <string name="notification_new">Новое</string>
+    <string name="notification_new_message">Новое сообщение</string>
+    <string name="notification_appointment_requested">Запрос на приём</string>
+    <string name="notification_appointment_rescheduled">Приём перенесён</string>
+    <string name="notification_appointment_confirmed">Приём подтверждён</string>
+    <string name="notification_appointment_rejected">Приём отклонён</string>
+    <string name="notification_appointment_cancelled">Приём отменён</string>
+    <string name="notification_appointment_reminder">Напоминание о приёме</string>
+    <string name="notification_attachment_scan_failed">Вложение не прошло проверку безопасности</string>
+
+    <string name="medical_records_empty">Медицинских записей пока нет</string>
+    <string name="medical_record_attachments">Вложения: %1$d</string>
+    <string name="medical_records_no_results">Нет записей, соответствующих поиску или фильтрам</string>
+    <string name="search_medical_records">Поиск по названию или врачу</string>
+    <string name="filter_medical_records">Фильтр записей</string>
+    <string name="with_attachments_only">Только с вложениями</string>
+
+    <string name="search_patients">Поиск пациентов по имени</string>
+    <string name="filter_patients">Фильтр пациентов</string>
+    <string name="date_of_birth_range">Дата рождения</string>
+    <string name="sort_name_asc">А–Я</string>
+    <string name="sort_name_desc">Я–А</string>
+    <string name="my_patients_empty">У вас пока нет пациентов</string>
+    <string name="my_patients_no_results">Нет пациентов, соответствующих поиску или фильтрам</string>
+
+    <string name="medical_record">Медицинская запись</string>
+    <string name="record_description">Описание</string>
+    <string name="record_created_at">Создано: %1$s</string>
+    <string name="record_updated_at">Обновлено: %1$s</string>
+    <string name="record_not_specified">Не указано</string>
+    <string name="record_no_attachments">Нет вложений</string>
+    <string name="record_not_found">Не удалось загрузить медицинскую запись</string>
+    <string name="attachment_preview_unsupported">Предпросмотр недоступен для этого типа файла</string>
+    <string name="attachment_open_failed">Не удалось открыть этот файл</string>
+    <string name="attachment_status_available">Доступен</string>
+    <string name="attachment_status_pending_scan">Проверяется</string>
+    <string name="attachment_status_infected">Заражён</string>
+    <string name="attachment_status_scan_failed">Ошибка проверки</string>
+    <string name="attachment_status_upload_failed">Ошибка загрузки</string>
+    <string name="attachment_status_unknown">Недоступен</string>
+
+    <string name="my_files">Мои файлы</string>
+    <string name="my_files_empty">Файлов пока нет</string>
+    <string name="my_files_no_results">Нет файлов, соответствующих поиску или фильтрам</string>
+    <string name="search_files">Поиск по имени файла или записи</string>
+    <string name="filter_files">Фильтр файлов</string>
+    <string name="file_type">Тип файла</string>
+    <string name="file_status">Статус</string>
+    <string name="attachment_kind_image">Изображение</string>
+    <string name="attachment_kind_pdf">PDF</string>
+    <string name="attachment_kind_dicom">DICOM</string>
+    <string name="attachment_kind_text">Текст</string>
+    <string name="attachment_kind_other">Другое</string>
+
+    <string name="medical_files">Медицинские файлы</string>
+    <string name="patient_medical_records_subtitle">Диагнозы, визиты и заметки</string>
+    <string name="patient_medical_files_subtitle">Вложения из всех записей</string>
+    <string name="medical_card_not_found">Не удалось загрузить медицинскую карту</string>
+
+    <string name="terms_accept_prefix">Я принимаю</string>
+    <string name="terms_of_use">Условия использования</string>
+    <string name="terms_title">Условия использования</string>
+    <string name="terms_intro">Здесь описано, какие данные мы собираем и как их обрабатываем.</string>
+    <string name="terms_section_account_title">Данные аккаунта</string>
+    <string name="terms_section_account_body">• Электронная почта и пароль (пароль хранится только в хешированном виде и никогда — в открытом тексте)\n• Имя, фамилия и, по желанию, титул\n• По желанию: домашний адрес, номер телефона, а также имя и номер телефона экстренного контакта\n• Предпочитаемый язык приложения\n• Подтверждена ли ваша электронная почта\n• Когда ваш аккаунт был создан и последний раз обновлён</string>
+    <string name="terms_section_medical_card_title">Медицинская карта</string>
+    <string name="terms_section_medical_card_body">• Дата рождения, пол и группа крови\n• Компания медицинского страхования и номер страховки\n• Аллергии, их тяжесть и, по желанию, короткая заметка</string>
+    <string name="terms_section_records_title">Медицинские записи (созданные вашими врачами)</string>
+    <string name="terms_section_records_body">• Название записи, тип, диагноз, описание и рекомендации\n• Части тела, к которым относится запись\n• Врач, который её создал, и приём, к которому она относится</string>
+    <string name="terms_section_files_title">Файлы, которые загружаете вы или ваш врач</string>
+    <string name="terms_section_files_body">• Сам файл, а также его исходное имя, тип, размер и контрольная сумма\n• Результат автоматической проверки на вирусы</string>
+    <string name="terms_section_appointments_title">Приёмы</string>
+    <string name="terms_section_appointments_body">• Дата и время, статус, врач и любая добавленная вами заметка\n• Было ли отправлено напоминание</string>
+    <string name="terms_section_chat_title">Чат</string>
+    <string name="terms_section_chat_body">• Сообщения между вами и вашими врачами со временем отправки каждого</string>
+    <string name="terms_section_access_title">Доступ врачей</string>
+    <string name="terms_section_access_body">• Каким врачам вы предоставили доступ к своей медицинской карте, кто запросил доступ и его текущий статус</string>
+    <string name="terms_section_exports_title">Экспорты в PDF</string>
+    <string name="terms_section_exports_body">• Кто и когда запросил экспорт медицинской записи. PDF автоматически удаляется по окончании периода скачивания.</string>
+    <string name="terms_section_audit_title">Журнал безопасности и активности</string>
+    <string name="terms_section_audit_body">• Журнал всех действий с вашими медицинскими данными (просмотр, создание, изменение, удаление) и событий входа, включая заблокированные попытки\n• Для каждой записи: кто выполнил действие, что именно сделано, было ли оно успешным, время, IP-адрес и устройство или браузер (user agent)</string>
+    <string name="terms_section_sessions_title">Сеансы входа</string>
+    <string name="terms_section_sessions_body">• Токены сеансов в хешированном виде с датами истечения. Просроченные удаляются автоматически.</string>
+    <string name="terms_section_notifications_title">Уведомления</string>
+    <string name="terms_section_notifications_body">• Токен push-уведомлений для вашего устройства и его тип: Android или компьютер\n• История отправленных вам уведомлений: только тип уведомления, ссылка на связанный элемент и время прочтения. Текст сообщений не хранится.</string>
+    <string name="terms_section_third_party_title">Сторонние сервисы, которые обрабатывают ваши данные</string>
+    <string name="terms_section_third_party_body">• Google Firebase Cloud Messaging: доставляет push-уведомления на Android. Получает токен вашего устройства, тип уведомления и идентификаторы, но не медицинские данные.\n• Почтовый провайдер (SMTP): отправляет письма, например для подтверждения адреса и сброса пароля. Получает вашу электронную почту.\n• Файловое хранилище (MinIO / S3) и антивирусный сканер ClamAV: работают на наших собственных серверах.</string>
+    <string name="terms_section_not_collected_title">Что мы не собираем</string>
+    <string name="terms_section_not_collected_body">Местоположение, контакты, аналитические или рекламные трекеры, а также отслеживание использования вне приложения.</string>
+    <string name="terms_section_doctors_title">Дополнительные данные для врачей</string>
+    <string name="terms_section_doctors_body">Номер лицензии, специализация, место работы или клиника, рабочее расписание, описание профиля и статус одобрения (кто и когда одобрил аккаунт).</string>
+    <string name="terms_dialog_title">Ознакомьтесь с Условиями использования</string>
+    <string name="terms_dialog_description">Чтобы и дальше пользоваться MedConnect, примите Условия использования. Они объясняют, какие данные мы собираем и как их защищаем.</string>
+    <string name="terms_dialog_accept">Согласен / согласна</string>
+    <string name="terms_dialog_read">Читать Условия использования</string>
+    <string name="terms_dialog_later">Не сейчас</string>
+
+    <string name="terms_banner_title">Примите Условия использования</string>
+    <string name="terms_banner_subtitle">Нужно для дальнейшего использования MedConnect</string>
+    <string name="terms_banner_review">Посмотреть</string>
+
+    <string name="ok_btn">OK</string>
+    <string name="pick_date">Выбрать дату</string>
+    <string name="pick_time">Выбрать время</string>
+    <string name="decrease_x">Уменьшить: %1$s</string>
+    <string name="increase_x">Увеличить: %1$s</string>
+    <string name="no_data">Нет данных</string>
+    <string name="note_for_doctor_optional">ЗАМЕТКА ДЛЯ ВРАЧА (необязательно)</string>
+    <string name="appointment_summary">ДЕТАЛИ ПРИЁМА</string>
+    <string name="previous_month">Предыдущий месяц</string>
+    <string name="next_month">Следующий месяц</string>
+    <string name="chat_message_placeholder">Сообщение</string>
+    <string name="chat_no_conversations">Разговоров пока нет</string>
+    <string name="schedule_break_range">Перерыв %1$s-%2$s</string>
+    <string name="body_region_front_short">П</string>
+    <string name="body_region_back_short">З</string>
+
+    <string name="language">Язык</string>
+    <string name="language_system">Как на устройстве</string>
+    <string name="language_english">English</string>
+    <string name="language_ukrainian">Українська</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_slovak">Slovenčina</string>
+</resources>

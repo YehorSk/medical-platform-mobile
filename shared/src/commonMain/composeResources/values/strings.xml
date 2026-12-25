@@ -117,7 +117,7 @@
     <string name="date_from">From</string>
     <string name="date_to">To</string>
     <string name="clear_date">Clear date</string>
-    <string name="date_range_invalid">\"From\" must be before \"To\"</string>
+    <string name="date_range_invalid">"From" must be before "To"</string>
     <string name="upcoming_only">Upcoming only</string>
     <string name="sort_order">Sort order</string>
     <string name="sort_oldest_first">Oldest first</string>
@@ -238,17 +238,18 @@
     <string name="mark_completed">Mark Completed</string>
     <string name="reject_btn">Reject</string>
     <string name="reject_appointment_title">Reject appointment?</string>
-    <string name="reject_appointment_description">The patient will see this appointment as rejected. This can\'t be undone.</string>
+    <string name="reject_appointment_description">The patient will see this appointment as rejected. This can't be undone.</string>
     <string name="confirm_status_title">Confirm appointment?</string>
     <string name="confirm_status_description">The patient will see this appointment as confirmed.</string>
     <string name="complete_status_title">Mark as completed?</string>
-    <string name="complete_status_description">The appointment will be closed and can\'t be rescheduled or cancelled afterwards.</string>
+    <string name="complete_status_description">The appointment will be closed and can't be rescheduled or cancelled afterwards.</string>
     <string name="cancel_status_title">Cancel appointment?</string>
-    <string name="cancel_status_description">This appointment will be cancelled. This can\'t be undone.</string>
+    <string name="cancel_status_description">This appointment will be cancelled. This can't be undone.</string>
     <string name="cancel_appointment_btn">Cancel appointment</string>
     <string name="go_back_btn">Go back</string>
     <string name="create_medical_record_prompt">Would you like to create a medical record for this visit?</string>
     <string name="create_medical_record">Create Medical Record</string>
+    <string name="view_medical_record">View Medical Record</string>
     <string name="just_mark_complete">Just Mark Complete</string>
 
     <string name="appointment_doesnt_exist">The appointment doesn't exist</string>
@@ -258,7 +259,7 @@
     <!-- PIN SCREEN -->
 
     <string name="error_pin_invalid">PIN must contain 4 to 6 digits</string>
-    <string name="pin_session_check_failed">Couldn\'t verify your session</string>
+    <string name="pin_session_check_failed">Couldn't verify your session</string>
     <string name="try_again">Try again</string>
     <string name="error_pin_weak">This PIN is too easy to guess. Avoid repeated or sequential digits</string>
     <string name="error_pin_mismatch">PIN codes do not match</string>
@@ -397,11 +398,11 @@
     <string name="record_error_body_part_required">Select at least one body part on the Anatomy tab</string>
     <string name="record_error_too_many_files">You can attach up to %1$d files</string>
     <string name="record_error_file_too_large">%1$s is larger than 20 MB</string>
-    <string name="record_error_files_total_too_large">Attachments can\'t be larger than 100 MB in total</string>
-    <string name="record_error_file_type">%1$s isn\'t a supported file type (PDF, JPEG, PNG, WebP, DICOM or text)</string>
+    <string name="record_error_files_total_too_large">Attachments can't be larger than 100 MB in total</string>
+    <string name="record_error_file_type">%1$s isn't a supported file type (PDF, JPEG, PNG, WebP, DICOM or text)</string>
     <string name="record_error_already_exists">This appointment already has a medical record</string>
     <string name="record_error_appointment_not_found">Appointment not found for this patient</string>
-    <string name="record_created_with_failed_files">Record created, but %1$d file(s) couldn\'t be stored</string>
+    <string name="record_created_with_failed_files">Record created, but %1$d file(s) couldn't be stored</string>
 
     <string name="record_type_visit">Visit</string>
     <string name="record_type_lab_result">Lab Result</string>
@@ -590,9 +591,9 @@
     <string name="record_updated_at">Updated: %1$s</string>
     <string name="record_not_specified">Not specified</string>
     <string name="record_no_attachments">No attachments</string>
-    <string name="record_not_found">Medical record couldn\'t be loaded</string>
-    <string name="attachment_preview_unsupported">Preview isn\'t available for this file type</string>
-    <string name="attachment_open_failed">This file couldn\'t be opened</string>
+    <string name="record_not_found">Medical record couldn't be loaded</string>
+    <string name="attachment_preview_unsupported">Preview isn't available for this file type</string>
+    <string name="attachment_open_failed">This file couldn't be opened</string>
     <string name="attachment_status_available">Available</string>
     <string name="attachment_status_pending_scan">Scanning</string>
     <string name="attachment_status_infected">Infected</string>
@@ -616,14 +617,14 @@
     <string name="medical_files">Medical Files</string>
     <string name="patient_medical_records_subtitle">Diagnoses, visits and notes</string>
     <string name="patient_medical_files_subtitle">Attachments from all records</string>
-    <string name="medical_card_not_found">Medical card couldn\'t be loaded</string>
+    <string name="medical_card_not_found">Medical card couldn't be loaded</string>
 
     <string name="terms_accept_prefix">I accept the</string>
     <string name="terms_of_use">Terms of Use</string>
     <string name="terms_title">Terms of Use</string>
     <string name="terms_intro">This is the data we collect and how it is processed.</string>
     <string name="terms_section_account_title">Account information</string>
-    <string name="terms_section_account_body">• Email address and password (we store the password only in hashed form and never keep it in readable text)\n• First name, last name and an optional title\n• Optional: home address, phone number, and an emergency contact\'s name and phone number\n• Preferred app language\n• Whether your email address has been verified\n• When your account was created and last updated</string>
+    <string name="terms_section_account_body">• Email address and password (we store the password only in hashed form and never keep it in readable text)\n• First name, last name and an optional title\n• Optional: home address, phone number, and an emergency contact's name and phone number\n• Preferred app language\n• Whether your email address has been verified\n• When your account was created and last updated</string>
     <string name="terms_section_medical_card_title">Medical card</string>
     <string name="terms_section_medical_card_body">• Date of birth, gender and blood type\n• Health insurance company and insurance number\n• Allergies, with their severity and an optional short note</string>
     <string name="terms_section_records_title">Medical records (created by your doctors)</string>
@@ -659,4 +660,27 @@
     <string name="terms_banner_title">Accept our Terms of Use</string>
     <string name="terms_banner_subtitle">Needed to keep using MedConnect</string>
     <string name="terms_banner_review">Review</string>
+
+    <string name="ok_btn">OK</string>
+    <string name="pick_date">Pick date</string>
+    <string name="pick_time">Pick time</string>
+    <string name="decrease_x">Decrease %1$s</string>
+    <string name="increase_x">Increase %1$s</string>
+    <string name="no_data">No Data</string>
+    <string name="note_for_doctor_optional">NOTE FOR DOCTOR (optional)</string>
+    <string name="appointment_summary">APPOINTMENT SUMMARY</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="chat_message_placeholder">Message</string>
+    <string name="chat_no_conversations">No conversations yet</string>
+    <string name="schedule_break_range">Break %1$s-%2$s</string>
+    <string name="body_region_front_short">F</string>
+    <string name="body_region_back_short">B</string>
+
+    <string name="language">Language</string>
+    <string name="language_system">System default</string>
+    <string name="language_english">English</string>
+    <string name="language_ukrainian">Українська</string>
+    <string name="language_russian">Русский</string>
+    <string name="language_slovak">Slovenčina</string>
 </resources>

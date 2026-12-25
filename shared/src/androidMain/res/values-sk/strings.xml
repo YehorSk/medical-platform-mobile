@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_messages">Správy</string>
+    <string name="notification_channel_messages_description">Nové správy v chate</string>
+    <string name="notification_channel_appointments">Termíny</string>
+    <string name="notification_channel_appointments_description">Žiadosti o termín, zmeny a pripomienky</string>
+    <string name="notification_channel_medical_records">Zdravotné záznamy</string>
+    <string name="notification_channel_medical_records_description">Problémy so súbormi priloženými k zdravotným záznamom</string>
+    <string name="notification_public_title">Nové upozornenie</string>
+</resources>

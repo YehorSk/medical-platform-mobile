@@ -13,7 +13,8 @@ data class Appointment(
     val date: LocalDate,
     val time: LocalTime,
     val createdAt: Instant,
-    val updatedAt: Instant
+    val updatedAt: Instant,
+    val medicalRecordId: String? = null
 )
 
 data class AppointmentDoctor(

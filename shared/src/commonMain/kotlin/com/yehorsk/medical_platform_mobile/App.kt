@@ -14,6 +14,7 @@ import com.yehorsk.medical_platform_mobile.core.util.ObserveAsEvents
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
 import com.yehorsk.medical_platform_mobile.core.util.toUiText
 import com.yehorsk.medical_platform_mobile.core.ui.permissions.NotificationPermissionEffect
+import com.yehorsk.medical_platform_mobile.core.ui.locale.ProvideAppLanguage
 import com.yehorsk.medical_platform_mobile.navigation.NavigationRoot
 import com.yehorsk.medical_platform_mobile.navigation.PushNavigationEffect
 import com.yehorsk.medical_platform_mobile.navigation.navigateToLocalAuth
@@ -71,26 +72,30 @@ fun App(
         }
     }
 
-    AppTheme {
-        CompositionLocalProvider(
-            LocalSnackbarHostState provides snackbarHostState
-        ) {
-            if(!state.isCheckingAuth){
-                NavigationRoot(
-                    navController = navController,
-                    isAuthenticated = state.isLoggedIn,
-                    userId = state.userId,
-                    userRole = state.userRole,
-                    unreadMessageCount = state.unreadMessageCount
-                )
-                PushNavigationEffect(
-                    navController = navController,
-                    isCheckingAuth = state.isCheckingAuth,
-                    isLoggedIn = state.isLoggedIn
-                )
-                NotificationPermissionEffect(
-                    isLoggedIn = state.isLoggedIn
-                )
+    val language = state.language ?: return
+
+    ProvideAppLanguage(language = language) {
+        AppTheme {
+            CompositionLocalProvider(
+                LocalSnackbarHostState provides snackbarHostState
+            ) {
+                if(!state.isCheckingAuth){
+                    NavigationRoot(
+                        navController = navController,
+                        isAuthenticated = state.isLoggedIn,
+                        userId = state.userId,
+                        userRole = state.userRole,
+                        unreadMessageCount = state.unreadMessageCount
+                    )
+                    PushNavigationEffect(
+                        navController = navController,
+                        isCheckingAuth = state.isCheckingAuth,
+                        isLoggedIn = state.isLoggedIn
+                    )
+                    NotificationPermissionEffect(
+                        isLoggedIn = state.isLoggedIn
+                    )
+                }
             }
         }
     }

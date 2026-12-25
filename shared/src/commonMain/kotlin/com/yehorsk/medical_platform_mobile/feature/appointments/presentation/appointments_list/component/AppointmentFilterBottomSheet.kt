@@ -35,12 +35,6 @@ import com.yehorsk.theme.AppTheme
 import kotlinx.datetime.LocalDate
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.appointment_status
-import medicalplatformmobile.shared.generated.resources.appointment_status_cancelled
-import medicalplatformmobile.shared.generated.resources.appointment_status_completed
-import medicalplatformmobile.shared.generated.resources.appointment_status_confirmed
-import medicalplatformmobile.shared.generated.resources.appointment_status_pending
-import medicalplatformmobile.shared.generated.resources.appointment_status_rejected
-import medicalplatformmobile.shared.generated.resources.appointment_status_unknown
 import medicalplatformmobile.shared.generated.resources.apply_filters
 import medicalplatformmobile.shared.generated.resources.clear_filters
 import medicalplatformmobile.shared.generated.resources.date_from
@@ -52,8 +46,8 @@ import medicalplatformmobile.shared.generated.resources.sort_newest_first
 import medicalplatformmobile.shared.generated.resources.sort_oldest_first
 import medicalplatformmobile.shared.generated.resources.sort_order
 import medicalplatformmobile.shared.generated.resources.upcoming_only
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import com.yehorsk.medical_platform_mobile.util.label
 
 // UNKNOWN is only a fallback for unexpected backend values, so it can't be filtered on
 private val filterableStatuses = AppointmentStatus.entries - AppointmentStatus.UNKNOWN
@@ -223,15 +217,6 @@ private fun SectionTitle(text: String) {
         text = text
     )
     Spacer(modifier = Modifier.height(8.dp))
-}
-
-private fun AppointmentStatus.label(): StringResource = when (this) {
-    AppointmentStatus.PENDING -> UiRes.string.appointment_status_pending
-    AppointmentStatus.CONFIRMED -> UiRes.string.appointment_status_confirmed
-    AppointmentStatus.REJECTED -> UiRes.string.appointment_status_rejected
-    AppointmentStatus.CANCELLED -> UiRes.string.appointment_status_cancelled
-    AppointmentStatus.COMPLETED -> UiRes.string.appointment_status_completed
-    AppointmentStatus.UNKNOWN -> UiRes.string.appointment_status_unknown
 }
 
 @Preview

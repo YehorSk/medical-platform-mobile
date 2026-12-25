@@ -15,10 +15,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yehorsk.medical_platform_mobile.util.toColor
 import com.yehorsk.theme.AppTheme
-import java.util.Locale
-import java.util.Locale.getDefault
-import androidx.compose.ui.platform.LocalLocale
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentStatus
+import com.yehorsk.medical_platform_mobile.util.label
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun StatusBox(
@@ -37,7 +36,7 @@ fun StatusBox(
             )
     ){
         Text(
-            text = status.name.lowercase(LocalLocale.current.platformLocale).replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() },
+            text = stringResource(status.label()),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
         )
     }

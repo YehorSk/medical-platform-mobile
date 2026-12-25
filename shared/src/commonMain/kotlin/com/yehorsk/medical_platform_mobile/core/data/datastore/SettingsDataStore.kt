@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SettingsStorage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import com.yehorsk.medical_platform_mobile.core.domain.model.AppLanguage
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 class SettingsDataStore(
     private val dataStore: DataStore<Preferences>
@@ -16,12 +18,20 @@ class SettingsDataStore(
     private val languageKey = stringPreferencesKey("KEY_LANGUAGE")
     private val themeKey = booleanPreferencesKey("KEY_THEME")
 
-    override fun observeLanguage(): Flow<String> {
-        return dataStore.data.map { it[languageKey] ?: "EN" }
+    override fun observeLanguage(): Flow<AppLanguage> {
+        return dataStore.data
+            .map { AppLanguage.fromCode(it[languageKey]) }
+            .distinctUntilChanged()
     }
 
-    override suspend fun setLanguage(language: String) {
-        dataStore.edit { it[languageKey] = language }
+    override suspend fun setLanguage(language: AppLanguage) {
+        dataStore.edit { prefs ->
+            if (language.code == null) {
+                prefs.remove(languageKey)
+            } else {
+                prefs[languageKey] = language.code
+            }
+        }
     }
 
     override fun isLightTheme(): Flow<Boolean> {

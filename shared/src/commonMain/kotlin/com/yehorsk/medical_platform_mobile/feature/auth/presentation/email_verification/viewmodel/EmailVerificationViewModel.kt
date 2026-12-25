@@ -18,7 +18,7 @@ class EmailVerificationViewModel(
     savedStateHandle: SavedStateHandle
 ): ViewModel() {
 
-    val token = savedStateHandle.get<String>("token")
+    private val token = savedStateHandle.get<String>("token")
 
     private var hasLoadedInitialData = false
 

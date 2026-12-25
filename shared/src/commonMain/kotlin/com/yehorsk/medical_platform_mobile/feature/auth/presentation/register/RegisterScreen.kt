@@ -64,16 +64,22 @@ import medicalplatformmobile.shared.generated.resources.stethoscope_24px
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import com.yehorsk.medical_platform_mobile.core.domain.model.AppLanguage
+import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultLanguageMenu
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageAction
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageViewModel
 
 @Composable
 fun RegisterScreen(
     modifier: Modifier = Modifier,
     viewModel: RegisterScreenViewModel= koinViewModel(),
+    languageViewModel: LanguageViewModel = koinViewModel(),
     onSignInClicked: () -> Unit,
     onRegisterSuccess: (String) -> Unit,
     onTermsClicked: () -> Unit,
 ){
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val languageState by languageViewModel.uiState.collectAsStateWithLifecycle()
 
     ObserveAsEvents(viewModel.events){ event ->
         when(event){
@@ -84,6 +90,8 @@ fun RegisterScreen(
     RegisterScreenRoot(
         modifier = modifier,
         state = state,
+        selectedLanguage = languageState.selectedLanguage,
+        onLanguageSelected = { languageViewModel.onAction(LanguageAction.OnLanguageSelected(it)) },
         onAction = { action ->
             when(action){
                 is RegisterAction.OnSignInClicked -> onSignInClicked()
@@ -106,6 +114,8 @@ fun RegisterScreenRoot(
     modifier: Modifier = Modifier,
     state: RegisterState,
     onAction: (RegisterAction) -> Unit,
+    selectedLanguage: AppLanguage = AppLanguage.SYSTEM,
+    onLanguageSelected: (AppLanguage) -> Unit = {},
     windowLayout: WindowLayout = currentWindowLayout()
 ){
     Scaffold(
@@ -121,11 +131,11 @@ fun RegisterScreenRoot(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.primary)
-                    .padding(vertical = 48.dp),
+                    .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
+                    modifier = Modifier.padding(vertical = 48.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Box(
@@ -153,6 +163,13 @@ fun RegisterScreenRoot(
                         fontSize = 14.sp
                     )
                 }
+                DefaultLanguageMenu(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(4.dp),
+                    selectedLanguage = selectedLanguage,
+                    onLanguageSelected = onLanguageSelected
+                )
             }
             Column(
                 modifier = Modifier
