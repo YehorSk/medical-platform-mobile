@@ -2,41 +2,38 @@ package com.yehorsk.medical_platform_mobile.feature.connections.presentation.fin
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.yehorsk.medical_platform_mobile.core.data.network.ConnectivityObserver
+import com.yehorsk.medical_platform_mobile.core.data.paging.pagingFlow
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
-import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
-import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
-import com.yehorsk.medical_platform_mobile.core.util.onSuccess
 import com.yehorsk.medical_platform_mobile.feature.connections.domain.models.request.GetMyPatientsWithFilter
+import com.yehorsk.medical_platform_mobile.feature.connections.domain.models.response.MyPatientSummary
 import com.yehorsk.medical_platform_mobile.feature.connections.domain.service.PatientHasDoctorService
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
-private const val PATIENTS_PAGE_SIZE = 100
-
-@OptIn(FlowPreview::class)
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class FindPatientViewModel(
     private val patientHasDoctorService: PatientHasDoctorService,
     private val mainLogger: MainLogger,
     private val connectivityObserver: ConnectivityObserver
 ): ViewModel() {
 
-    private var hasLoadedInitialData = false
-    private var patientsJob: Job? = null
+    private val reloadTrigger = MutableStateFlow(0)
 
     private val _uiState = MutableStateFlow(FindPatientState())
 
@@ -47,21 +44,20 @@ class FindPatientViewModel(
         .debounce(1.seconds)
         .onEach { getMyPatients() }
 
-    val uiState = _uiState
-        .onStart {
-            if(!hasLoadedInitialData){
-                searchFlow.launchIn(viewModelScope)
-                getMyPatients()
-                hasLoadedInitialData = true
+    val uiState = _uiState.asStateFlow()
+
+    val patients: Flow<PagingData<MyPatientSummary>> = reloadTrigger
+        .flatMapLatest {
+            val filter = _uiState.value.filter
+            pagingFlow(itemId = { it.relationId }) { page, size ->
+                patientHasDoctorService.searchMyPatients(filter, page, size)
+                    .onFailure { error -> mainLogger.debug("My patients error: $error") }
             }
         }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000L),
-            initialValue = _uiState.value
-        )
+        .cachedIn(viewModelScope)
 
     init {
+        searchFlow.launchIn(viewModelScope)
         observeConnectivity()
     }
 
@@ -124,30 +120,8 @@ class FindPatientViewModel(
             .launchIn(viewModelScope)
     }
 
-    private fun getMyPatients(){
-        patientsJob?.cancel()
-        patientsJob = viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-            patientHasDoctorService
-                .searchMyPatients(
-                    request = _uiState.value.filter,
-                    page = 0,
-                    size = PATIENTS_PAGE_SIZE
-                )
-                .onSuccess { response ->
-                    _uiState.update {
-                        it.copy(
-                            patients = response.content,
-                            isLoading = false
-                        )
-                    }
-                    mainLogger.debug("My patients response: $response")
-                }
-                .onFailure { dataErrorRemote ->
-                    _uiState.update { it.copy(isLoading = false) }
-                    SnackbarController.sendEvent(SnackbarEvent(error = dataErrorRemote))
-                }
-        }
+    private fun getMyPatients() {
+        reloadTrigger.update { it + 1 }
     }
 
 }

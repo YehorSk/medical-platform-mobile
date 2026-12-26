@@ -114,7 +114,7 @@ class UpdatePasswordViewModel(
     private fun validate() {
         val form = _uiState.value.form
         val isValid = form.currentPassword.isNotBlank() &&
-                form.password.length >= 8 &&
+                form.password.length >= 12 &&
                 form.password == form.passwordConfirm &&
                 form.password != form.currentPassword
 

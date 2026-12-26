@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -20,10 +19,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
+import com.yehorsk.medical_platform_mobile.core.domain.model.DoctorSummary
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultFilterButton
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
-import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
+import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultErrorState
+import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultPagingFooter
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.NoConnectionBanner
+import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
+import com.yehorsk.medical_platform_mobile.core.util.toUiText
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.find_doctor.component.DoctorCard
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.find_doctor.component.DoctorFilterBottomSheet
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.find_doctor.viewmodel.FindDoctorAction
@@ -46,11 +53,13 @@ fun FindDoctorScreen(
 ){
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val doctors = viewModel.doctors.collectAsLazyPagingItems()
 
     FindDoctorScreenRoot(
         modifier = modifier,
         goBack = { goBack() },
         state = state,
+        doctors = doctors,
         onAction = { action ->
             when(action){
                 is FindDoctorAction.OnDoctorClicked -> onDoctorClicked(action.id)
@@ -65,9 +74,12 @@ fun FindDoctorScreen(
 fun FindDoctorScreenRoot(
     modifier: Modifier = Modifier,
     state: FindDoctorState,
+    doctors: LazyPagingItems<DoctorSummary>,
     onAction: (FindDoctorAction) -> Unit,
     goBack: () -> Unit
 ){
+    val refreshState = doctors.loadState.refresh
+
     Column(modifier = modifier.fillMaxSize()) {
         AppTopBar(
             title = stringResource(
@@ -105,22 +117,42 @@ fun FindDoctorScreenRoot(
                             onClick = { onAction(FindDoctorAction.OnFiltersClicked) }
                         )
                     }
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize()
-                    ) {
-                        items(state.doctors, key = { it.id }){ doctor ->
-                            DoctorCard(
-                                doctor = doctor,
-                                rating = 10f,
-                                reviewsCount = 10,
-                                onClick = { onAction(FindDoctorAction.OnDoctorClicked(doctor.id)) },
-                            )
+                    if (refreshState is LoadState.Error) {
+                        DefaultErrorState(
+                            text = refreshState.error.toUiText().asString(),
+                            onRetry = doctors::retry
+                        )
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            items(
+                                count = doctors.itemCount,
+                                key = doctors.itemKey { it.id }
+                            ) { index ->
+                                doctors[index]?.let { doctor ->
+                                    DoctorCard(
+                                        doctor = doctor,
+                                        rating = 10f,
+                                        reviewsCount = 10,
+                                        onClick = { onAction(FindDoctorAction.OnDoctorClicked(doctor.id)) },
+                                    )
+                                }
+                            }
+                            if (doctors.loadState.append !is LoadState.NotLoading) {
+                                item {
+                                    DefaultPagingFooter(
+                                        loadState = doctors.loadState.append,
+                                        onRetry = doctors::retry
+                                    )
+                                }
+                            }
                         }
                     }
                 }
             }
             // Drawn last so it overlays the list
-            if (state.isLoadingDoctors) {
+            if (state.isConnected && refreshState is LoadState.Loading) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()

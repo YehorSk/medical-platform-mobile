@@ -61,6 +61,12 @@ class DoctorDetailsViewModel(
                     )
                 }
             }
+            DoctorDetailsAction.ShowRevokeConfirmationDialog -> {
+                _uiState.update { it.copy(showRevokeConfirmation = true) }
+            }
+            DoctorDetailsAction.HideRevokeConfirmationDialog -> {
+                _uiState.update { it.copy(showRevokeConfirmation = false) }
+            }
             DoctorDetailsAction.ShowConfirmationDialog -> {
                 _uiState.update {
                     it.copy(
@@ -116,6 +122,7 @@ class DoctorDetailsViewModel(
                         _uiState.update {
                             it.copy(
                                 isLoadingDoctor = false,
+                                showRevokeConfirmation = false,
                                 patientAccess = response.data
                             )
                         }

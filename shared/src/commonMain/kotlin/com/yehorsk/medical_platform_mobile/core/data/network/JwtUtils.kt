@@ -11,7 +11,6 @@ object JwtUtils {
 
     private val base64Url = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)
 
-    // Reads the `exp` claim without verifying the signature (the server does that)
     fun expiresAt(token: String): Instant? {
         return try {
             val payload = token.split('.').getOrNull(1) ?: return null

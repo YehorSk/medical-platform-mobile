@@ -26,6 +26,7 @@ import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doct
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doctor_details.viewmodel.DoctorDetailsAction
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doctor_details.viewmodel.DoctorDetailsState
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doctor_details.viewmodel.DoctorDetailsViewModel
+import com.yehorsk.medical_platform_mobile.util.specializationDisplayName
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.about
 import medicalplatformmobile.shared.generated.resources.cancel_btn
@@ -35,6 +36,8 @@ import medicalplatformmobile.shared.generated.resources.grant_access_btn
 import medicalplatformmobile.shared.generated.resources.grant_access_descr
 import medicalplatformmobile.shared.generated.resources.open_chat_with_doctor
 import medicalplatformmobile.shared.generated.resources.revoke_access
+import medicalplatformmobile.shared.generated.resources.revoke_access_btn
+import medicalplatformmobile.shared.generated.resources.revoke_access_descr
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -108,7 +111,7 @@ fun DoctorDetailsScreenRoot(
                     DoctorHeaderCard(
                         firstName = state.doctorDetails.user?.firstName ?: "",
                         lastName = state.doctorDetails.user?.lastName ?: "",
-                        specialization = state.doctorDetails.specialization?.name ?: "----"
+                        specialization = state.doctorDetails.specialization?.let { specializationDisplayName(it.name).asString() } ?: "----"
                     )
                     DefaultInfoCard(
                         modifier = Modifier
@@ -148,7 +151,7 @@ fun DoctorDetailsScreenRoot(
                             modifier = Modifier
                                 .padding(vertical = 12.dp),
                             enabled = state.isConnected,
-                            onClick = { onAction(DoctorDetailsAction.OnRevokeAccessClicked) },
+                            onClick = { onAction(DoctorDetailsAction.ShowRevokeConfirmationDialog) },
                             text = stringResource(UiRes.string.revoke_access)
                         )
                     }
@@ -170,6 +173,23 @@ fun DoctorDetailsScreenRoot(
             },
             onConfirmClick = {
                 onAction(DoctorDetailsAction.OnGrantAccessClicked)
+            },
+        )
+    }
+    if(state.showRevokeConfirmation) {
+        DestructiveConfirmationDialog(
+            title = stringResource(UiRes.string.revoke_access),
+            description = stringResource(UiRes.string.revoke_access_descr),
+            confirmButtonText = stringResource(UiRes.string.revoke_access_btn),
+            cancelButtonText = stringResource(UiRes.string.cancel_btn),
+            onDismiss = {
+                onAction(DoctorDetailsAction.HideRevokeConfirmationDialog)
+            },
+            onCancelClick = {
+                onAction(DoctorDetailsAction.HideRevokeConfirmationDialog)
+            },
+            onConfirmClick = {
+                onAction(DoctorDetailsAction.OnRevokeAccessClicked)
             },
         )
     }

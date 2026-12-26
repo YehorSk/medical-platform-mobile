@@ -12,23 +12,33 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.LoadStates
+import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultFilterButton
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultEmptyState
+import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultErrorState
+import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultPagingFooter
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.NoConnectionBanner
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
 import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
+import com.yehorsk.medical_platform_mobile.core.util.toUiText
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordSummary
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordType
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.component.MedicalRecordCard
@@ -37,6 +47,7 @@ import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.viewmodel.MedicalRecordsState
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.viewmodel.MedicalRecordsViewModel
 import com.yehorsk.theme.AppTheme
+import kotlinx.coroutines.flow.MutableStateFlow
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.medical_records
 import medicalplatformmobile.shared.generated.resources.medical_records_empty
@@ -56,10 +67,12 @@ fun MedicalRecordsScreen(
     onRecordClicked: (String) -> Unit,
 ){
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val records = viewModel.records.collectAsLazyPagingItems()
 
     MedicalRecordsScreenRoot(
         modifier = modifier,
         state = state,
+        records = records,
         onAction = { action ->
             when (action) {
                 MedicalRecordsAction.OnGoBackClicked -> onGoBackClicked()
@@ -74,9 +87,11 @@ fun MedicalRecordsScreen(
 fun MedicalRecordsScreenRoot(
     modifier: Modifier = Modifier,
     state: MedicalRecordsState,
+    records: LazyPagingItems<MedicalRecordSummary>,
     onAction: (MedicalRecordsAction) -> Unit
 ) {
     val large = currentWindowLayout().isExpanded
+    val refreshState = records.loadState.refresh
 
     Column(modifier = modifier.fillMaxSize()) {
         AppTopBar(
@@ -111,7 +126,11 @@ fun MedicalRecordsScreenRoot(
         }
         Box(modifier = Modifier.fillMaxSize()) {
             when {
-                !state.isLoading && state.records.isEmpty() -> DefaultEmptyState(
+                refreshState is LoadState.Error -> DefaultErrorState(
+                    text = refreshState.error.toUiText().asString(),
+                    onRetry = records::retry
+                )
+                refreshState is LoadState.NotLoading && records.itemCount == 0 -> DefaultEmptyState(
                     stringResource(
                         if (state.isFiltering) UiRes.string.medical_records_no_results
                         else UiRes.string.medical_records_empty
@@ -128,16 +147,29 @@ fun MedicalRecordsScreenRoot(
                     verticalArrangement = Arrangement.spacedBy(if (large) 20.dp else 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(if (large) 20.dp else 10.dp)
                 ) {
-                    items(state.records, key = { it.id }) { record ->
-                        MedicalRecordCard(
-                            record = record,
-                            onClick = { onAction(MedicalRecordsAction.OnRecordClicked(record.id)) }
-                        )
+                    items(
+                        count = records.itemCount,
+                        key = records.itemKey { it.id }
+                    ) { index ->
+                        records[index]?.let { record ->
+                            MedicalRecordCard(
+                                record = record,
+                                onClick = { onAction(MedicalRecordsAction.OnRecordClicked(record.id)) }
+                            )
+                        }
+                    }
+                    if (records.loadState.append !is LoadState.NotLoading) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            DefaultPagingFooter(
+                                loadState = records.loadState.append,
+                                onRetry = records::retry
+                            )
+                        }
                     }
                 }
             }
             // Drawn last so it overlays the list
-            if (state.isLoading) {
+            if (refreshState is LoadState.Loading) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -167,10 +199,11 @@ fun MedicalRecordsScreenRoot(
 @Preview
 @Composable
 private fun MedicalRecordsScreenPreview() {
-    AppTheme {
-        MedicalRecordsScreenRoot(
-            state = MedicalRecordsState(
-                records = listOf(
+    val idle = LoadState.NotLoading(endOfPaginationReached = true)
+    val records = remember {
+        MutableStateFlow(
+            PagingData.from(
+                data = listOf(
                     MedicalRecordSummary(
                         id = "1",
                         title = "Annual check-up",
@@ -191,8 +224,15 @@ private fun MedicalRecordsScreenPreview() {
                         createdAt = Instant.parse("2026-10-02T14:10:00Z"),
                         attachmentCount = 0
                     )
-                )
-            ),
+                ),
+                sourceLoadStates = LoadStates(refresh = idle, prepend = idle, append = idle)
+            )
+        )
+    }
+    AppTheme {
+        MedicalRecordsScreenRoot(
+            state = MedicalRecordsState(),
+            records = records.collectAsLazyPagingItems(),
             onAction = {}
         )
     }

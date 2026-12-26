@@ -5,6 +5,7 @@ import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.Clinic
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.DayScheduleResponseDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.DoctorDetailsResponseDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.DoctorResponseDto
+import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.DoctorSummaryDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.DoctorUserDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.PatientHasDoctorDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.SpecializationResponseDto
@@ -12,6 +13,7 @@ import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.Workpl
 import com.yehorsk.medical_platform_mobile.core.domain.model.Clinic
 import com.yehorsk.medical_platform_mobile.core.domain.model.DaySchedule
 import com.yehorsk.medical_platform_mobile.core.domain.model.Doctor
+import com.yehorsk.medical_platform_mobile.core.domain.model.DoctorSummary
 import com.yehorsk.medical_platform_mobile.core.domain.model.DoctorDetailsResponse
 import com.yehorsk.medical_platform_mobile.core.domain.model.PatientHasDoctor
 import com.yehorsk.medical_platform_mobile.core.domain.model.Specialization
@@ -89,6 +91,15 @@ fun DoctorResponseDto.toDoctor() = Doctor(
     specialization = specialization?.toSpecialization(),
     currentPatientHasDoctor = currentPatientHasDoctor,
     daySchedules = schedules.map { it.toSchedule() }
+)
+
+fun DoctorSummaryDto.toDoctorSummary() = DoctorSummary(
+    id = id,
+    title = title,
+    firstName = firstName,
+    lastName = lastName,
+    specialization = specialization,
+    clinicName = clinicName
 )
 
 fun GetDoctorsWithFilter.toGetDoctorsWithFilterDto() = GetDoctorsWithFilterDto(

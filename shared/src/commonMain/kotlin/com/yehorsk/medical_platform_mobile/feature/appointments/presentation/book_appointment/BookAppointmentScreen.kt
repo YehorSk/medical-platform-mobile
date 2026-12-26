@@ -35,6 +35,7 @@ import com.yehorsk.medical_platform_mobile.feature.appointments.presentation.boo
 import com.yehorsk.medical_platform_mobile.feature.appointments.presentation.book_appointment.viewmodel.BookAppointmentState
 import com.yehorsk.medical_platform_mobile.feature.appointments.presentation.book_appointment.viewmodel.BookAppointmentViewModel
 import com.yehorsk.medical_platform_mobile.feature.appointments.presentation.book_appointment.viewmodel.BookingStep
+import com.yehorsk.medical_platform_mobile.util.specializationDisplayName
 import com.yehorsk.theme.AppTheme
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.book_appointment
@@ -172,7 +173,7 @@ fun BookAppointmentScreenRoot(
                                     modifier = Modifier
                                         .padding(vertical = 12.dp),
                                     doctorName = state.doctor?.user?.let { "${it.title} ${it.firstName} ${it.lastName}".trim() }.orEmpty(),
-                                    specialty = state.doctor?.specialization?.name.orEmpty(),
+                                    specialty = state.doctor?.specialization?.let { specializationDisplayName(it.name).asString() }.orEmpty(),
                                     date = state.form.selectedDate,
                                     time = state.form.selectedTime ?: ""
                                 )

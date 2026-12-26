@@ -85,6 +85,32 @@ import medicalplatformmobile.shared.generated.resources.language_english
 import medicalplatformmobile.shared.generated.resources.language_ukrainian
 import medicalplatformmobile.shared.generated.resources.language_russian
 import medicalplatformmobile.shared.generated.resources.language_slovak
+import medicalplatformmobile.shared.generated.resources.specialization_cardiology
+import medicalplatformmobile.shared.generated.resources.specialization_dermatology
+import medicalplatformmobile.shared.generated.resources.specialization_neurology
+import medicalplatformmobile.shared.generated.resources.specialization_oncology
+import medicalplatformmobile.shared.generated.resources.specialization_orthopedics
+import medicalplatformmobile.shared.generated.resources.specialization_pediatrics
+import medicalplatformmobile.shared.generated.resources.specialization_psychiatry
+import medicalplatformmobile.shared.generated.resources.specialization_radiology
+import medicalplatformmobile.shared.generated.resources.specialization_surgery
+import medicalplatformmobile.shared.generated.resources.specialization_urology
+
+fun specializationDisplayName(name: String): UiText {
+    return when (name.trim().lowercase()) {
+        "cardiology" -> UiText.Resource(UiRes.string.specialization_cardiology)
+        "dermatology" -> UiText.Resource(UiRes.string.specialization_dermatology)
+        "neurology" -> UiText.Resource(UiRes.string.specialization_neurology)
+        "oncology" -> UiText.Resource(UiRes.string.specialization_oncology)
+        "orthopedics" -> UiText.Resource(UiRes.string.specialization_orthopedics)
+        "pediatrics" -> UiText.Resource(UiRes.string.specialization_pediatrics)
+        "psychiatry" -> UiText.Resource(UiRes.string.specialization_psychiatry)
+        "radiology" -> UiText.Resource(UiRes.string.specialization_radiology)
+        "surgery" -> UiText.Resource(UiRes.string.specialization_surgery)
+        "urology" -> UiText.Resource(UiRes.string.specialization_urology)
+        else -> UiText.DynamicString(name)
+    }
+}
 
 fun BloodType.toDisplayName(): UiText {
     return when (this) {

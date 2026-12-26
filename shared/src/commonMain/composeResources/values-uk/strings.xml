@@ -26,6 +26,16 @@
     <string name="license_number">Номер ліцензії</string>
     <string name="specialization">Спеціалізація</string>
     <string name="select_specialization">Оберіть свою спеціалізацію</string>
+    <string name="specialization_cardiology">Кардіологія</string>
+    <string name="specialization_dermatology">Дерматологія</string>
+    <string name="specialization_neurology">Неврологія</string>
+    <string name="specialization_oncology">Онкологія</string>
+    <string name="specialization_orthopedics">Ортопедія</string>
+    <string name="specialization_pediatrics">Педіатрія</string>
+    <string name="specialization_psychiatry">Психіатрія</string>
+    <string name="specialization_radiology">Радіологія</string>
+    <string name="specialization_surgery">Хірургія</string>
+    <string name="specialization_urology">Урологія</string>
     <string name="welcome_back">З поверненням,</string>
     <string name="find_doctors">Знайти лікарів</string>
     <string name="find_doctors_descr">Шукайте спеціалістів поблизу</string>
@@ -53,6 +63,9 @@
     <string name="settings">Налаштування</string>
 
     <!-- Profile Form -->
+    <string name="profile_section_personal">Особисті дані</string>
+    <string name="profile_section_contact">Контакти</string>
+    <string name="profile_section_emergency">Екстрений контакт</string>
     <string name="first_name_input">Ім'я</string>
     <string name="last_name_input">Прізвище</string>
     <string name="phone_input">Телефон</string>
@@ -80,6 +93,10 @@
     <string name="validation_error">Перевірте введені дані</string>
 
     <!-- Settings List -->
+    <string name="settings_section_profile">Профіль</string>
+    <string name="settings_section_security">Безпека</string>
+    <string name="settings_section_preferences">Налаштування застосунку</string>
+    <string name="settings_section_session">Сеанс</string>
     <string name="settings_account_header">Обліковий запис</string>
 
     <string name="settings_change_password">Змінити пароль</string>
@@ -137,6 +154,8 @@
     <string name="grant_access_descr">Надати медичний доступ? Обраний лікар зможе переглядати ваші медичні записи.</string>
     <string name="grant_access_btn">Надати</string>
     <string name="grant_access">Надати доступ</string>
+    <string name="revoke_access_descr">Відкликати медичний доступ? Цей лікар більше не зможе переглядати ваші медичні записи.</string>
+    <string name="revoke_access_btn">Відкликати</string>
     <string name="revoke_access">Відкликати доступ</string>
     <string name="open_chat_with_doctor">Відкрити чат</string>
     <string name="book_appointment">Записатися на прийом</string>

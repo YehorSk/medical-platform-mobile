@@ -26,7 +26,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yehorsk.medical_platform_mobile.core.domain.model.Clinic
-import com.yehorsk.medical_platform_mobile.core.domain.model.Doctor
+import com.yehorsk.medical_platform_mobile.core.domain.model.DoctorSummary
+import com.yehorsk.medical_platform_mobile.util.specializationDisplayName
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.arrow_forward_ios_24px
 import medicalplatformmobile.shared.generated.resources.star_rate_24px
@@ -34,7 +35,7 @@ import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun DoctorCard(
-    doctor: Doctor,
+    doctor: DoctorSummary,
     modifier: Modifier = Modifier,
     rating: Float = 4.9f,
     reviewsCount: Int = 128,
@@ -59,7 +60,7 @@ fun DoctorCard(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
-                        text = "${doctor.user!!.firstName.first()}${doctor.user.lastName.first()}",
+                        text = "${doctor.firstName.take(1)}${doctor.lastName.take(1)}",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold
@@ -73,7 +74,7 @@ fun DoctorCard(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = "${doctor.user!!.title} ${doctor.user.firstName} ${doctor.user.lastName}".trim(),
+                    text = "${doctor.title} ${doctor.firstName} ${doctor.lastName}".trim(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -81,8 +82,8 @@ fun DoctorCard(
 
                 Text(
                     text = listOfNotNull(
-                        doctor.specialization?.name,
-                        doctor.workplace?.clinic?.name
+                        doctor.specialization?.let { specializationDisplayName(it).asString() },
+                        doctor.clinicName
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

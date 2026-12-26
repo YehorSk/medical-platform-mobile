@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.auth.presentation.forgot_password.viewmodel
 
+import com.yehorsk.medical_platform_mobile.core.domain.model.UserLang
 import kotlinx.serialization.Serializable
 
 data class ForgotPasswordState(
@@ -17,6 +18,7 @@ data class ForgotPasswordForm(
     val code: String = "",
     val password: String = "",
     val passwordConfirm: String = "",
+    val lang: UserLang? = null,
 )
 
 enum class PasswordResetStep { Email, Code, Password }

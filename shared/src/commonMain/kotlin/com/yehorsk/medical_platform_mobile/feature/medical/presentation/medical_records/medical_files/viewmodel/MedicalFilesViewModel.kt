@@ -3,31 +3,31 @@ package com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.yehorsk.medical_platform_mobile.core.data.network.ConnectivityObserver
+import com.yehorsk.medical_platform_mobile.core.data.paging.pagingFlow
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
-import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
-import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
-import com.yehorsk.medical_platform_mobile.core.util.onSuccess
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentsFilter
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.PatientAttachment
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.service.MedicalRecordService
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
-@OptIn(FlowPreview::class)
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class MedicalFilesViewModel(
     private val medicalRecordService: MedicalRecordService,
     private val mainLogger: MainLogger,
@@ -37,8 +37,7 @@ class MedicalFilesViewModel(
 
     private val patientId = savedStateHandle.get<String>("patientId")?.takeIf { it.isNotBlank() }
 
-    private var hasLoadedInitialData = false
-    private var loadJob: Job? = null
+    private val reloadTrigger = MutableStateFlow(0)
 
     private val _uiState = MutableStateFlow(MedicalFilesState())
 
@@ -49,21 +48,20 @@ class MedicalFilesViewModel(
         .debounce(1.seconds)
         .onEach { getFiles() }
 
-    val uiState = _uiState
-        .onStart {
-            if (!hasLoadedInitialData) {
-                searchFlow.launchIn(viewModelScope)
-                getFiles()
-                hasLoadedInitialData = true
+    val uiState = _uiState.asStateFlow()
+
+    val files: Flow<PagingData<PatientAttachment>> = reloadTrigger
+        .flatMapLatest {
+            val filter = _uiState.value.filter
+            pagingFlow(itemId = { it.id }) { page, size ->
+                medicalRecordService.searchAttachments(filter, patientId, page, size)
+                    .onFailure { error -> mainLogger.debug("My files error: $error") }
             }
         }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000L),
-            initialValue = MedicalFilesState()
-        )
+        .cachedIn(viewModelScope)
 
     init {
+        searchFlow.launchIn(viewModelScope)
         observeConnectivity()
     }
 
@@ -126,28 +124,6 @@ class MedicalFilesViewModel(
     }
 
     private fun getFiles() {
-        loadJob?.cancel()
-        loadJob = viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-            medicalRecordService
-                .searchAttachments(
-                    filter = _uiState.value.filter,
-                    patientId = patientId,
-                    page = 0,
-                    size = MAX_ITEMS
-                )
-                .onSuccess { response ->
-                    _uiState.update { it.copy(files = response.content, isLoading = false) }
-                }
-                .onFailure { error ->
-                    mainLogger.debug("My files error: $error")
-                    _uiState.update { it.copy(isLoading = false) }
-                    SnackbarController.sendEvent(SnackbarEvent(error = error))
-                }
-        }
-    }
-
-    private companion object {
-        const val MAX_ITEMS = 200
+        reloadTrigger.update { it + 1 }
     }
 }

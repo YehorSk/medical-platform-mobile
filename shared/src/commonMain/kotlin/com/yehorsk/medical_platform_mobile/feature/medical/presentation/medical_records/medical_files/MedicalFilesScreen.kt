@@ -12,23 +12,33 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.LoadStates
+import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultFilterButton
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultEmptyState
+import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultErrorState
+import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultPagingFooter
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.NoConnectionBanner
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
 import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
+import com.yehorsk.medical_platform_mobile.core.util.toUiText
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentKind
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentStatus
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordType
@@ -39,6 +49,7 @@ import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.medical_files.viewmodel.MedicalFilesState
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.medical_files.viewmodel.MedicalFilesViewModel
 import com.yehorsk.theme.AppTheme
+import kotlinx.coroutines.flow.MutableStateFlow
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.my_files
 import medicalplatformmobile.shared.generated.resources.my_files_empty
@@ -59,11 +70,13 @@ fun MedicalFilesScreen(
     onOpenFile: (PatientAttachment) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val files = viewModel.files.collectAsLazyPagingItems()
 
     MedicalFilesScreenRoot(
         modifier = modifier,
         title = title,
         state = state,
+        files = files,
         onAction = { action ->
             when (action) {
                 MedicalFilesAction.OnGoBackClicked -> onGoBackClicked()
@@ -83,9 +96,11 @@ fun MedicalFilesScreenRoot(
     modifier: Modifier = Modifier,
     title: String,
     state: MedicalFilesState,
+    files: LazyPagingItems<PatientAttachment>,
     onAction: (MedicalFilesAction) -> Unit
 ) {
     val large = currentWindowLayout().isExpanded
+    val refreshState = files.loadState.refresh
 
     Column(modifier = modifier.fillMaxSize()) {
         AppTopBar(
@@ -119,7 +134,11 @@ fun MedicalFilesScreenRoot(
         }
         Box(modifier = Modifier.fillMaxSize()) {
             when {
-                !state.isLoading && state.files.isEmpty() -> DefaultEmptyState(
+                refreshState is LoadState.Error -> DefaultErrorState(
+                    text = refreshState.error.toUiText().asString(),
+                    onRetry = files::retry
+                )
+                refreshState is LoadState.NotLoading && files.itemCount == 0 -> DefaultEmptyState(
                     stringResource(
                         if (state.isFiltering) UiRes.string.my_files_no_results
                         else UiRes.string.my_files_empty
@@ -136,15 +155,28 @@ fun MedicalFilesScreenRoot(
                     verticalArrangement = Arrangement.spacedBy(if (large) 20.dp else 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(if (large) 20.dp else 10.dp)
                 ) {
-                    items(state.files, key = { it.id }) { file ->
-                        MedicalFileCard(
-                            file = file,
-                            onClick = { onAction(MedicalFilesAction.OnFileClicked(file)) }
-                        )
+                    items(
+                        count = files.itemCount,
+                        key = files.itemKey { it.id }
+                    ) { index ->
+                        files[index]?.let { file ->
+                            MedicalFileCard(
+                                file = file,
+                                onClick = { onAction(MedicalFilesAction.OnFileClicked(file)) }
+                            )
+                        }
+                    }
+                    if (files.loadState.append !is LoadState.NotLoading) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            DefaultPagingFooter(
+                                loadState = files.loadState.append,
+                                onRetry = files::retry
+                            )
+                        }
                     }
                 }
             }
-            if (state.isLoading) {
+            if (refreshState is LoadState.Loading) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -175,11 +207,11 @@ fun MedicalFilesScreenRoot(
 @Preview
 @Composable
 private fun MedicalFilesScreenPreview() {
-    AppTheme {
-        MedicalFilesScreenRoot(
-            title = stringResource(UiRes.string.my_files),
-            state = MedicalFilesState(
-                files = listOf(
+    val idle = LoadState.NotLoading(endOfPaginationReached = true)
+    val files = remember {
+        MutableStateFlow(
+            PagingData.from(
+                data = listOf(
                     PatientAttachment(
                         id = "1",
                         originalFilename = "blood_test.pdf",
@@ -210,8 +242,16 @@ private fun MedicalFilesScreenPreview() {
                         doctorId = "d2",
                         doctorName = "John Smith"
                     )
-                )
-            ),
+                ),
+                sourceLoadStates = LoadStates(refresh = idle, prepend = idle, append = idle)
+            )
+        )
+    }
+    AppTheme {
+        MedicalFilesScreenRoot(
+            title = stringResource(UiRes.string.my_files),
+            state = MedicalFilesState(),
+            files = files.collectAsLazyPagingItems(),
             onAction = {}
         )
     }

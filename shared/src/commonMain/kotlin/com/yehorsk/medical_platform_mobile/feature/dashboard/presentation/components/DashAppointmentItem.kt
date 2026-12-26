@@ -26,6 +26,7 @@ import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Appointment
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentDoctor
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentStatus
+import com.yehorsk.medical_platform_mobile.util.specializationDisplayName
 import com.yehorsk.theme.AppTheme
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -61,7 +62,7 @@ fun DashAppointmentItem(
             )
             if (!isDoctor) {
                 Text(
-                    text = appointment.doctor?.specialization.orEmpty(),
+                    text = appointment.doctor?.let { specializationDisplayName(it.specialization).asString() }.orEmpty(),
                     fontSize = 14.sp,
                     color = Color(0xFF717182),
                     maxLines = 1,

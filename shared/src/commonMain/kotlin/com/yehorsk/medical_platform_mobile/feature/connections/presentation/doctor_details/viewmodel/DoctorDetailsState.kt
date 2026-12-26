@@ -11,5 +11,6 @@ data class DoctorDetailsState(
     val patientAccess: PatientHasDoctor? = null,
     val conversationId: String? = null,
     val isConnected: Boolean = true,
-    val showGrantConfirmation: Boolean = false
+    val showGrantConfirmation: Boolean = false,
+    val showRevokeConfirmation: Boolean = false
 )

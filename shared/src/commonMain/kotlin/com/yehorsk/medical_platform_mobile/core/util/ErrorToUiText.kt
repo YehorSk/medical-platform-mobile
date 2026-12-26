@@ -33,3 +33,6 @@ fun DataError.toUiText(): UiText {
     }
     return UiText.Resource(resource)
 }
+
+fun Throwable.toUiText(): UiText =
+    ((this as? DataErrorException)?.error ?: DataError.Remote.Status.UNKNOWN).toUiText()

@@ -25,6 +25,7 @@ import com.yehorsk.medical_platform_mobile.core.domain.model.Specialization
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultFilterChipRow
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.find_doctor.viewmodel.FindDoctorState
+import com.yehorsk.medical_platform_mobile.util.specializationDisplayName
 import com.yehorsk.theme.AppTheme
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.apply_filters
@@ -103,7 +104,7 @@ fun DoctorFilterBottomSheetContent(
                 DefaultFilterChipRow(
                     items = state.specializations,
                     isSelected = { spec -> state.filterDraft.specializations.any { it.id == spec.id } },
-                    label = { it.name },
+                    label = { specializationDisplayName(it.name).asString() },
                     onItemClick = { onSpecializationClicked(it) }
                 )
                 Spacer(modifier = Modifier.height(8.dp))

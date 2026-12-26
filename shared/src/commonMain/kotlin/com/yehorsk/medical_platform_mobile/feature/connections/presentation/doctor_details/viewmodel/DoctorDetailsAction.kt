@@ -18,6 +18,10 @@ sealed interface DoctorDetailsAction {
 
     data object HideConfirmationDialog: DoctorDetailsAction
 
+    data object ShowRevokeConfirmationDialog: DoctorDetailsAction
+
+    data object HideRevokeConfirmationDialog: DoctorDetailsAction
+
 
 
 }

@@ -3,6 +3,9 @@ package com.yehorsk.medical_platform_mobile.feature.auth.data
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.ApiResponseDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.ApiResponseWithData
 import com.yehorsk.medical_platform_mobile.core.domain.model.User
+import com.yehorsk.medical_platform_mobile.core.domain.model.UserLang
+import com.yehorsk.medical_platform_mobile.core.domain.repository.SettingsStorage
+import com.yehorsk.medical_platform_mobile.core.ui.locale.toUserLang
 import com.yehorsk.medical_platform_mobile.core.data.network.get
 import com.yehorsk.medical_platform_mobile.core.data.network.post
 import com.yehorsk.medical_platform_mobile.core.util.DataError
@@ -22,9 +25,11 @@ import com.yehorsk.medical_platform_mobile.feature.auth.presentation.register.vi
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.auth.authProvider
 import io.ktor.client.plugins.auth.providers.BearerAuthProvider
+import kotlinx.coroutines.flow.first
 
 class AuthServiceImpl(
-    private val httpClient: HttpClient
+    private val httpClient: HttpClient,
+    private val settingsStorage: SettingsStorage
 ): AuthService {
 
     override suspend fun login(form: LoginForm): Result<ApiResponseWithData<AuthData>, DataError.Remote> {
@@ -93,36 +98,39 @@ class AuthServiceImpl(
     override suspend fun forgotPassword(form: ForgotPasswordForm): Result<ApiResponseDto, DataError.Remote> {
         return httpClient.post<ForgotPasswordForm, ApiResponseDto>(
             route = "/auth/forgot-password",
-            body = form
+            body = form.copy(lang = currentLang())
         )
     }
 
     override suspend fun verifyResetCode(form: ForgotPasswordForm): Result<ApiResponseDto, DataError.Remote> {
         return httpClient.post<ForgotPasswordForm, ApiResponseDto>(
             route = "/auth/verify-reset-code",
-            body = form
+            body = form.copy(lang = currentLang())
         )
     }
 
     override suspend fun resetPassword(form: ForgotPasswordForm): Result<ApiResponseDto, DataError.Remote> {
         return httpClient.post<ForgotPasswordForm, ApiResponseDto>(
             route = "/auth/reset-password",
-            body = form
+            body = form.copy(lang = currentLang())
         )
     }
 
     override suspend fun verifyUsersEmail(token: String): Result<ApiResponseDto, DataError.Remote> {
         return httpClient.post(
             route = "/auth/verify",
-            body = mapOf("token" to token)
+            body = mapOf("token" to token, "lang" to currentLang().name)
         )
     }
 
     override suspend fun resendEmailVerification(email: String): Result<ApiResponseDto, DataError.Remote> {
         return httpClient.post(
             route = "/auth/resend",
-            body = mapOf("email" to email)
+            body = mapOf("email" to email, "lang" to currentLang().name)
         )
     }
+
+    private suspend fun currentLang(): UserLang =
+        settingsStorage.observeLanguage().first().toUserLang()
 
 }

@@ -2,33 +2,37 @@ package com.yehorsk.medical_platform_mobile.feature.connections.presentation.fin
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.yehorsk.medical_platform_mobile.core.data.network.ConnectivityObserver
+import com.yehorsk.medical_platform_mobile.core.data.paging.pagingFlow
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
+import com.yehorsk.medical_platform_mobile.core.domain.model.DoctorSummary
 import com.yehorsk.medical_platform_mobile.core.domain.service.DoctorService
 import com.yehorsk.medical_platform_mobile.core.domain.service.SpecializationService
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
 import com.yehorsk.medical_platform_mobile.core.util.onSuccess
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
-private const val DOCTORS_PAGE_SIZE = 100
+private const val DOCTORS_PAGE_SIZE = 20
 
-@OptIn(FlowPreview::class)
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class FindDoctorViewModel(
     showMyDoctors: Boolean,
     private val specializationService: SpecializationService,
@@ -37,8 +41,7 @@ class FindDoctorViewModel(
     private val connectivityObserver: ConnectivityObserver
 ): ViewModel() {
 
-    private var hasLoadedInitialData = false
-    private var doctorsJob: Job? = null
+    private val reloadTrigger = MutableStateFlow(0)
 
     private val _uiState = MutableStateFlow(
         FindDoctorState(form = GetDoctorsWithFilter(showMyDoctors = showMyDoctors))
@@ -53,23 +56,21 @@ class FindDoctorViewModel(
             getAllDoctors()
         }
 
-    val uiState = _uiState
-        .onStart {
-            if(!hasLoadedInitialData){
-                searchFlow.launchIn(viewModelScope)
-                getAllSpecializations()
-                mainLogger.debug("Get Doctors: start")
-                getAllDoctors()
-                hasLoadedInitialData = true
+    val uiState = _uiState.asStateFlow()
+
+    val doctors: Flow<PagingData<DoctorSummary>> = reloadTrigger
+        .flatMapLatest {
+            val form = _uiState.value.form
+            pagingFlow(itemId = { it.id }, pageSize = DOCTORS_PAGE_SIZE) { page, size ->
+                doctorService.getDoctors(form, page, size)
+                    .onFailure { error -> mainLogger.debug("Doctors error: $error") }
             }
         }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000L),
-            initialValue = _uiState.value
-        )
+        .cachedIn(viewModelScope)
 
     init {
+        searchFlow.launchIn(viewModelScope)
+        getAllSpecializations()
         observeConnectivity()
     }
 
@@ -159,33 +160,8 @@ class FindDoctorViewModel(
         }
     }
 
-    private fun getAllDoctors(){
-        // Cancel the previous request so a stale response can't overwrite newer results
-        doctorsJob?.cancel()
-        doctorsJob = viewModelScope.launch {
-            _uiState.update {
-                it.copy( isLoadingDoctors = true )
-            }
-            doctorService
-                .getDoctors(
-                    request = _uiState.value.form,
-                    page = 0,
-                    size = DOCTORS_PAGE_SIZE
-                )
-                .onSuccess { response ->
-                    _uiState.update {
-                        it.copy(
-                            doctors = response.content,
-                            isLoadingDoctors = false
-                        )
-                    }
-                    mainLogger.debug("Doctors response: $response")
-                }
-                .onFailure { dataErrorRemote ->
-                    _uiState.update { it.copy(isLoadingDoctors = false) }
-                    SnackbarController.sendEvent(SnackbarEvent(error = dataErrorRemote))
-                }
-        }
+    private fun getAllDoctors() {
+        reloadTrigger.update { it + 1 }
     }
 
 }

@@ -141,7 +141,7 @@ suspend inline fun <reified T> responseToResult(response: HttpResponse): Result<
             Result.Failure(
                 when (error?.errorCode) {
                     "EXPIRED_RESET_CODE" -> DataError.Remote.Status.RESET_CODE_EXPIRED
-                    "INVALID_SCHEDULE" -> error.message
+                    "INVALID_SCHEDULE", "WEAK_PASSWORD" -> error.message
                         ?.let { DataError.Remote.ServerMessage(it) }
                         ?: DataError.Remote.Status.BAD_REQUEST
                     else -> DataError.Remote.Status.BAD_REQUEST

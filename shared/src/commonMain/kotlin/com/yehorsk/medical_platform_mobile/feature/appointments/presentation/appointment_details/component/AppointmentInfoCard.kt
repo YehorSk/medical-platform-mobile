@@ -29,6 +29,7 @@ import kotlin.time.Clock
 import medicalplatformmobile.shared.generated.resources.date
 import medicalplatformmobile.shared.generated.resources.time
 import com.yehorsk.medical_platform_mobile.util.label
+import com.yehorsk.medical_platform_mobile.util.specializationDisplayName
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -85,7 +86,7 @@ fun AppointmentInfoCard(
                 Column {
                     if(appointment.doctor != null){
                         Text(
-                            text = appointment.doctor.specialization,
+                            text = specializationDisplayName(appointment.doctor.specialization).asString(),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = Color.White

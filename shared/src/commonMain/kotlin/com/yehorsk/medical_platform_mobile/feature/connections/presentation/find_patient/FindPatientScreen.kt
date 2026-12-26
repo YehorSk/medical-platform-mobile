@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -22,12 +22,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultFilterButton
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultEmptyState
+import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultErrorState
+import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultPagingFooter
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.NoConnectionBanner
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
 import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
+import com.yehorsk.medical_platform_mobile.core.util.toUiText
+import com.yehorsk.medical_platform_mobile.feature.connections.domain.models.response.MyPatientSummary
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.find_patient.component.PatientCard
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.find_patient.component.PatientFilterBottomSheet
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.find_patient.viewmodel.FindPatientAction
@@ -51,10 +59,12 @@ fun FindPatientScreen(
     onPatientClicked: (String) -> Unit
 ){
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val patients = viewModel.patients.collectAsLazyPagingItems()
 
     FindPatientScreenRoot(
         modifier = modifier,
         state = state,
+        patients = patients,
         goBack = goBack,
         onAction = { action ->
             when(action){
@@ -69,10 +79,12 @@ fun FindPatientScreen(
 fun FindPatientScreenRoot(
     modifier: Modifier = Modifier,
     state: FindPatientState,
+    patients: LazyPagingItems<MyPatientSummary>,
     onAction: (FindPatientAction) -> Unit,
     goBack: () -> Unit
 ){
     val large = currentWindowLayout().isExpanded
+    val refreshState = patients.loadState.refresh
 
     Column(modifier = modifier.fillMaxSize()) {
         AppTopBar(
@@ -106,7 +118,11 @@ fun FindPatientScreenRoot(
         }
         Box(modifier = Modifier.fillMaxSize()) {
             when {
-                !state.isLoading && state.patients.isEmpty() -> DefaultEmptyState(
+                refreshState is LoadState.Error -> DefaultErrorState(
+                    text = refreshState.error.toUiText().asString(),
+                    onRetry = patients::retry
+                )
+                refreshState is LoadState.NotLoading && patients.itemCount == 0 -> DefaultEmptyState(
                     stringResource(
                         if (state.isFiltering) UiRes.string.my_patients_no_results
                         else UiRes.string.my_patients_empty
@@ -123,15 +139,28 @@ fun FindPatientScreenRoot(
                     verticalArrangement = Arrangement.spacedBy(if (large) 20.dp else 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(if (large) 20.dp else 10.dp)
                 ) {
-                    items(state.patients, key = { it.relationId }) { patient ->
-                        PatientCard(
-                            patient = patient,
-                            onClick = { onAction(FindPatientAction.OnPatientClicked(patient.patientId)) }
-                        )
+                    items(
+                        count = patients.itemCount,
+                        key = patients.itemKey { it.relationId }
+                    ) { index ->
+                        patients[index]?.let { patient ->
+                            PatientCard(
+                                patient = patient,
+                                onClick = { onAction(FindPatientAction.OnPatientClicked(patient.patientId)) }
+                            )
+                        }
+                    }
+                    if (patients.loadState.append !is LoadState.NotLoading) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            DefaultPagingFooter(
+                                loadState = patients.loadState.append,
+                                onRetry = patients::retry
+                            )
+                        }
                     }
                 }
             }
-            if (state.isLoading) {
+            if (refreshState is LoadState.Loading) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()

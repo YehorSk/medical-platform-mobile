@@ -94,18 +94,10 @@ class SettingsViewModel(
             .onEach { authData ->
                 authData?.user?.let { user ->
                     _uiState.update {
-                        it.copy(
+                        if (it.user == user) it
+                        else it.copy(
                             user = user,
-                            form = ProfileForm(
-                                firstName = user.firstName,
-                                lastName = user.lastName,
-                                email = user.email,
-                                phone = user.phone,
-                                title = user.title,
-                                address = user.address,
-                                emergencyContactName = user.emergencyContactName,
-                                emergencyContactPhone = user.emergencyContactPhone,
-                            )
+                            form = user.toProfileForm()
                         )
                     }
                 }

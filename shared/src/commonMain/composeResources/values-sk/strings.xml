@@ -26,6 +26,16 @@
     <string name="license_number">Číslo licencie</string>
     <string name="specialization">Špecializácia</string>
     <string name="select_specialization">Vyberte svoju špecializáciu</string>
+    <string name="specialization_cardiology">Kardiológia</string>
+    <string name="specialization_dermatology">Dermatológia</string>
+    <string name="specialization_neurology">Neurológia</string>
+    <string name="specialization_oncology">Onkológia</string>
+    <string name="specialization_orthopedics">Ortopédia</string>
+    <string name="specialization_pediatrics">Pediatria</string>
+    <string name="specialization_psychiatry">Psychiatria</string>
+    <string name="specialization_radiology">Rádiológia</string>
+    <string name="specialization_surgery">Chirurgia</string>
+    <string name="specialization_urology">Urológia</string>
     <string name="welcome_back">Vitajte späť,</string>
     <string name="find_doctors">Nájsť lekárov</string>
     <string name="find_doctors_descr">Vyhľadajte špecialistov vo vašom okolí</string>
@@ -53,6 +63,9 @@
     <string name="settings">Nastavenia</string>
 
     <!-- Profile Form -->
+    <string name="profile_section_personal">Osobné údaje</string>
+    <string name="profile_section_contact">Kontakt</string>
+    <string name="profile_section_emergency">Núdzový kontakt</string>
     <string name="first_name_input">Meno</string>
     <string name="last_name_input">Priezvisko</string>
     <string name="phone_input">Telefón</string>
@@ -80,6 +93,10 @@
     <string name="validation_error">Skontrolujte zadané údaje</string>
 
     <!-- Settings List -->
+    <string name="settings_section_profile">Profil</string>
+    <string name="settings_section_security">Zabezpečenie</string>
+    <string name="settings_section_preferences">Predvoľby</string>
+    <string name="settings_section_session">Relácia</string>
     <string name="settings_account_header">Účet</string>
 
     <string name="settings_change_password">Zmeniť heslo</string>
@@ -137,6 +154,8 @@
     <string name="grant_access_descr">Udeliť prístup k zdravotným údajom? Vybraný lekár bude môcť zobraziť vaše zdravotné záznamy.</string>
     <string name="grant_access_btn">Udeliť</string>
     <string name="grant_access">Udeliť prístup</string>
+    <string name="revoke_access_descr">Odobrať prístup k zdravotným údajom? Tento lekár už nebude môcť zobraziť vaše zdravotné záznamy.</string>
+    <string name="revoke_access_btn">Odobrať</string>
     <string name="revoke_access">Odobrať prístup</string>
     <string name="open_chat_with_doctor">Otvoriť chat</string>
     <string name="book_appointment">Rezervovať termín</string>

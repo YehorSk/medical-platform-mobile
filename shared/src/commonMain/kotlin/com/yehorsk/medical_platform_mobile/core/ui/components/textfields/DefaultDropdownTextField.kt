@@ -40,7 +40,7 @@ fun <T> DefaultDropdownTextField(
     leadingIcon: Painter? = null,
     leadingIconDescr: String = "",
     options: List<T>,
-    optionText: (T) -> String,
+    optionText: @Composable (T) -> String,
     onOptionSelected: (T) -> Unit,
     error: String = ""
 ) {
@@ -60,7 +60,7 @@ fun <T> DefaultDropdownTextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .menuAnchor(MenuAnchorType.PrimaryNotEditable, true),
-            value = value?.let(optionText) ?: "",
+            value = value?.let { optionText(it) } ?: "",
             onValueChange = {},
             readOnly = true,
             leadingIcon = leadingIcon?.let { painter ->

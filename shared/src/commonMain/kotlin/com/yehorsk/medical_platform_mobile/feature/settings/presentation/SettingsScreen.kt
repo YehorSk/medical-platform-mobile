@@ -1,20 +1,31 @@
 package com.yehorsk.medical_platform_mobile.feature.settings.presentation
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
+import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
+import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.DestructiveConfirmationDialog
 import com.yehorsk.medical_platform_mobile.core.util.ObserveAsEvents
-import com.yehorsk.medical_platform_mobile.feature.settings.presentation.component.SettingsListItem
-import com.yehorsk.medical_platform_mobile.feature.settings.presentation.viewmodel.SettingsAction
+import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.component.SettingsMainHeader
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.component.SettingsMenuItem
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.component.SettingsMenuSection
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.component.SettingsSection
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.viewmodel.SettingsAction
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.viewmodel.SettingsScreenEvent
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.viewmodel.SettingsState
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.viewmodel.SettingsViewModel
@@ -24,13 +35,23 @@ import medicalplatformmobile.shared.generated.resources.account_activity
 import medicalplatformmobile.shared.generated.resources.cancel_btn
 import medicalplatformmobile.shared.generated.resources.do_you_want_to_logout
 import medicalplatformmobile.shared.generated.resources.do_you_want_to_logout_desc
+import medicalplatformmobile.shared.generated.resources.history_24px
+import medicalplatformmobile.shared.generated.resources.language
+import medicalplatformmobile.shared.generated.resources.language_24px
+import medicalplatformmobile.shared.generated.resources.lock_24px
 import medicalplatformmobile.shared.generated.resources.logout
+import medicalplatformmobile.shared.generated.resources.logout_24px
 import medicalplatformmobile.shared.generated.resources.my_schedule
+import medicalplatformmobile.shared.generated.resources.person_24px
+import medicalplatformmobile.shared.generated.resources.schedule_24px
 import medicalplatformmobile.shared.generated.resources.settings_account_header
 import medicalplatformmobile.shared.generated.resources.settings_change_password
+import medicalplatformmobile.shared.generated.resources.settings_section_preferences
+import medicalplatformmobile.shared.generated.resources.settings_section_profile
+import medicalplatformmobile.shared.generated.resources.settings_section_security
+import medicalplatformmobile.shared.generated.resources.settings_section_session
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import medicalplatformmobile.shared.generated.resources.language
 
 @Composable
 fun SettingsScreen(
@@ -84,9 +105,7 @@ fun SettingsScreenRoot(
     onAction: (SettingsAction) -> Unit
 ){
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+        modifier = modifier.fillMaxSize()
     ) {
         state.user?.let {
             SettingsMainHeader(
@@ -124,47 +143,59 @@ fun SettingsList(
     userRole: UserRole,
     onAction: (SettingsAction) -> Unit
 ) {
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
+    val large = currentWindowLayout().isExpanded
+    val sections = remember(userRole) { settingsSections(userRole) }
+
+    Box(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.TopCenter
     ) {
-        item {
-            SettingsListItem(
-                text = stringResource(UiRes.string.settings_account_header),
-                onClick = { onAction(SettingsAction.GoToProfileScreen) }
-            )
-        }
-        item {
-            SettingsListItem(
-                text = stringResource(UiRes.string.settings_change_password),
-                onClick = { onAction(SettingsAction.GoToUpdatePwdScreen) }
-            )
-        }
-        item {
-            SettingsListItem(
-                text = stringResource(UiRes.string.account_activity),
-                onClick = { onAction(SettingsAction.GoToAccountActivityClicked) }
-            )
-        }
-        item {
-            SettingsListItem(
-                text = stringResource(UiRes.string.language),
-                onClick = { onAction(SettingsAction.GoToLanguageClicked) }
-            )
-        }
-        if(userRole == UserRole.DOCTOR){
-            item {
-                SettingsListItem(
-                    text = stringResource(UiRes.string.my_schedule),
-                    onClick = { onAction(SettingsAction.GoToMyScheduleClicked) }
+        LazyVerticalStaggeredGrid(
+            columns = StaggeredGridCells.Fixed(if (large) 2 else 1),
+            modifier = Modifier
+                .widthIn(max = 1000.dp)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(if (large) 24.dp else 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(20.dp),
+            verticalItemSpacing = 20.dp
+        ) {
+            items(sections, key = { it.title.key }) { section ->
+                SettingsSection(
+                    section = section,
+                    onAction = onAction
                 )
             }
         }
-        item {
-            SettingsListItem(
-                text = stringResource(UiRes.string.logout),
-                onClick = { onAction(SettingsAction.ShowLogoutConfirmationDialog) }
-            )
-        }
     }
 }
+
+private fun settingsSections(role: UserRole): List<SettingsMenuSection> = listOf(
+    SettingsMenuSection(
+        title = UiRes.string.settings_section_profile,
+        items = buildList {
+            add(SettingsMenuItem(UiRes.string.settings_account_header, UiRes.drawable.person_24px, SettingsAction.GoToProfileScreen))
+            if (role == UserRole.DOCTOR) {
+                add(SettingsMenuItem(UiRes.string.my_schedule, UiRes.drawable.schedule_24px, SettingsAction.GoToMyScheduleClicked))
+            }
+        }
+    ),
+    SettingsMenuSection(
+        title = UiRes.string.settings_section_security,
+        items = listOf(
+            SettingsMenuItem(UiRes.string.settings_change_password, UiRes.drawable.lock_24px, SettingsAction.GoToUpdatePwdScreen),
+            SettingsMenuItem(UiRes.string.account_activity, UiRes.drawable.history_24px, SettingsAction.GoToAccountActivityClicked)
+        )
+    ),
+    SettingsMenuSection(
+        title = UiRes.string.settings_section_preferences,
+        items = listOf(
+            SettingsMenuItem(UiRes.string.language, UiRes.drawable.language_24px, SettingsAction.GoToLanguageClicked)
+        )
+    ),
+    SettingsMenuSection(
+        title = UiRes.string.settings_section_session,
+        items = listOf(
+            SettingsMenuItem(UiRes.string.logout, UiRes.drawable.logout_24px, SettingsAction.ShowLogoutConfirmationDialog, isDestructive = true)
+        )
+    )
+)
