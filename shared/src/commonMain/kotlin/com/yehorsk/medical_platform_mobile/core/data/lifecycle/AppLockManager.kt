@@ -2,10 +2,9 @@ package com.yehorsk.medical_platform_mobile.core.data.lifecycle
 
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -16,10 +15,8 @@ class AppLockManager(
     applicationScope: CoroutineScope
 ) {
 
-    private val isUnlocked = MutableStateFlow(false)
-
-    private val _lockEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    val lockEvents: Flow<Unit> = _lockEvents.asSharedFlow()
+    private val _isUnlocked = MutableStateFlow(false)
+    val isUnlocked: StateFlow<Boolean> = _isUnlocked.asStateFlow()
 
     private var backgroundedAt: Long? = null
 
@@ -34,13 +31,8 @@ class AppLockManager(
                     }
                     val since = backgroundedAt
                     backgroundedAt = null
-                    if (
-                        isUnlocked.value &&
-                        since != null &&
-                        elapsedRealtimeMillis() - since >= RELOCK_AFTER_MS
-                    ) {
-                        isUnlocked.value = false
-                        _lockEvents.emit(Unit)
+                    if (since != null && elapsedRealtimeMillis() - since >= RELOCK_AFTER_MS) {
+                        _isUnlocked.value = false
                     }
                 }
         }
@@ -50,15 +42,15 @@ class AppLockManager(
                 .map { it != null }
                 .distinctUntilChanged()
                 .collect { hasSession ->
-                    if (!hasSession) {
-                        isUnlocked.value = false
+                    if (hasSession) {
+                        _isUnlocked.value = false
                     }
                 }
         }
     }
 
     fun markUnlocked() {
-        isUnlocked.value = true
+        _isUnlocked.value = true
     }
 
     private companion object {

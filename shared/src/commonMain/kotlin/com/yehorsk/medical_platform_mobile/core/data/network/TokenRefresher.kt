@@ -11,9 +11,11 @@ import com.yehorsk.medical_platform_mobile.feature.auth.data.dto.AuthDataDto
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.auth.providers.BearerTokens
 import io.ktor.client.request.HttpRequestBuilder
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 sealed interface RefreshResult {
     data class Refreshed(val tokens: BearerTokens) : RefreshResult
@@ -35,15 +37,23 @@ class TokenRefresher(
         staleAccessToken: String?,
         markRequest: HttpRequestBuilder.() -> Unit = {}
     ): RefreshResult = mutex.withLock {
+        withContext(NonCancellable) { refreshSession(client, staleAccessToken, markRequest) }
+    }
+
+    private suspend fun refreshSession(
+        client: HttpClient,
+        staleAccessToken: String?,
+        markRequest: HttpRequestBuilder.() -> Unit
+    ): RefreshResult {
         val authInfo = sessionStorage.observeAuthData().firstOrNull()
         if (authInfo == null || authInfo.refreshToken.isBlank()) {
             sessionStorage.clearAuthData()
-            return@withLock RefreshResult.LoggedOut
+            return RefreshResult.LoggedOut
         }
 
         if (staleAccessToken != null && authInfo.accessToken != staleAccessToken) {
             lastRefreshFailed = false
-            return@withLock RefreshResult.Refreshed(
+            return RefreshResult.Refreshed(
                 BearerTokens(authInfo.accessToken, authInfo.refreshToken)
             )
         }
@@ -54,7 +64,11 @@ class TokenRefresher(
             builder = { markRequest() }
         )
 
-        when (result) {
+        if (sessionStorage.getRefreshToken() != authInfo.refreshToken) {
+            return RefreshResult.LoggedOut
+        }
+
+        return when (result) {
             is Result.Success -> {
                 lastRefreshFailed = false
                 sessionStorage.setAuthData(result.data.data)

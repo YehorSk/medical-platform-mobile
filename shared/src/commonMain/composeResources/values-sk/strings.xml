@@ -273,7 +273,7 @@
 
     <!-- PIN SCREEN -->
 
-    <string name="error_pin_invalid">PIN musí obsahovať 4 až 6 číslic</string>
+    <string name="error_pin_invalid">PIN musí obsahovať 6 číslic</string>
     <string name="pin_session_check_failed">Vašu reláciu sa nepodarilo overiť</string>
     <string name="try_again">Skúsiť znova</string>
     <string name="error_pin_weak">Tento PIN sa dá príliš ľahko uhádnuť. Vyhnite sa opakovaným alebo po sebe idúcim čísliciam</string>
@@ -284,10 +284,8 @@
     <string name="error_pin_verification_failed">PIN sa nepodarilo overiť. Skúste to znova</string>
 
     <string name="pin_input">PIN</string>
-    <string name="pin_input_placeholder">Zadajte svoj PIN</string>
 
     <string name="pin_confirm_input">Potvrďte PIN</string>
-    <string name="pin_confirm_input_placeholder">Zadajte svoj PIN znova</string>
 
     <string name="pin_create_title">Vytvorte PIN</string>
     <string name="pin_confirm_title">Potvrďte PIN</string>
@@ -393,6 +391,7 @@
     <string name="export_status_pending">Čaká</string>
     <string name="export_status_ready">Pripravený</string>
     <string name="export_status_failed">Zlyhal</string>
+    <string name="export_status_expired">Vypršaný</string>
     <string name="export_completed_at">Dokončené: %1$s</string>
     <string name="export_expires_at">Platnosť do: %1$s</string>
     <string name="export_size">Veľkosť: %1$s</string>

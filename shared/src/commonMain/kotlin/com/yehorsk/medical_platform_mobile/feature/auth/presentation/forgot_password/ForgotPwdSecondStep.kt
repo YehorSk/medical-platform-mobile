@@ -13,10 +13,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
+import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultOtpField
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.otp_input_placeholder
 import medicalplatformmobile.shared.generated.resources.otp_verify_btn
@@ -33,12 +32,10 @@ fun ForgotPwdSecondStep(
         modifier = Modifier
             .fillMaxSize()
     ) {
-        DefaultTextField(
+        DefaultOtpField(
             value = code,
             header = stringResource(UiRes.string.otp_input_placeholder),
-            placeholder = stringResource(UiRes.string.otp_input_placeholder),
-            onValueChange = { onCodeChanged(it) },
-            keyboardType = KeyboardType.Number
+            onValueChange = onCodeChanged
         )
         Spacer(modifier = Modifier.height(24.dp))
         Button(

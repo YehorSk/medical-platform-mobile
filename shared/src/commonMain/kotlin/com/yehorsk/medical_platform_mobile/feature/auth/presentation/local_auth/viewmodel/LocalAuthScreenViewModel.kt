@@ -78,10 +78,8 @@ class LocalAuthScreenViewModel(
         _uiState.update {
             it.copy(
                 isFormValid = when(it.localAuthType){
-                    LocalAuthType.CREATE_PIN -> isPinValid(it.pinCode)
-                    LocalAuthType.CONFIRM_PIN ->
-                        isPinValid(it.pinCodeConfirm) &&
-                                it.pinCode == it.pinCodeConfirm
+                    LocalAuthType.CREATE_PIN -> isNewPinValid(it.pinCode)
+                    LocalAuthType.CONFIRM_PIN -> isNewPinValid(it.pinCodeConfirm)
                     LocalAuthType.ENTER_PIN -> isPinValid(it.pinCode)
                     null -> false
                 }
@@ -202,7 +200,7 @@ class LocalAuthScreenViewModel(
             // Still checking whether a PIN exists: nothing to submit yet
             null -> return
             LocalAuthType.CREATE_PIN -> {
-                if (!isPinValid(_uiState.value.pinCode)) {
+                if (!isNewPinValid(_uiState.value.pinCode)) {
                     _uiState.update {
                         it.copy(
                             error = UiText.Resource(UiRes.string.error_pin_invalid)
@@ -234,6 +232,10 @@ class LocalAuthScreenViewModel(
                 if (_uiState.value.pinCode != _uiState.value.pinCodeConfirm) {
                     _uiState.update {
                         it.copy(
+                            localAuthType = LocalAuthType.CREATE_PIN,
+                            pinCode = "",
+                            pinCodeConfirm = "",
+                            isFormValid = false,
                             error = UiText.Resource(UiRes.string.error_pin_mismatch)
                         )
                     }
@@ -282,6 +284,8 @@ class LocalAuthScreenViewModel(
                     } else {
                         _uiState.update {
                             it.copy(
+                                pinCode = "",
+                                isFormValid = false,
                                 error = UiText.Resource(UiRes.string.error_pin_incorrect)
                             )
                         }
@@ -306,6 +310,11 @@ class LocalAuthScreenViewModel(
         eventChannel.send(event)
     }
 
+    private fun isNewPinValid(pin: String): Boolean {
+        return pin.length == NEW_PIN_LENGTH &&
+                pin.all(Char::isDigit)
+    }
+
     private fun isPinValid(pin: String): Boolean {
         return pin.length in 4..6 &&
                 pin.all(Char::isDigit)
@@ -321,6 +330,7 @@ class LocalAuthScreenViewModel(
 
     private companion object {
         const val MAX_PIN_ATTEMPTS = 5
+        const val NEW_PIN_LENGTH = 6
     }
 
 }

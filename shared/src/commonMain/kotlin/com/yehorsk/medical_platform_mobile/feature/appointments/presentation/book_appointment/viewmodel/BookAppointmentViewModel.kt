@@ -222,7 +222,7 @@ class BookAppointmentViewModel(
 
             appointmentService
                 .createAppointment(CreateAppointmentRequestDto(
-                    doctorId = uiState.value.form.doctorId!!,
+                    doctorId = doctorId,
                     appointmentId = uiState.value.form.appointmentId,
                     date = uiState.value.form.selectedDate,
                     time = uiState.value.form.selectedTime!!,

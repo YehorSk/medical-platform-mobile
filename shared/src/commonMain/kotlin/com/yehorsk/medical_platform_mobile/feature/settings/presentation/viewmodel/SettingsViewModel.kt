@@ -211,14 +211,13 @@ class SettingsViewModel(
 
     private fun saveData() {
         viewModelScope.launch {
-            val current = sessionStorage.observeAuthData().firstOrNull()
             _uiState.update { it.copy(
                 isLoading = true
             ) }
             settingsService
                 .updateUserData(_uiState.value.form)
                 .onSuccess { response ->
-                    current?.let { authData ->
+                    sessionStorage.observeAuthData().firstOrNull()?.let { authData ->
                         val updated = authData.copy(
                             user = response.data
                         )

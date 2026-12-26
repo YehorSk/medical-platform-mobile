@@ -11,6 +11,7 @@ import com.yehorsk.medical_platform_mobile.core.util.Result
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.plugins.timeout
+import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
@@ -242,15 +243,7 @@ class KtorWebSocketConnector(
             return@callbackFlow
         }
 
-        val session = httpClient.webSocketSession(
-            urlString = UrlConstants.BASE_URL_WS
-        ) {
-            header(HttpHeaders.Authorization, "Bearer $accessToken")
-            timeout {
-                requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
-                socketTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
-            }
-        }
+        val session = httpClient.openChatSocket(accessToken)
         val connectedAt = TimeSource.Monotonic.markNow()
         currentSession = session
         _connectionState.value = ConnectionState.CONNECTED
@@ -334,6 +327,21 @@ class KtorWebSocketConnector(
         val STABLE_SESSION_DURATION = 60.seconds
     }
 }
+
+internal suspend fun HttpClient.openChatSocket(accessToken: String): DefaultClientWebSocketSession =
+    try {
+        webSocketSession(urlString = UrlConstants.BASE_URL_WS) {
+            header(HttpHeaders.Authorization, "Bearer $accessToken")
+            timeout {
+                requestTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
+                socketTimeoutMillis = HttpTimeoutConfig.INFINITE_TIMEOUT_MS
+            }
+        }
+    } catch (_: SocketHandshakeUnauthorizedException) {
+        throw SocketAuthException.TokenExpired(accessToken, Duration.ZERO)
+    }
+
+internal class SocketHandshakeUnauthorizedException : IOException("WebSocket handshake rejected with 401")
 
 /** Socket ended for an auth reason; [accessToken] is the token the socket was opened with. */
 sealed class SocketAuthException(

@@ -112,15 +112,18 @@ class HttpClientFactory(
         on(Send) { request ->
             val call = proceed(request)
             val path = call.request.url.encodedPath
-            if (call.response.status == HttpStatusCode.Unauthorized && !isPublicRoute(path)) {
-                tokenRefresher.onUnauthorizedAfterRefresh(path)
+            if (call.response.status == HttpStatusCode.Unauthorized) {
+                if (isSocketRoute(path)) throw SocketHandshakeUnauthorizedException()
+                if (!isPublicRoute(path)) tokenRefresher.onUnauthorizedAfterRefresh(path)
             }
             call
         }
     }
 
+    private fun isSocketRoute(path: String): Boolean = path.contains("/ws/")
+
     private fun isPublicRoute(path: String): Boolean =
-        path.contains("/ws/") || PUBLIC_AUTH_ROUTES.any { path.endsWith(it) }
+        isSocketRoute(path) || PUBLIC_AUTH_ROUTES.any { path.endsWith(it) }
 
     private companion object {
         val PUBLIC_AUTH_ROUTES = listOf(

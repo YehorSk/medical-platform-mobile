@@ -277,7 +277,7 @@
 
     <!-- PIN SCREEN -->
 
-    <string name="error_pin_invalid">PIN must contain 4 to 6 digits</string>
+    <string name="error_pin_invalid">PIN must contain 6 digits</string>
     <string name="pin_session_check_failed">Couldn't verify your session</string>
     <string name="try_again">Try again</string>
     <string name="error_pin_weak">This PIN is too easy to guess. Avoid repeated or sequential digits</string>
@@ -288,10 +288,8 @@
     <string name="error_pin_verification_failed">Failed to verify PIN. Please try again</string>
 
     <string name="pin_input">PIN</string>
-    <string name="pin_input_placeholder">Enter your PIN</string>
 
     <string name="pin_confirm_input">Confirm PIN</string>
-    <string name="pin_confirm_input_placeholder">Enter your PIN again</string>
 
     <string name="pin_create_title">Create PIN</string>
     <string name="pin_confirm_title">Confirm PIN</string>
@@ -397,6 +395,7 @@
     <string name="export_status_pending">Pending</string>
     <string name="export_status_ready">Ready</string>
     <string name="export_status_failed">Failed</string>
+    <string name="export_status_expired">Expired</string>
     <string name="export_completed_at">Completed: %1$s</string>
     <string name="export_expires_at">Expires: %1$s</string>
     <string name="export_size">Size: %1$s</string>

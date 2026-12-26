@@ -273,7 +273,7 @@
 
     <!-- PIN SCREEN -->
 
-    <string name="error_pin_invalid">PIN-код должен содержать от 4 до 6 цифр</string>
+    <string name="error_pin_invalid">PIN-код должен содержать 6 цифр</string>
     <string name="pin_session_check_failed">Не удалось проверить ваш сеанс</string>
     <string name="try_again">Попробовать ещё раз</string>
     <string name="error_pin_weak">Этот PIN-код слишком легко угадать. Избегайте повторяющихся или последовательных цифр</string>
@@ -284,10 +284,8 @@
     <string name="error_pin_verification_failed">Не удалось проверить PIN-код. Попробуйте ещё раз</string>
 
     <string name="pin_input">PIN-код</string>
-    <string name="pin_input_placeholder">Введите PIN-код</string>
 
     <string name="pin_confirm_input">Подтвердите PIN-код</string>
-    <string name="pin_confirm_input_placeholder">Введите PIN-код ещё раз</string>
 
     <string name="pin_create_title">Создайте PIN-код</string>
     <string name="pin_confirm_title">Подтвердите PIN-код</string>
@@ -393,6 +391,7 @@
     <string name="export_status_pending">Ожидает</string>
     <string name="export_status_ready">Готов</string>
     <string name="export_status_failed">Ошибка</string>
+    <string name="export_status_expired">Истёк</string>
     <string name="export_completed_at">Завершён: %1$s</string>
     <string name="export_expires_at">Действует до: %1$s</string>
     <string name="export_size">Размер: %1$s</string>

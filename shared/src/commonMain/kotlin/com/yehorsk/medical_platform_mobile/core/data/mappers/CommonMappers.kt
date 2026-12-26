@@ -90,7 +90,7 @@ fun DoctorResponseDto.toDoctor() = Doctor(
     workplace = workplace?.toWorkplace(),
     specialization = specialization?.toSpecialization(),
     currentPatientHasDoctor = currentPatientHasDoctor,
-    daySchedules = schedules.map { it.toSchedule() }
+    daySchedules = schedules.map { it.toSchedule() }.sortedBy { it.weekday }
 )
 
 fun DoctorSummaryDto.toDoctorSummary() = DoctorSummary(

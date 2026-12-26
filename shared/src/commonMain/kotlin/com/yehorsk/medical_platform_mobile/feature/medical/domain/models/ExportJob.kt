@@ -5,7 +5,8 @@ import kotlin.time.Instant
 enum class ExportStatus {
     PENDING,
     READY,
-    FAILED
+    FAILED,
+    EXPIRED
 }
 
 data class ExportJob(

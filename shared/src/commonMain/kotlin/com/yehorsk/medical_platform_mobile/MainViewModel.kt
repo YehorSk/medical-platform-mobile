@@ -2,7 +2,6 @@ package com.yehorsk.medical_platform_mobile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.yehorsk.medical_platform_mobile.core.data.lifecycle.AppLockManager
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
@@ -30,7 +29,6 @@ import com.yehorsk.medical_platform_mobile.core.domain.repository.SettingsStorag
 class MainViewModel(
     private val sessionStorage: SessionStorage,
     private val authService: AuthService,
-    private val appLockManager: AppLockManager,
     private val notificationRepository: NotificationRepository,
     private val connectionClient: ChatConnectionClient,
     private val settingsStorage: SettingsStorage
@@ -69,16 +67,6 @@ class MainViewModel(
         settingsStorage
             .observeLanguage()
             .onEach { language -> _uiState.update { it.copy(language = language) } }
-            .launchIn(viewModelScope)
-
-        appLockManager.lockEvents
-            .onEach {
-                val userId = _uiState.value.userId
-                val userRole = _uiState.value.userRole
-                if (userId != null && userRole != null) {
-                    eventChannel.send(MainEvent.OnAppLocked(userId, userRole))
-                }
-            }
             .launchIn(viewModelScope)
 
         notificationRepository

@@ -134,8 +134,8 @@ class PinDataStore(
     }
 
     private fun validatePin(pin: String) {
-        require(pin.length in 4..6) {
-            "PIN must contain 4 to 6 digits"
+        require(pin.length == 6) {
+            "PIN must contain 6 digits"
         }
 
         require(pin.all(Char::isDigit)) {

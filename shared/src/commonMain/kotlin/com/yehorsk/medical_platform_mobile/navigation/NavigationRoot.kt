@@ -1,5 +1,11 @@
 package com.yehorsk.medical_platform_mobile.navigation
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -7,7 +13,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -47,7 +55,13 @@ fun NavigationRoot(
         screenContent = {
             NavHost(
                 navController = navController,
-                startDestination = startDestination
+                startDestination = startDestination,
+                enterTransition = {
+                    if (isLocking()) EnterTransition.None else fadeIn(tween(NAV_FADE_MS))
+                },
+                exitTransition = {
+                    if (isLocking()) ExitTransition.None else fadeOut(tween(NAV_FADE_MS))
+                }
             ) {
                 authGraph(
                     navController = navController,
@@ -70,6 +84,11 @@ fun NavigationRoot(
         }
     )
 }
+
+private const val NAV_FADE_MS = 700
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.isLocking(): Boolean =
+    targetState.destination.hasRoute<Screen.LocalAuth>() && !initialState.destination.isInAuthGraph()
 
 fun NavController.navigateToLogin() {
     navigate(Screen.Login) {

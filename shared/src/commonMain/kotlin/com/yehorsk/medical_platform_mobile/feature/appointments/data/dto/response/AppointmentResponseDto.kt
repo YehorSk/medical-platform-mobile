@@ -33,6 +33,6 @@ data class AppointmentPatientDto(
     val lastName: String,
     val title: String,
     val dateOfBirth: String = "",
-    val gender: String = "",
-    val bloodType: String = ""
+    val gender: String? = null,
+    val bloodType: String? = null
 )

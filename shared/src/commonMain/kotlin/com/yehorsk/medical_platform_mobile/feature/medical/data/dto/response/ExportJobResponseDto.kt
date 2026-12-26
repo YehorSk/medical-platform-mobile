@@ -6,7 +6,8 @@ import kotlinx.serialization.Serializable
 enum class ExportStatusDto {
     PENDING,
     READY,
-    FAILED
+    FAILED,
+    EXPIRED
 }
 
 @Serializable

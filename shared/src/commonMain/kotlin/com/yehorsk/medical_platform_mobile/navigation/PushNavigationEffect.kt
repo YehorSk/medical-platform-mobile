@@ -8,6 +8,7 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
+import com.yehorsk.medical_platform_mobile.core.data.lifecycle.AppLockManager
 import com.yehorsk.medical_platform_mobile.core.data.push.PendingPushNavigation
 import com.yehorsk.medical_platform_mobile.core.domain.push.PushTarget
 import org.koin.compose.koinInject
@@ -22,7 +23,8 @@ fun PushNavigationEffect(
     navController: NavHostController,
     isCheckingAuth: Boolean,
     isLoggedIn: Boolean,
-    pendingPushNavigation: PendingPushNavigation = koinInject()
+    pendingPushNavigation: PendingPushNavigation = koinInject(),
+    appLockManager: AppLockManager = koinInject()
 ) {
     val target by pendingPushNavigation.target.collectAsStateWithLifecycle()
     val currentEntry by navController.currentBackStackEntryAsState()
@@ -34,7 +36,7 @@ fun PushNavigationEffect(
         val pending = target ?: return@LaunchedEffect
         when {
             !isCheckingAuth && !isLoggedIn -> pendingPushNavigation.consume()
-            isInMainGraph -> {
+            isInMainGraph && appLockManager.isUnlocked.value -> {
                 pendingPushNavigation.consume()
                 navController.navigate(pending.toScreen()) {
                     launchSingleTop = true

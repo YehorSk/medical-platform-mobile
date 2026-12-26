@@ -36,7 +36,9 @@ class AuthServiceImpl(
         return httpClient.post<LoginForm, ApiResponseWithData<AuthDataDto>>(
             route = "/auth/login",
             body = form
-        ).map { response ->
+        ).onSuccess {
+            clearCachedToken()
+        }.map { response ->
             ApiResponseWithData(
                 data = response.data.toAuthData(),
                 message = response.message
@@ -87,11 +89,13 @@ class AuthServiceImpl(
     }
 
     override suspend fun logout(): Result<ApiResponseDto, DataError.Remote> {
-        return httpClient.post<Unit, ApiResponseDto>(
-            route = "/auth/logout",
-            body = Unit
-        ).onSuccess {
-            httpClient.authProvider<BearerAuthProvider>()?.clearToken()
+        return try {
+            httpClient.post<Unit, ApiResponseDto>(
+                route = "/auth/logout",
+                body = Unit
+            )
+        } finally {
+            clearCachedToken()
         }
     }
 
@@ -128,6 +132,10 @@ class AuthServiceImpl(
             route = "/auth/resend",
             body = mapOf("email" to email, "lang" to currentLang().name)
         )
+    }
+
+    private fun clearCachedToken() {
+        httpClient.authProvider<BearerAuthProvider>()?.clearToken()
     }
 
     private suspend fun currentLang(): UserLang =

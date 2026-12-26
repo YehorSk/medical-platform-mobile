@@ -20,4 +20,5 @@ fun ExportStatusDto.toExportStatus() = when (this) {
     ExportStatusDto.PENDING -> ExportStatus.PENDING
     ExportStatusDto.READY -> ExportStatus.READY
     ExportStatusDto.FAILED -> ExportStatus.FAILED
+    ExportStatusDto.EXPIRED -> ExportStatus.EXPIRED
 }

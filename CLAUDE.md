@@ -15,13 +15,19 @@ The plan must include:
 3. **Dependencies:** any new libraries or permissions, and why they're needed.
 4. **Security:** how sensitive data is handled (storage, network, access by role).
 5. **Steps:** the order you'll implement things in, so I can stop you partway.
-6. **Open questions:** anything you're unsure about or need me to decide.
+6. **Open questions:** anything you're unsure about, asked as described in **Questions** below.
 
 For small changes (a bug fix, styling tweak, rename, or edits to 1–2 files), a short plan is enough:
 the files to change and a sentence on each. Use the full plan only for new features or larger changes.
 
 Reading files, searching and running builds don't need approval. If you find mid-implementation
 that the plan needs to change, stop, explain the change and wait for approval before continuing.
+
+## Questions
+- If a task is unclear or there are several ways to do it — don't guess, ask using `AskUserQuestion`.
+- Offer 2–3 options, with the recommended one first and marked (Recommended).
+- List Pros and Cons for each option.
+- Ask related questions together in one batch, up to 4 at a time.
 
 ## Build & run
 - Android: `./gradlew :androidApp:assembleDebug`
@@ -31,7 +37,7 @@ that the plan needs to change, stop, explain the change and wait for approval be
 
 ## Stack
 Compose MPP, Material3 (+ adaptive), Koin, Ktor (HTTP + WebSockets), kotlinx.serialization,
-kotlinx.datetime, DataStore, Paging, Kermit logging, FileKit, Firebase (Android only), Kizitonwose calendar.
+kotlinx.datetime, DataStore, Room (KMP, KSP), Paging, Kermit logging, FileKit, Firebase (Android only), Kizitonwose calendar.
 
 ## Architecture (`shared/src/commonMain/.../medical_platform_mobile`)
 - `core/`: shared data (network, datastore, mappers), domain (models, repos, services), UI components, utils
@@ -68,6 +74,22 @@ Rules:
 ## Backend
 - Base URLs are in `core/data/network/UrlConstants.kt` (HTTP `/api` + WebSocket for chat).
 - JWT auth with refresh (`TokenRefresher`, `JwtUtils`). Auth failures go through `AuthEventManager`.
+
+## Local database (Room)
+`AppDatabase` (`core/data/database`) is the single Room DB for Android + Desktop (bundled SQLite driver).
+
+When adding a local entity:
+1. Put `XxxEntity` and `XxxDao` in `feature/<name>/data/local/` (shared ones in `core/data/database/`).
+   Map entities to domain models in `data/mappers`. Domain never sees entities or Room types.
+2. Personal or medical fields must be `SensitiveString` (encrypted via `Crypto`). Plain types only for
+   IDs, timestamps and flags you query or sort by. Never store tokens or the PIN in Room.
+3. Add the entity to `@Database(entities = …)` and an abstract `xxxDao()` to `AppDatabase`.
+4. Bump `version` and add a migration (`autoMigrations` or a `Migration`). Commit the generated
+   schema JSON in `shared/schemas`. Don't use destructive migration.
+5. Register the DAO in the feature's `di/XxxModule.kt`: `single { get<AppDatabase>().xxxDao() }`.
+6. Repositories wrap DB calls and return `Result<T, DataError.Local>`, not exceptions.
+7. Wipe the table on logout: add a `deleteAll()` query to the DAO and call it from `LocalDatabaseCleaner`
+   (`clearAllTables()` isn't available in commonMain). Don't keep user data outside Room/`SessionDataStore`.
 
 ## Security
 This is a medical app that handles sensitive health and personal data. Treat security as a requirement, not an extra.

@@ -32,13 +32,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
-import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
+import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultOtpField
 import com.yehorsk.medical_platform_mobile.core.util.ObserveAsEvents
 import com.yehorsk.medical_platform_mobile.core.util.WindowLayout
 import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
@@ -61,14 +60,12 @@ import medicalplatformmobile.shared.generated.resources.pin_forgot_title
 import medicalplatformmobile.shared.generated.resources.error_pin_incorrect
 import medicalplatformmobile.shared.generated.resources.pin_confirm_description
 import medicalplatformmobile.shared.generated.resources.pin_confirm_input
-import medicalplatformmobile.shared.generated.resources.pin_confirm_input_placeholder
 import medicalplatformmobile.shared.generated.resources.pin_confirm_title
 import medicalplatformmobile.shared.generated.resources.pin_create_description
 import medicalplatformmobile.shared.generated.resources.pin_create_title
 import medicalplatformmobile.shared.generated.resources.pin_enter_description
 import medicalplatformmobile.shared.generated.resources.pin_enter_title
 import medicalplatformmobile.shared.generated.resources.pin_input
-import medicalplatformmobile.shared.generated.resources.pin_input_placeholder
 import medicalplatformmobile.shared.generated.resources.stethoscope_24px
 import medicalplatformmobile.shared.generated.resources.pin_session_check_failed
 import medicalplatformmobile.shared.generated.resources.try_again
@@ -276,82 +273,24 @@ fun LocalAuthScreenRoot(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                when (authType) {
-
-                    LocalAuthType.CREATE_PIN -> {
-                        DefaultTextField(
-                            value = state.pinCode,
-                            header = stringResource(
-                                UiRes.string.pin_input
-                            ),
-                            placeholder = stringResource(
-                                UiRes.string.pin_input_placeholder
-                            ),
-                            onValueChange = { value ->
-                                if (
-                                    value.length <= 6 &&
-                                    value.all(Char::isDigit)
-                                ) {
-                                    onAction(
-                                        LocalAuthAction.OnPinChanged(value)
-                                    )
-                                }
-                            },
-                            keyboardType = KeyboardType.NumberPassword,
-                            error = state.error?.asString() ?: ""
+                val isConfirming = authType == LocalAuthType.CONFIRM_PIN
+                DefaultOtpField(
+                    value = if (isConfirming) state.pinCodeConfirm else state.pinCode,
+                    header = stringResource(
+                        if (isConfirming) UiRes.string.pin_confirm_input else UiRes.string.pin_input
+                    ),
+                    onValueChange = { value ->
+                        onAction(
+                            if (isConfirming) {
+                                LocalAuthAction.OnConfirmPinChanged(value)
+                            } else {
+                                LocalAuthAction.OnPinChanged(value)
+                            }
                         )
-                    }
-
-                    LocalAuthType.CONFIRM_PIN -> {
-                        DefaultTextField(
-                            value = state.pinCodeConfirm,
-                            header = stringResource(
-                                UiRes.string.pin_confirm_input
-                            ),
-                            placeholder = stringResource(
-                                UiRes.string.pin_confirm_input_placeholder
-                            ),
-                            onValueChange = { value ->
-                                if (
-                                    value.length <= 6 &&
-                                    value.all(Char::isDigit)
-                                ) {
-                                    onAction(
-                                        LocalAuthAction.OnConfirmPinChanged(
-                                            value
-                                        )
-                                    )
-                                }
-                            },
-                            keyboardType = KeyboardType.NumberPassword,
-                            error = state.error?.asString() ?: ""
-                        )
-                    }
-
-                    LocalAuthType.ENTER_PIN -> {
-                        DefaultTextField(
-                            value = state.pinCode,
-                            header = stringResource(
-                                UiRes.string.pin_input
-                            ),
-                            placeholder = stringResource(
-                                UiRes.string.pin_input_placeholder
-                            ),
-                            onValueChange = { value ->
-                                if (
-                                    value.length <= 6 &&
-                                    value.all(Char::isDigit)
-                                ) {
-                                    onAction(
-                                        LocalAuthAction.OnPinChanged(value)
-                                    )
-                                }
-                            },
-                            keyboardType = KeyboardType.NumberPassword,
-                            error = state.error?.asString() ?: ""
-                        )
-                    }
-                }
+                    },
+                    isMasked = true,
+                    error = state.error?.asString() ?: ""
+                )
 
                 Spacer(modifier = Modifier.height(24.dp))
 
@@ -441,7 +380,7 @@ private fun LocalAuthScreenRootCreatePinPreview() {
         LocalAuthScreenRoot(
             state = LocalAuthState(
                 localAuthType = LocalAuthType.CREATE_PIN,
-                pinCode = "1234",
+                pinCode = "729416",
                 isFormValid = true
             ),
             onAction = {}
@@ -460,8 +399,8 @@ private fun LocalAuthScreenRootConfirmPinPreview() {
         LocalAuthScreenRoot(
             state = LocalAuthState(
                 localAuthType = LocalAuthType.CONFIRM_PIN,
-                pinCode = "1234",
-                pinCodeConfirm = "1234",
+                pinCode = "729416",
+                pinCodeConfirm = "729416",
                 isFormValid = true
             ),
             onAction = {}
@@ -480,7 +419,7 @@ private fun LocalAuthScreenRootEnterPinPreview() {
         LocalAuthScreenRoot(
             state = LocalAuthState(
                 localAuthType = LocalAuthType.ENTER_PIN,
-                pinCode = "1234",
+                pinCode = "729416",
                 isFormValid = true
             ),
             onAction = {}
@@ -499,7 +438,7 @@ private fun LocalAuthScreenRootErrorPreview() {
         LocalAuthScreenRoot(
             state = LocalAuthState(
                 localAuthType = LocalAuthType.ENTER_PIN,
-                pinCode = "1234",
+                pinCode = "729416",
                 isFormValid = true,
                 error = UiText.Resource(
                     UiRes.string.error_pin_incorrect
