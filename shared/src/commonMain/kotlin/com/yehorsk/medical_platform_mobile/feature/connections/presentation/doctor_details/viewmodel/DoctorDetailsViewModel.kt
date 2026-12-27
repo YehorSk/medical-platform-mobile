@@ -103,6 +103,7 @@ class DoctorDetailsViewModel(
                                 patientAccess = response.data
                             )
                         }
+                        _uiState.value.doctorDetails?.let { getDoctor(it.id) }
                     }
                     .onFailure { dataErrorRemote ->
                         _uiState.update { it.copy(isLoadingDoctor = false) }

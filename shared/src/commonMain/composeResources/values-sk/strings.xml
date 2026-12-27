@@ -151,6 +151,11 @@
     <string name="about">O lekárovi</string>
 
     <!-- Access Buttons -->
+    <string name="workplace">Pracovisko</string>
+    <string name="workplace_room">Miestnosť %1$s</string>
+    <string name="doctor_data_access">Prístup k údajom</string>
+    <string name="doctor_data_access_granted">Tento lekár môže vidieť vaše zdravotné záznamy.</string>
+    <string name="doctor_data_access_not_granted">Tento lekár nemôže vidieť vaše zdravotné záznamy.</string>
     <string name="grant_access_descr">Udeliť prístup k zdravotným údajom? Vybraný lekár bude môcť zobraziť vaše zdravotné záznamy.</string>
     <string name="grant_access_btn">Udeliť</string>
     <string name="grant_access">Udeliť prístup</string>

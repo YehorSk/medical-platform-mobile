@@ -151,6 +151,11 @@
     <string name="about">Про лікаря</string>
 
     <!-- Access Buttons -->
+    <string name="workplace">Місце роботи</string>
+    <string name="workplace_room">Кабінет %1$s</string>
+    <string name="doctor_data_access">Доступ до даних</string>
+    <string name="doctor_data_access_granted">Цей лікар може переглядати ваші медичні записи.</string>
+    <string name="doctor_data_access_not_granted">Цей лікар не може переглядати ваші медичні записи.</string>
     <string name="grant_access_descr">Надати медичний доступ? Обраний лікар зможе переглядати ваші медичні записи.</string>
     <string name="grant_access_btn">Надати</string>
     <string name="grant_access">Надати доступ</string>

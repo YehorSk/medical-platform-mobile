@@ -151,6 +151,11 @@
     <string name="about">About</string>
 
     <!-- Access Buttons -->
+    <string name="workplace">Workplace</string>
+    <string name="workplace_room">Room %1$s</string>
+    <string name="doctor_data_access">Data access</string>
+    <string name="doctor_data_access_granted">This doctor can view your health records.</string>
+    <string name="doctor_data_access_not_granted">This doctor can't view your health records.</string>
     <string name="grant_access_descr">Grant medical access? This will allow the selected doctor to view your health records.</string>
     <string name="grant_access_btn">Grant</string>
     <string name="grant_access">Grant Access</string>

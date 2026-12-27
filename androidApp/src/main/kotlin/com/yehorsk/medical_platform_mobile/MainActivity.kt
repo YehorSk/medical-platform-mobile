@@ -1,7 +1,9 @@
 package com.yehorsk.medical_platform_mobile
 
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,8 +17,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        val isDebugBuild = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (!isDebugBuild) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
         FileKit.manualFileKitCoreInitialization(this)
-        // On recreation (e.g. rotation) the notification was already handled.
         if (savedInstanceState == null) {
             PushIntentHandler.handle(intent)
         }

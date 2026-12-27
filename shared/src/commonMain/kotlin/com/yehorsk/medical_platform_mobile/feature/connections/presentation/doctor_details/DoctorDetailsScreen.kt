@@ -1,10 +1,14 @@
 package com.yehorsk.medical_platform_mobile.feature.connections.presentation.doctor_details
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -17,12 +21,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yehorsk.medical_platform_mobile.core.domain.model.AccessStatus
 import com.yehorsk.medical_platform_mobile.core.domain.model.Doctor
-import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
-import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
-import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doctor_details.component.DoctorHeaderCard
 import com.yehorsk.medical_platform_mobile.core.ui.components.cards.DefaultInfoCard
 import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.DestructiveConfirmationDialog
+import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
+import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
+import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doctor_details.component.DataAccessCard
+import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doctor_details.component.DoctorHeaderCard
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doctor_details.component.WeeklyScheduleCard
+import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doctor_details.component.WorkplaceCard
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doctor_details.viewmodel.DoctorDetailsAction
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doctor_details.viewmodel.DoctorDetailsState
 import com.yehorsk.medical_platform_mobile.feature.connections.presentation.doctor_details.viewmodel.DoctorDetailsViewModel
@@ -30,14 +36,15 @@ import com.yehorsk.medical_platform_mobile.util.specializationDisplayName
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.about
 import medicalplatformmobile.shared.generated.resources.cancel_btn
-import medicalplatformmobile.shared.generated.resources.find_doctors
+import medicalplatformmobile.shared.generated.resources.doctor
 import medicalplatformmobile.shared.generated.resources.grant_access
 import medicalplatformmobile.shared.generated.resources.grant_access_btn
 import medicalplatformmobile.shared.generated.resources.grant_access_descr
-import medicalplatformmobile.shared.generated.resources.open_chat_with_doctor
+import medicalplatformmobile.shared.generated.resources.person_24px
 import medicalplatformmobile.shared.generated.resources.revoke_access
 import medicalplatformmobile.shared.generated.resources.revoke_access_btn
 import medicalplatformmobile.shared.generated.resources.revoke_access_descr
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -82,20 +89,34 @@ fun DoctorDetailsScreenRoot(
     state: DoctorDetailsState,
     onAction: (DoctorDetailsAction) -> Unit
 ){
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-    ) {
+    val large = currentWindowLayout().isExpanded
+
+    Column(modifier = modifier.fillMaxSize()) {
         AppTopBar(
-            title = stringResource(UiRes.string.find_doctors),
+            title = stringResource(UiRes.string.doctor),
             showGoBackButton = true,
             onGoBackClicked = { onAction(DoctorDetailsAction.GoBackClicked) }
         )
-        Box(modifier = Modifier
-            .fillMaxSize()
-            .padding(12.dp)
-        ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            state.doctorDetails?.let { doctor ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    DoctorDetailsContent(
+                        modifier = Modifier
+                            .widthIn(max = 1000.dp)
+                            .fillMaxWidth()
+                            .padding(if (large) 24.dp else 16.dp),
+                        state = state,
+                        doctor = doctor,
+                        large = large,
+                        onAction = onAction
+                    )
+                }
+            }
             if (state.isLoadingDoctor) {
                 Box(
                     modifier = Modifier
@@ -104,57 +125,6 @@ fun DoctorDetailsScreenRoot(
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator()
-                }
-            }
-            if(state.doctorDetails != null){
-                Column {
-                    DoctorHeaderCard(
-                        firstName = state.doctorDetails.user?.firstName ?: "",
-                        lastName = state.doctorDetails.user?.lastName ?: "",
-                        specialization = state.doctorDetails.specialization?.let { specializationDisplayName(it.name).asString() } ?: "----"
-                    )
-                    DefaultInfoCard(
-                        modifier = Modifier
-                            .padding(vertical = 12.dp),
-                        title = stringResource(UiRes.string.about),
-                        content = state.doctorDetails.description
-                    )
-                    WeeklyScheduleCard(
-                        modifier = Modifier
-                            .padding(vertical = 12.dp),
-                        daySchedule = state.doctorDetails.daySchedules,
-                        onBookClicked = {onAction(DoctorDetailsAction.OnBookAppointmentClicked)}
-                    )
-                    val accessStatus = state.patientAccess?.status
-                    val showGiveAccess = accessStatus != AccessStatus.APPROVED
-                    val showApprovedAccess = accessStatus == AccessStatus.APPROVED
-                    if(showGiveAccess){
-                        DefaultButton(
-                            modifier = Modifier
-                                .padding(vertical = 12.dp),
-                            enabled = state.isConnected,
-                            onClick = { onAction(DoctorDetailsAction.ShowConfirmationDialog) },
-                            text = stringResource(UiRes.string.grant_access)
-                        )
-                    }
-                    if(showApprovedAccess){
-                        if(state.conversationId != null){
-                            DefaultButton(
-                                modifier = Modifier
-                                    .padding(vertical = 12.dp),
-                                enabled = state.isConnected,
-                                onClick = { onAction(DoctorDetailsAction.OnOpenChatClicked) },
-                                text = stringResource(UiRes.string.open_chat_with_doctor)
-                            )
-                        }
-                        DefaultButton(
-                            modifier = Modifier
-                                .padding(vertical = 12.dp),
-                            enabled = state.isConnected,
-                            onClick = { onAction(DoctorDetailsAction.ShowRevokeConfirmationDialog) },
-                            text = stringResource(UiRes.string.revoke_access)
-                        )
-                    }
                 }
             }
         }
@@ -193,4 +163,82 @@ fun DoctorDetailsScreenRoot(
             },
         )
     }
+}
+
+@Composable
+private fun DoctorDetailsContent(
+    modifier: Modifier = Modifier,
+    state: DoctorDetailsState,
+    doctor: Doctor,
+    large: Boolean,
+    onAction: (DoctorDetailsAction) -> Unit
+) {
+    if (large) {
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                DoctorInfoCards(state = state, doctor = doctor, onAction = onAction)
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                ScheduleAndAccessCards(state = state, doctor = doctor, onAction = onAction)
+            }
+        }
+    } else {
+        Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            DoctorInfoCards(state = state, doctor = doctor, onAction = onAction)
+            ScheduleAndAccessCards(state = state, doctor = doctor, onAction = onAction)
+        }
+    }
+}
+
+@Composable
+private fun DoctorInfoCards(
+    state: DoctorDetailsState,
+    doctor: Doctor,
+    onAction: (DoctorDetailsAction) -> Unit
+) {
+    DoctorHeaderCard(
+        title = doctor.user?.title ?: "",
+        firstName = doctor.user?.firstName ?: "",
+        lastName = doctor.user?.lastName ?: "",
+        specialization = doctor.specialization?.let { specializationDisplayName(it.name).asString() },
+        showChat = state.patientAccess?.status == AccessStatus.APPROVED && state.conversationId != null,
+        chatEnabled = state.isConnected,
+        onBookClicked = { onAction(DoctorDetailsAction.OnBookAppointmentClicked) },
+        onChatClicked = { onAction(DoctorDetailsAction.OnOpenChatClicked) }
+    )
+    if (doctor.description.isNotBlank()) {
+        DefaultInfoCard(
+            iconRes = painterResource(UiRes.drawable.person_24px),
+            title = stringResource(UiRes.string.about),
+            content = doctor.description
+        )
+    }
+    doctor.workplace?.let { WorkplaceCard(workplace = it) }
+}
+
+@Composable
+private fun ScheduleAndAccessCards(
+    state: DoctorDetailsState,
+    doctor: Doctor,
+    onAction: (DoctorDetailsAction) -> Unit
+) {
+    WeeklyScheduleCard(daySchedule = doctor.daySchedules)
+    DataAccessCard(
+        hasAccess = state.patientAccess?.status == AccessStatus.APPROVED,
+        enabled = state.isConnected && !state.isLoadingDoctor,
+        onGrantClicked = { onAction(DoctorDetailsAction.ShowConfirmationDialog) },
+        onRevokeClicked = { onAction(DoctorDetailsAction.ShowRevokeConfirmationDialog) }
+    )
 }
