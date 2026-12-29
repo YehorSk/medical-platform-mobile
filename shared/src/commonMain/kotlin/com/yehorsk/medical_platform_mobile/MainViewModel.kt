@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile
 
+import com.yehorsk.medical_platform_mobile.core.domain.repository.setTermsAccepted
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
@@ -12,7 +13,6 @@ import com.yehorsk.medical_platform_mobile.feature.auth.data.mappers.toAuthDataD
 import com.yehorsk.medical_platform_mobile.feature.auth.domain.AuthService
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.service.ChatConnectionClient
 import com.yehorsk.medical_platform_mobile.feature.notifications.domain.NotificationRepository
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.filter
@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,9 +32,6 @@ class MainViewModel(
     private val connectionClient: ChatConnectionClient,
     private val settingsStorage: SettingsStorage
 ): ViewModel() {
-
-    private val eventChannel = Channel<MainEvent>()
-    val events = eventChannel.receiveAsFlow()
 
     private var hasLoadedInitialData = false
 
@@ -80,33 +76,32 @@ class MainViewModel(
             .launchIn(viewModelScope)
     }
 
-    private var previousRefreshToken: String? = null
+    fun checkSession() {
+        viewModelScope.launch {
+            if (sessionStorage.getRefreshToken() == null) return@launch
+            authService
+                .me()
+                .onSuccess { response ->
+                    if (response.data.termsAccepted) sessionStorage.setTermsAccepted(true)
+                }
+        }
+    }
 
     fun observeAuthData() {
         sessionStorage
             .observeAuthData()
             .onEach { authData ->
-                val currentRefreshToken = authData?.refreshToken
-                val isSessionExpired = previousRefreshToken != null && currentRefreshToken == null
-                if(isSessionExpired){
-                    sessionStorage.clearAuthData()
-                    _uiState.update {
-                        it.copy(
-                            isLoggedIn = false
-                        )
-                    }
-                    eventChannel.send(MainEvent.OnSessionExpired)
-                }
-                authData?.let { data ->
-                    _uiState.update {
+                _uiState.update {
+                    if (authData == null) {
+                        it.copy(isLoggedIn = false)
+                    } else {
                         it.copy(
                             isLoggedIn = true,
-                            userRole = data.user.getUserRole(),
-                            userId = data.user.id
+                            userRole = authData.user.getUserRole(),
+                            userId = authData.user.id
                         )
                     }
                 }
-                previousRefreshToken = currentRefreshToken
             }
             .launchIn(viewModelScope)
     }

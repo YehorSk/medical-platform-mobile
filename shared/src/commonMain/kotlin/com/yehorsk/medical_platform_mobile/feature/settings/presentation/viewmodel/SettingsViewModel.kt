@@ -2,9 +2,8 @@ package com.yehorsk.medical_platform_mobile.feature.settings.presentation.viewmo
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.yehorsk.medical_platform_mobile.core.data.push.PushTokenManager
+import com.yehorsk.medical_platform_mobile.core.data.session.SessionManager
 import com.yehorsk.medical_platform_mobile.core.domain.model.Specialization
-import com.yehorsk.medical_platform_mobile.core.domain.repository.PinStorage
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
 import com.yehorsk.medical_platform_mobile.core.domain.service.DoctorService
 import com.yehorsk.medical_platform_mobile.core.domain.service.ScheduleService
@@ -12,39 +11,34 @@ import com.yehorsk.medical_platform_mobile.core.domain.service.SpecializationSer
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
+import com.yehorsk.medical_platform_mobile.core.util.fold
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
 import com.yehorsk.medical_platform_mobile.core.util.onSuccess
-import com.yehorsk.medical_platform_mobile.feature.auth.data.mappers.toAuthDataDto
+import com.yehorsk.medical_platform_mobile.feature.auth.data.mappers.toUserDto
 import com.yehorsk.medical_platform_mobile.feature.auth.domain.AuthService
 import com.yehorsk.medical_platform_mobile.feature.settings.domain.SettingsService
+import com.yehorsk.medical_platform_mobile.util.UiText
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class SettingsViewModel(
     private val sessionStorage: SessionStorage,
-    private val pinStorage: PinStorage,
+    private val sessionManager: SessionManager,
     private val authService: AuthService,
     private val settingsService: SettingsService,
-    private val pushTokenManager: PushTokenManager,
     private val doctorService: DoctorService,
     private val scheduleService: ScheduleService,
     private val specializationService: SpecializationService
 ): ViewModel() {
 
     private var specializationJob: Job? = null
-
-    private val eventChannel = Channel<SettingsScreenEvent>()
-    val events = eventChannel.receiveAsFlow()
 
     private val _uiState = MutableStateFlow(SettingsState())
     val uiState = _uiState
@@ -183,29 +177,11 @@ class SettingsViewModel(
                 isLoading = true,
                 showLogoutConfirmation = false
             ) }
-            // Must run while the access token is still valid; a failure doesn't block logout
-            // (PushTokenManager also deletes the token locally once the session is cleared).
-            pushTokenManager.unregisterFromBackend()
-            authService
-                .logout()
-                .onSuccess { response ->
-                    sessionStorage.clearAuthData()
-                    pinStorage.clearPin()
-                    SnackbarController.sendEvent(
-                        event = SnackbarEvent(
-                            message = response.message
-                        )
-                    )
-                    eventChannel.send(SettingsScreenEvent.OnLogoutSuccess)
-                }
-                .onFailure {  dataErrorRemote ->
-                    _uiState.update { it.copy(
-                        isLoading = false
-                    ) }
-                    sessionStorage.clearAuthData()
-                    pinStorage.clearPin()
-                    eventChannel.send(SettingsScreenEvent.OnLogoutSuccess)
-                }
+            val message = authService.logout().fold(
+                onSuccess = { UiText.DynamicString(it.message) },
+                onFailure = { null }
+            )
+            sessionManager.signOut(message)
         }
     }
 
@@ -217,23 +193,18 @@ class SettingsViewModel(
             settingsService
                 .updateUserData(_uiState.value.form)
                 .onSuccess { response ->
-                    sessionStorage.observeAuthData().firstOrNull()?.let { authData ->
-                        val updated = authData.copy(
-                            user = response.data
-                        )
-                        sessionStorage.setAuthData(authData = updated.toAuthDataDto())
-                        val specializationError = saveSpecialization()
-                        _uiState.update { it.copy(
-                            isLoading = false
-                        ) }
-                        SnackbarController.sendEvent(
-                            event = if (specializationError != null) {
-                                SnackbarEvent(error = specializationError)
-                            } else {
-                                SnackbarEvent(message = response.message)
-                            }
-                        )
-                    }
+                    sessionStorage.updateAuthData { it.copy(user = response.data.toUserDto()) }
+                    val specializationError = saveSpecialization()
+                    _uiState.update { it.copy(
+                        isLoading = false
+                    ) }
+                    SnackbarController.sendEvent(
+                        event = if (specializationError != null) {
+                            SnackbarEvent(error = specializationError)
+                        } else {
+                            SnackbarEvent(message = response.message)
+                        }
+                    )
                 }.onFailure { dataErrorRemote ->
                     _uiState.update { it.copy(
                         isLoading = false

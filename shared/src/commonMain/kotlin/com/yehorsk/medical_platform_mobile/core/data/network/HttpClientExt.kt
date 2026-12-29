@@ -149,7 +149,12 @@ suspend inline fun <reified T> responseToResult(response: HttpResponse): Result<
             )
         }
         401 -> Result.Failure(DataError.Remote.Status.UNAUTHORIZED)
-        403 -> Result.Failure(DataError.Remote.Status.FORBIDDEN)
+        403 -> Result.Failure(
+            when (errorCodeOf(response)) {
+                "DOCTOR_NOT_APPROVED" -> DataError.Remote.Status.DOCTOR_NOT_APPROVED
+                else -> DataError.Remote.Status.FORBIDDEN
+            }
+        )
         404 -> Result.Failure(DataError.Remote.Status.NOT_FOUND)
         408 -> Result.Failure(DataError.Remote.Status.REQUEST_TIMEOUT)
         409 -> Result.Failure(

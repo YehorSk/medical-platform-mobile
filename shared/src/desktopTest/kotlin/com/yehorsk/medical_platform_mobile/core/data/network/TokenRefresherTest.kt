@@ -38,7 +38,8 @@ class TokenRefresherTest {
                 else -> FakeResponse(401)
             }
         },
-        settingsStorage = unused()
+        settingsStorage = unused(),
+        deviceIdStorage = unused()
     )
 
     @Test

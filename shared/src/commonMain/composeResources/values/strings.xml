@@ -706,4 +706,18 @@
     <string name="language_ukrainian">Українська</string>
     <string name="language_russian">Русский</string>
     <string name="language_slovak">Slovenčina</string>
+    <string name="error_doctor_not_approved">Your doctor account isn't approved. You can sign in once an administrator approves it</string>
+    <string name="your_devices">Your devices</string>
+    <string name="your_devices_hint">You're signed in to your account on these devices. If you don't recognize one, end its session and change your password.</string>
+    <string name="device_unknown">Unknown device</string>
+    <string name="device_current">This device</string>
+    <string name="device_signed_in">Signed in: %1$s</string>
+    <string name="device_last_active">Last active: %1$s</string>
+    <string name="device_end_session">End session</string>
+    <string name="device_end_others">End all other sessions</string>
+    <string name="device_end_title">End this session?</string>
+    <string name="device_end_description">%1$s will be signed out of your account.</string>
+    <string name="device_end_others_title">End all other sessions?</string>
+    <string name="device_end_others_description">You will stay signed in only on this device.</string>
+    <string name="device_end_confirm">End</string>
 </resources>

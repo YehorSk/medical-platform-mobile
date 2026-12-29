@@ -2,6 +2,7 @@ package com.yehorsk.medical_platform_mobile.core.di
 
 import com.yehorsk.medical_platform_mobile.core.data.database.LocalDatabaseCleaner
 import com.yehorsk.medical_platform_mobile.core.data.database.getRoomDatabase
+import com.yehorsk.medical_platform_mobile.core.data.datastore.DeviceIdDataStore
 import com.yehorsk.medical_platform_mobile.core.data.datastore.PinDataStore
 import com.yehorsk.medical_platform_mobile.core.data.datastore.SessionDataStore
 import com.yehorsk.medical_platform_mobile.core.data.datastore.SettingsDataStore
@@ -13,10 +14,12 @@ import com.yehorsk.medical_platform_mobile.core.data.network.service.DeviceToken
 import com.yehorsk.medical_platform_mobile.core.data.network.service.DoctorServiceImpl
 import com.yehorsk.medical_platform_mobile.core.data.push.PendingPushNavigation
 import com.yehorsk.medical_platform_mobile.core.data.push.PushTokenManager
+import com.yehorsk.medical_platform_mobile.core.data.session.SessionManager
 import com.yehorsk.medical_platform_mobile.core.domain.service.DeviceTokenService
 import com.yehorsk.medical_platform_mobile.core.data.network.service.ScheduleServiceImpl
 import com.yehorsk.medical_platform_mobile.core.data.network.service.SpecializationServiceImpl
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
+import com.yehorsk.medical_platform_mobile.core.domain.repository.DeviceIdStorage
 import com.yehorsk.medical_platform_mobile.core.domain.repository.PinStorage
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SettingsStorage
@@ -48,6 +51,7 @@ val coreDataModule = module {
     }
     singleOf(::SessionDataStore) bind SessionStorage::class
     singleOf(::PinDataStore) bind PinStorage::class
+    singleOf(::DeviceIdDataStore) bind DeviceIdStorage::class
     singleOf(::AppLockManager)
     singleOf(::KtorWebSocketConnector)
     singleOf(::ConnectionRetryHandler)
@@ -59,7 +63,8 @@ val coreDataModule = module {
     singleOf(::PushTokenManager) { createdAtStart() }
     singleOf(::PendingPushNavigation)
     single<MainLogger> { KermitLogger }
-    single { AuthEventManager }
+    singleOf(::AuthEventManager)
     single { getRoomDatabase(get()) }
-    singleOf(::LocalDatabaseCleaner) { createdAtStart() }
+    singleOf(::LocalDatabaseCleaner)
+    singleOf(::SessionManager)
 }

@@ -41,6 +41,7 @@ fun DefaultActivityCard(
     highlighted: Boolean = false,
     iconTint: Color = if (highlighted) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
     onClick: (() -> Unit)? = null,
+    footer: @Composable () -> Unit = {},
     badges: @Composable RowScope.() -> Unit = {}
 ) {
     val colors = CardDefaults.cardColors(
@@ -106,6 +107,7 @@ fun DefaultActivityCard(
                     }
                     badges()
                 }
+                footer()
             }
         }
     }

@@ -3,7 +3,7 @@ package com.yehorsk.medical_platform_mobile.feature.auth.presentation.login.view
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
-import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
+import com.yehorsk.medical_platform_mobile.core.data.session.SessionManager
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
@@ -33,7 +33,7 @@ import com.yehorsk.medical_platform_mobile.core.ui.locale.toUserLangOrNull
 
 class LoginScreenViewModel(
     private val authService: AuthService,
-    private val sessionStorage: SessionStorage,
+    private val sessionManager: SessionManager,
     private val settingsStorage: SettingsStorage
 ): ViewModel() {
 
@@ -83,7 +83,7 @@ class LoginScreenViewModel(
                         )
                     )
                     .onSuccess { response ->
-                        sessionStorage.setAuthData(authData = response.data.toAuthDataDto())
+                        sessionManager.signIn(response.data.toAuthDataDto())
                         _uiState.update { it.copy(
                             isLoading = false
                         ) }

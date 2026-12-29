@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.core.data.network
 
+import com.yehorsk.medical_platform_mobile.core.util.DataErrorException
 import co.touchlab.kermit.Logger
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
@@ -64,9 +65,10 @@ class HttpClientFactory(
                 contentType(ContentType.Application.Json)
             }
             install(createMultipartContentTypeFix())
-            install(createSessionGuard())
+            install(createSocketHandshakeGuard())
             install(Auth){
                 bearer {
+                    cacheTokens = false
                     loadTokens {
                         sessionStorage
                             .observeAuthData()
@@ -86,13 +88,14 @@ class HttpClientFactory(
                             return@refreshTokens null
                         }
                         logger.debug("HttpClientFactory refresh after ${response.status} on ${response.request.url.encodedPath}")
-                        val result = tokenRefresher.refresh(client, oldTokens?.accessToken) {
+                        val rejectedToken = response.request.headers[HttpHeaders.Authorization]?.removePrefix("Bearer ")
+                        val result = tokenRefresher.refresh(client, rejectedToken) {
                             markAsRefreshTokenRequest()
                         }
                         when (result) {
                             is RefreshResult.Refreshed -> result.tokens
-                            RefreshResult.LoggedOut,
-                            RefreshResult.Failed -> null
+                            RefreshResult.LoggedOut -> null
+                            is RefreshResult.Failed -> throw DataErrorException(result.error)
                         }
                     }
                 }
@@ -108,13 +111,11 @@ class HttpClientFactory(
         }
     }
 
-    private fun createSessionGuard() = createClientPlugin("SessionGuard") {
+    private fun createSocketHandshakeGuard() = createClientPlugin("SocketHandshakeGuard") {
         on(Send) { request ->
             val call = proceed(request)
-            val path = call.request.url.encodedPath
-            if (call.response.status == HttpStatusCode.Unauthorized) {
-                if (isSocketRoute(path)) throw SocketHandshakeUnauthorizedException()
-                if (!isPublicRoute(path)) tokenRefresher.onUnauthorizedAfterRefresh(path)
+            if (call.response.status == HttpStatusCode.Unauthorized && isSocketRoute(call.request.url.encodedPath)) {
+                throw SocketHandshakeUnauthorizedException()
             }
             call
         }

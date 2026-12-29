@@ -5,11 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.yehorsk.medical_platform_mobile.core.data.lifecycle.AppLockManager
+import com.yehorsk.medical_platform_mobile.core.data.session.SessionManager
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
 import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.domain.repository.PinStorage
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
-import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.Result
 import com.yehorsk.medical_platform_mobile.feature.auth.domain.AuthService
 import com.yehorsk.medical_platform_mobile.navigation.Screen
@@ -35,6 +35,7 @@ class LocalAuthScreenViewModel(
     private val mainLogger: MainLogger,
     private val authService: AuthService,
     private val sessionStorage: SessionStorage,
+    private val sessionManager: SessionManager,
     private val appLockManager: AppLockManager,
     savedStateHandle: SavedStateHandle,
 ): ViewModel() {
@@ -112,10 +113,6 @@ class LocalAuthScreenViewModel(
         eventChannel.send(LocalAuthEvent.Success)
     }
 
-    private fun DataError.Remote.isSessionRejected(): Boolean =
-        this == DataError.Remote.Status.UNAUTHORIZED ||
-                this == DataError.Remote.Status.FORBIDDEN
-
     private fun checkPinExists() {
         val id = route.userId
 
@@ -129,11 +126,7 @@ class LocalAuthScreenViewModel(
         viewModelScope.launch {
             val sessionCheck = authService.me()
             if (sessionCheck is Result.Failure) {
-                if (sessionCheck.error.isSessionRejected()) {
-                    sessionStorage.clearAuthData()
-                    _uiState.update { it.copy(isLoading = false) }
-                    eventChannel.send(LocalAuthEvent.SessionExpired)
-                } else {
+                if (sessionStorage.getRefreshToken() != null) {
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -188,7 +181,7 @@ class LocalAuthScreenViewModel(
 
         viewModelScope.launch {
             try {
-                lockOut(LocalAuthEvent.PinForgotten)
+                lockOut()
             } finally {
                 isSubmitting = false
             }
@@ -299,15 +292,10 @@ class LocalAuthScreenViewModel(
      * Too many wrong PINs: revoke the session on the server (best effort) and wipe
      * the local tokens and PIN, so restarting the app can't grant more attempts.
      */
-    private suspend fun lockOut(
-        event: LocalAuthEvent = LocalAuthEvent.TooManyFailedAttempts
-    ) {
+    private suspend fun lockOut() {
         _uiState.update { it.copy(isLoading = true) }
         authService.logout()
-        sessionStorage.clearAuthData()
-        pinStorage.clearPin()
-        _uiState.update { it.copy(isLoading = false) }
-        eventChannel.send(event)
+        sessionManager.signOut()
     }
 
     private fun isNewPinValid(pin: String): Boolean {

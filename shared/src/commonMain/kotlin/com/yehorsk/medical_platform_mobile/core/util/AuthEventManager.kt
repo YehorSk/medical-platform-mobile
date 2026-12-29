@@ -1,17 +1,23 @@
 package com.yehorsk.medical_platform_mobile.core.util
 
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import com.yehorsk.medical_platform_mobile.util.UiText
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 
-object AuthEventManager {
-    private val _authEvents = MutableSharedFlow<AuthEvent>(extraBufferCapacity = 1)
-    val authEvents = _authEvents.asSharedFlow()
+class AuthEventManager {
+    private val _authEvents = Channel<AuthEvent>(Channel.BUFFERED)
+    val authEvents = _authEvents.receiveAsFlow()
 
-    fun triggerLogout() {
-        _authEvents.tryEmit(AuthEvent.NavigateToLogin)
+    fun triggerSignedOut(message: UiText?) {
+        _authEvents.trySend(AuthEvent.SignedOut(message))
+    }
+
+    fun triggerTermsRequired() {
+        _authEvents.trySend(AuthEvent.TermsRequired)
     }
 }
 
 sealed interface AuthEvent {
-    data object NavigateToLogin : AuthEvent
+    data class SignedOut(val message: UiText?) : AuthEvent
+    data object TermsRequired : AuthEvent
 }

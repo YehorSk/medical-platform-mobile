@@ -1,5 +1,11 @@
 package com.yehorsk.medical_platform_mobile.feature.auth.presentation.terms
 
+import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
+import com.yehorsk.medical_platform_mobile.core.util.ObserveAsEvents
+import com.yehorsk.medical_platform_mobile.feature.auth.presentation.terms.viewmodel.TermsAction
+import com.yehorsk.medical_platform_mobile.feature.auth.presentation.terms.viewmodel.TermsEvent
+import com.yehorsk.medical_platform_mobile.feature.auth.presentation.terms.viewmodel.TermsViewModel
+import medicalplatformmobile.shared.generated.resources.terms_dialog_accept
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -80,15 +86,27 @@ private val termsSections: List<Pair<StringResource, StringResource>> = listOf(
 @Composable
 fun TermsScreen(
     modifier: Modifier = Modifier,
+    canAccept: Boolean,
+    viewModel: TermsViewModel = koinViewModel(),
     languageViewModel: LanguageViewModel = koinViewModel(),
     onGoBackClicked: () -> Unit
 ) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val languageState by languageViewModel.uiState.collectAsStateWithLifecycle()
+
+    ObserveAsEvents(viewModel.events) { event ->
+        when (event) {
+            TermsEvent.Accepted -> onGoBackClicked()
+        }
+    }
 
     TermsScreenRoot(
         modifier = modifier,
         selectedLanguage = languageState.selectedLanguage,
         onLanguageSelected = { languageViewModel.onAction(LanguageAction.OnLanguageSelected(it)) },
+        canAccept = canAccept,
+        isAccepting = state.isAccepting,
+        onAcceptClicked = { viewModel.onAction(TermsAction.OnAcceptClicked) },
         onGoBackClicked = onGoBackClicked
     )
 }
@@ -98,6 +116,9 @@ fun TermsScreenRoot(
     modifier: Modifier = Modifier,
     selectedLanguage: AppLanguage = AppLanguage.SYSTEM,
     onLanguageSelected: (AppLanguage) -> Unit = {},
+    canAccept: Boolean = false,
+    isAccepting: Boolean = false,
+    onAcceptClicked: () -> Unit = {},
     onGoBackClicked: () -> Unit
 ) {
     Column(modifier = modifier.fillMaxSize()) {
@@ -114,7 +135,8 @@ fun TermsScreenRoot(
         )
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
+                .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
             contentAlignment = Alignment.TopCenter
         ) {
@@ -144,6 +166,18 @@ fun TermsScreenRoot(
                     }
                 }
             }
+        }
+        if (canAccept) {
+            DefaultButton(
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .widthIn(max = 720.dp)
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                text = stringResource(UiRes.string.terms_dialog_accept),
+                loading = isAccepting,
+                enabled = !isAccepting,
+                onClick = onAcceptClicked
+            )
         }
     }
 }

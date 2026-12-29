@@ -706,4 +706,18 @@
     <string name="language_ukrainian">Українська</string>
     <string name="language_russian">Русский</string>
     <string name="language_slovak">Slovenčina</string>
+    <string name="error_doctor_not_approved">Váš účet lekára nie je schválený. Prihlásiť sa budete môcť po schválení administrátorom</string>
+    <string name="your_devices">Vaše zariadenia</string>
+    <string name="your_devices_hint">Na týchto zariadeniach ste prihlásení do svojho účtu. Ak niektoré nepoznáte, ukončite jeho reláciu a zmeňte si heslo.</string>
+    <string name="device_unknown">Neznáme zariadenie</string>
+    <string name="device_current">Toto zariadenie</string>
+    <string name="device_signed_in">Prihlásenie: %1$s</string>
+    <string name="device_last_active">Posledná aktivita: %1$s</string>
+    <string name="device_end_session">Ukončiť reláciu</string>
+    <string name="device_end_others">Ukončiť všetky ostatné relácie</string>
+    <string name="device_end_title">Ukončiť túto reláciu?</string>
+    <string name="device_end_description">Zariadenie „%1$s“ bude odhlásené z vášho účtu.</string>
+    <string name="device_end_others_title">Ukončiť všetky ostatné relácie?</string>
+    <string name="device_end_others_description">Prihlásení zostanete iba na tomto zariadení.</string>
+    <string name="device_end_confirm">Ukončiť</string>
 </resources>

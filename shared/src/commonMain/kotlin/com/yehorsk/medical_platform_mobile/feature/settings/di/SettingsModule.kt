@@ -1,5 +1,8 @@
 package com.yehorsk.medical_platform_mobile.feature.settings.di
 
+import com.yehorsk.medical_platform_mobile.feature.settings.data.DeviceSessionServiceImpl
+import com.yehorsk.medical_platform_mobile.feature.settings.domain.DeviceSessionService
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.devices.viewmodel.DevicesViewModel
 import com.yehorsk.medical_platform_mobile.feature.settings.data.AccountActivityServiceImpl
 import com.yehorsk.medical_platform_mobile.feature.settings.data.SettingsServiceImpl
 import com.yehorsk.medical_platform_mobile.feature.settings.domain.AccountActivityService
@@ -19,7 +22,9 @@ val settingsModule = module {
     viewModelOf(::UpdatePasswordViewModel)
     viewModelOf(::DoctorScheduleViewModel)
     viewModelOf(::AccountActivityViewModel)
+    viewModelOf(::DevicesViewModel)
     viewModelOf(::LanguageViewModel)
     singleOf(::SettingsServiceImpl) bind SettingsService::class
     singleOf(::AccountActivityServiceImpl) bind AccountActivityService::class
+    singleOf(::DeviceSessionServiceImpl) bind DeviceSessionService::class
 }

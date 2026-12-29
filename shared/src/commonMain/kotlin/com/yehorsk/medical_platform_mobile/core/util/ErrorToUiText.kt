@@ -14,6 +14,7 @@ fun DataError.toUiText(): UiText {
         DataError.Remote.Status.REQUEST_TIMEOUT -> UiRes.string.error_request_timeout
         DataError.Remote.Status.UNAUTHORIZED -> UiRes.string.error_unauthorized
         DataError.Remote.Status.FORBIDDEN -> UiRes.string.error_forbidden
+        DataError.Remote.Status.DOCTOR_NOT_APPROVED -> UiRes.string.error_doctor_not_approved
         DataError.Remote.Status.NOT_FOUND -> UiRes.string.error_not_found
         DataError.Remote.Status.CONFLICT -> UiRes.string.error_conflict
         DataError.Remote.Status.TOO_MANY_REQUESTS -> UiRes.string.error_too_many_requests

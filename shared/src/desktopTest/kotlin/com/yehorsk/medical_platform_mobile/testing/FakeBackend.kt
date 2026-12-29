@@ -3,17 +3,19 @@ package com.yehorsk.medical_platform_mobile.testing
 import com.yehorsk.medical_platform_mobile.core.data.network.HttpClientFactory
 import com.yehorsk.medical_platform_mobile.core.data.network.TokenRefresher
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.UserResponseDto
+import com.yehorsk.medical_platform_mobile.core.data.session.SessionManager
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
-import com.yehorsk.medical_platform_mobile.core.util.AuthEventManager
 import com.yehorsk.medical_platform_mobile.core.util.Result
 import com.yehorsk.medical_platform_mobile.feature.auth.data.dto.AuthDataDto
 import com.yehorsk.medical_platform_mobile.feature.auth.data.mappers.toAuthData
+import com.yehorsk.medical_platform_mobile.feature.auth.data.mappers.toAuthDataDto
 import com.yehorsk.medical_platform_mobile.feature.auth.domain.models.AuthData
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol
@@ -22,6 +24,7 @@ import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import java.lang.reflect.Proxy
+import kotlin.io.encoding.Base64
 
 data class FakeResponse(val status: Int, val body: String = "{}")
 
@@ -29,7 +32,11 @@ val Request.path: String get() = url.encodedPath.removePrefix("/api")
 val Request.token: String? get() = header("Authorization")?.removePrefix("Bearer ")
 val Request.bodyText: String get() = Buffer().also { body?.writeTo(it) }.readUtf8()
 
-fun fakeClient(session: SessionStorage, respond: (Request) -> FakeResponse): HttpClient {
+fun fakeClient(
+    session: SessionStorage,
+    sessionManager: SessionManager = sessionManager(session),
+    respond: (Request) -> FakeResponse
+): HttpClient {
     val engine = OkHttp.create {
         addInterceptor { chain ->
             val fake = respond(chain.request())
@@ -43,7 +50,7 @@ fun fakeClient(session: SessionStorage, respond: (Request) -> FakeResponse): Htt
                 .build()
         }
     }
-    return HttpClientFactory(session, TokenRefresher(session, AuthEventManager, SilentLogger), SilentLogger).create(engine)
+    return HttpClientFactory(session, TokenRefresher(session, sessionManager, SilentLogger), SilentLogger).create(engine)
 }
 
 class InMemorySession(initial: AuthDataDto? = null) : SessionStorage {
@@ -52,6 +59,8 @@ class InMemorySession(initial: AuthDataDto? = null) : SessionStorage {
     override suspend fun setAuthData(authData: AuthDataDto) {
         data.value = authData.toAuthData()
     }
+    override suspend fun updateAuthData(transform: (AuthDataDto) -> AuthDataDto) =
+        data.update { current -> current?.let { transform(it.toAuthDataDto()).toAuthData() } }
     override suspend fun clearAuthData() {
         data.value = null
     }
@@ -75,6 +84,9 @@ inline fun <reified T> unused(): T = Proxy.newProxyInstance(
     T::class.java.classLoader,
     arrayOf(T::class.java)
 ) { _, method, _ -> error("Unexpected call to ${method.name}") } as T
+
+fun jwt(sessionId: String, version: Int = 1) =
+    "h.${Base64.UrlSafe.encode("""{"sid":"$sessionId","v":$version}""".encodeToByteArray())}.s"
 
 fun userJson(id: String) =
     """{"id":"$id","email":"$id@test.com","firstName":"$id","lastName":"Test","role":"PATIENT","title":"","phone":"","address":"","emergencyContactPhone":"","emergencyContactName":""}"""

@@ -9,6 +9,7 @@ sealed interface DataError : Error {
             REQUEST_TIMEOUT,
             UNAUTHORIZED,
             FORBIDDEN,
+            DOCTOR_NOT_APPROVED,
             NOT_FOUND,
             CONFLICT,
             TOO_MANY_REQUESTS,

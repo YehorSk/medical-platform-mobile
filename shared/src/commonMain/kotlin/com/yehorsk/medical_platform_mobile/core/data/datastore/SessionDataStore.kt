@@ -36,13 +36,19 @@ class SessionDataStore(
 
     override suspend fun setAuthData(authData: AuthDataDto) {
         logger.debug( "Original Refresh Token ${authData.refreshToken}" )
-        val serialized = json.encodeToString(authData)
-        val encryptedBytes = Crypto.encrypt(serialized.encodeToByteArray())
-        val base64 = Base64.encode(encryptedBytes)
+        val base64 = encode(authData)
         dataStore.edit { prefs ->
             prefs[authInfoKey] = base64
         }
         logger.debug("setAuthData $base64")
+    }
+
+    override suspend fun updateAuthData(transform: (AuthDataDto) -> AuthDataDto) {
+        dataStore.edit { prefs ->
+            val current = prefs[authInfoKey]?.let { decode(it) } ?: return@edit
+            val updated = transform(current)
+            if (updated != current) prefs[authInfoKey] = encode(updated)
+        }
     }
 
     override suspend fun getAccessToken(): String? {
@@ -52,6 +58,9 @@ class SessionDataStore(
     override suspend fun getRefreshToken(): String? {
         return observeAuthData().firstOrNull()?.refreshToken
     }
+
+    private fun encode(authData: AuthDataDto): String =
+        Base64.encode(Crypto.encrypt(json.encodeToString(authData).encodeToByteArray()))
 
     private fun decode(base64: String): AuthDataDto? {
         return try {

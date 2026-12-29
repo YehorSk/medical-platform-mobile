@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.auth.di
 
+import com.yehorsk.medical_platform_mobile.feature.auth.presentation.terms.viewmodel.TermsViewModel
 import com.yehorsk.medical_platform_mobile.MainViewModel
 import com.yehorsk.medical_platform_mobile.core.data.network.HttpClientFactory
 import com.yehorsk.medical_platform_mobile.core.data.network.TokenRefresher
@@ -23,6 +24,7 @@ val authModule = module {
     viewModelOf(::ForgotPasswordScreenViewModel)
     viewModelOf(::EmailVerificationViewModel)
     viewModelOf(::RegisterSuccessScreenViewModel)
+    viewModelOf(::TermsViewModel)
     viewModelOf(::MainViewModel)
     single {
         HttpClientFactory(get(), get(), get()).create(get())

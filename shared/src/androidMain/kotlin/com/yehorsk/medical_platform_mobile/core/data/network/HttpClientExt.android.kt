@@ -1,6 +1,7 @@
 package com.yehorsk.medical_platform_mobile.core.data.network
 
 import com.yehorsk.medical_platform_mobile.core.util.DataError
+import com.yehorsk.medical_platform_mobile.core.util.DataErrorException
 import com.yehorsk.medical_platform_mobile.core.util.Result
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.statement.HttpResponse
@@ -20,6 +21,8 @@ actual suspend fun <T> platformSafeCall(
     return try {
         val response = execute()
         handleResponse(response)
+    } catch (e: DataErrorException) {
+        Result.Failure(e.error)
     } catch (e: UnknownHostException) {
         Result.Failure(DataError.Remote.Status.NO_INTERNET)
     } catch (e: ConnectException) {

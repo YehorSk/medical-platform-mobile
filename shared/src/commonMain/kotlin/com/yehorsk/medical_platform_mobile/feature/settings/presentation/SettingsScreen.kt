@@ -1,5 +1,7 @@
 package com.yehorsk.medical_platform_mobile.feature.settings.presentation
 
+import medicalplatformmobile.shared.generated.resources.devices_24px
+import medicalplatformmobile.shared.generated.resources.your_devices
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,14 +21,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.DestructiveConfirmationDialog
-import com.yehorsk.medical_platform_mobile.core.util.ObserveAsEvents
 import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.component.SettingsMainHeader
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.component.SettingsMenuItem
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.component.SettingsMenuSection
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.component.SettingsSection
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.viewmodel.SettingsAction
-import com.yehorsk.medical_platform_mobile.feature.settings.presentation.viewmodel.SettingsScreenEvent
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.viewmodel.SettingsState
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.viewmodel.SettingsViewModel
 import com.yehorsk.medical_platform_mobile.util.getRole
@@ -61,16 +61,10 @@ fun SettingsScreen(
     navigateToUpdatePwdPage: () -> Unit,
     navigateToMySchedulePage: () -> Unit = {},
     navigateToAccountActivityPage: () -> Unit,
+    navigateToDevicesPage: () -> Unit,
     navigateToLanguagePage: () -> Unit,
-    onLogoutClicked: () -> Unit,
 ){
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-    ObserveAsEvents(viewModel.events) { event ->
-        when(event){
-            SettingsScreenEvent.OnLogoutSuccess -> onLogoutClicked()
-        }
-    }
 
     SettingsScreenRoot(
         modifier = modifier,
@@ -88,6 +82,9 @@ fun SettingsScreen(
                 }
                 is SettingsAction.GoToAccountActivityClicked -> {
                     navigateToAccountActivityPage()
+                }
+                is SettingsAction.GoToDevicesClicked -> {
+                    navigateToDevicesPage()
                 }
                 is SettingsAction.GoToLanguageClicked -> {
                     navigateToLanguagePage()
@@ -183,6 +180,7 @@ private fun settingsSections(role: UserRole): List<SettingsMenuSection> = listOf
         title = UiRes.string.settings_section_security,
         items = listOf(
             SettingsMenuItem(UiRes.string.settings_change_password, UiRes.drawable.lock_24px, SettingsAction.GoToUpdatePwdScreen),
+            SettingsMenuItem(UiRes.string.your_devices, UiRes.drawable.devices_24px, SettingsAction.GoToDevicesClicked),
             SettingsMenuItem(UiRes.string.account_activity, UiRes.drawable.history_24px, SettingsAction.GoToAccountActivityClicked)
         )
     ),

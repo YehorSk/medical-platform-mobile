@@ -5,7 +5,6 @@ import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.ApiRes
 import com.yehorsk.medical_platform_mobile.core.domain.model.User
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.Result
-import com.yehorsk.medical_platform_mobile.feature.auth.data.dto.RefreshTokenDto
 import com.yehorsk.medical_platform_mobile.feature.auth.domain.models.AuthData
 import com.yehorsk.medical_platform_mobile.feature.auth.presentation.forgot_password.viewmodel.ForgotPasswordForm
 import com.yehorsk.medical_platform_mobile.feature.auth.presentation.login.viewmodel.LoginForm
@@ -16,8 +15,6 @@ interface AuthService {
     suspend fun login(form: LoginForm): Result<ApiResponseWithData<AuthData>, DataError.Remote>
 
     suspend fun register(form: RegisterForm): Result<ApiResponseDto, DataError.Remote>
-
-    suspend fun refresh(token: RefreshTokenDto): Result<ApiResponseWithData<AuthData>, DataError.Remote>
 
     suspend fun me(): Result<ApiResponseWithData<User>, DataError.Remote>
 

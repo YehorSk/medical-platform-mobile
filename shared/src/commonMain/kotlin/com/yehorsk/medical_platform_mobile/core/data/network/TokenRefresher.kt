@@ -2,11 +2,12 @@ package com.yehorsk.medical_platform_mobile.core.data.network
 
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.request.RefreshRequestDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.ApiResponseWithData
+import com.yehorsk.medical_platform_mobile.core.data.session.SessionManager
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
-import com.yehorsk.medical_platform_mobile.core.util.AuthEventManager
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.Result
+import com.yehorsk.medical_platform_mobile.core.util.toUiText
 import com.yehorsk.medical_platform_mobile.feature.auth.data.dto.AuthDataDto
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.auth.providers.BearerTokens
@@ -16,21 +17,24 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 sealed interface RefreshResult {
     data class Refreshed(val tokens: BearerTokens) : RefreshResult
     data object LoggedOut : RefreshResult
-    data object Failed : RefreshResult
+    data class Failed(val error: DataError.Remote) : RefreshResult
 }
 
 class TokenRefresher(
     private val sessionStorage: SessionStorage,
-    private val authEventManager: AuthEventManager,
+    private val sessionManager: SessionManager,
     private val logger: MainLogger
 ) {
     private val mutex = Mutex()
 
-    private var lastRefreshFailed = false
+    private var lastFailure: Pair<DataError.Remote, TimeMark>? = null
 
     suspend fun refresh(
         client: HttpClient,
@@ -45,17 +49,20 @@ class TokenRefresher(
         staleAccessToken: String?,
         markRequest: HttpRequestBuilder.() -> Unit
     ): RefreshResult {
-        val authInfo = sessionStorage.observeAuthData().firstOrNull()
-        if (authInfo == null || authInfo.refreshToken.isBlank()) {
-            sessionStorage.clearAuthData()
+        val authInfo = sessionStorage.observeAuthData().firstOrNull() ?: return RefreshResult.LoggedOut
+        if (authInfo.refreshToken.isBlank()) {
+            sessionManager.signOut()
             return RefreshResult.LoggedOut
         }
 
-        if (staleAccessToken != null && authInfo.accessToken != staleAccessToken) {
-            lastRefreshFailed = false
+        if (authInfo.accessToken != staleAccessToken) {
             return RefreshResult.Refreshed(
                 BearerTokens(authInfo.accessToken, authInfo.refreshToken)
             )
+        }
+
+        lastFailure?.let { (error, failedAt) ->
+            if (failedAt.elapsedNow() < FAILURE_SHARED_FOR) return RefreshResult.Failed(error)
         }
 
         val result = client.post<RefreshRequestDto, ApiResponseWithData<AuthDataDto>>(
@@ -70,8 +77,9 @@ class TokenRefresher(
 
         return when (result) {
             is Result.Success -> {
-                lastRefreshFailed = false
-                sessionStorage.setAuthData(result.data.data)
+                sessionStorage.updateAuthData { current ->
+                    if (current.refreshToken == authInfo.refreshToken) result.data.data else current
+                }
                 RefreshResult.Refreshed(
                     BearerTokens(
                         accessToken = result.data.data.accessToken,
@@ -81,31 +89,26 @@ class TokenRefresher(
             }
             is Result.Failure -> {
                 logger.debug("TokenRefresher refresh failed -> ${result.error}")
-                if (result.error.isSessionRejected()) {
-                    sessionStorage.clearAuthData()
-                    authEventManager.triggerLogout()
-                    RefreshResult.LoggedOut
-                } else {
-                    lastRefreshFailed = true
-                    RefreshResult.Failed
+                when (result.error) {
+                    DataError.Remote.Status.UNAUTHORIZED,
+                    DataError.Remote.Status.FORBIDDEN -> {
+                        sessionManager.signOut(DataError.Remote.Status.UNAUTHORIZED.toUiText())
+                        RefreshResult.LoggedOut
+                    }
+                    DataError.Remote.Status.DOCTOR_NOT_APPROVED -> {
+                        sessionManager.signOut(result.error.toUiText())
+                        RefreshResult.LoggedOut
+                    }
+                    else -> {
+                        lastFailure = result.error to TimeSource.Monotonic.markNow()
+                        RefreshResult.Failed(result.error)
+                    }
                 }
             }
         }
     }
 
-    suspend fun onUnauthorizedAfterRefresh(path: String) = mutex.withLock {
-        if (lastRefreshFailed) return@withLock
-        sessionStorage.observeAuthData().firstOrNull() ?: return@withLock
-        logger.debug("TokenRefresher 401 on $path after refresh, ending session")
-        sessionStorage.clearAuthData()
-        authEventManager.triggerLogout()
-    }
-
-    private fun DataError.Remote.isSessionRejected(): Boolean = when (this) {
-        DataError.Remote.Status.UNAUTHORIZED,
-        DataError.Remote.Status.FORBIDDEN,
-        DataError.Remote.Status.BAD_REQUEST,
-        DataError.Remote.Status.NOT_FOUND -> true
-        else -> false
+    private companion object {
+        val FAILURE_SHARED_FOR = 1.seconds
     }
 }

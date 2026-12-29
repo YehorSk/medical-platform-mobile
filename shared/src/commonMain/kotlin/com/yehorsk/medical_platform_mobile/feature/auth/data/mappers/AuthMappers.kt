@@ -5,11 +5,23 @@ import com.yehorsk.medical_platform_mobile.core.data.mappers.toWorkplace
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.DoctorResponseDto
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.PagedResponseDto
 import com.yehorsk.medical_platform_mobile.feature.auth.data.dto.AuthDataDto
+import com.yehorsk.medical_platform_mobile.feature.auth.data.dto.LoginRequestDto
+import com.yehorsk.medical_platform_mobile.feature.auth.presentation.login.viewmodel.LoginForm
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.UserResponseDto
 import com.yehorsk.medical_platform_mobile.core.domain.model.Doctor
 import com.yehorsk.medical_platform_mobile.feature.auth.domain.models.AuthData
 import com.yehorsk.medical_platform_mobile.core.domain.model.User
 import kotlin.time.Instant
+
+private const val DEVICE_NAME_MAX_LENGTH = 100
+
+fun LoginForm.toLoginRequestDto(deviceId: String, deviceName: String) = LoginRequestDto(
+    email = email,
+    password = password,
+    lang = lang,
+    deviceId = deviceId,
+    deviceName = deviceName.trim().take(DEVICE_NAME_MAX_LENGTH)
+)
 
 fun AuthDataDto.toAuthData() = AuthData(
     user = user.toUser(),

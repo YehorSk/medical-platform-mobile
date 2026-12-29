@@ -19,7 +19,7 @@ sealed interface Screen {
     ) : Screen
     @Serializable data object ForgotPwd : Screen
 
-    @Serializable data object Terms : Screen
+    @Serializable data class Terms(val canAccept: Boolean = false) : Screen
 
     @Serializable data class VerifyEmail(
         val token: String
@@ -111,6 +111,8 @@ sealed interface Screen {
     @Serializable data object MySchedule: Screen
 
     @Serializable data object AccountActivity: Screen
+
+    @Serializable data object Devices: Screen
 
     @Serializable data object Language: Screen
 

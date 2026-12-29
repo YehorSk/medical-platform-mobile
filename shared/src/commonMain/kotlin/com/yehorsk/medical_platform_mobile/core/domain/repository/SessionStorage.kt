@@ -10,6 +10,8 @@ interface SessionStorage {
 
     suspend fun setAuthData(authData: AuthDataDto)
 
+    suspend fun updateAuthData(transform: (AuthDataDto) -> AuthDataDto)
+
     suspend fun clearAuthData()
 
     suspend fun getAccessToken(): String?
@@ -17,3 +19,6 @@ interface SessionStorage {
     suspend fun getRefreshToken(): String?
 
 }
+
+suspend fun SessionStorage.setTermsAccepted(accepted: Boolean) =
+    updateAuthData { it.copy(user = it.user.copy(termsAccepted = accepted)) }

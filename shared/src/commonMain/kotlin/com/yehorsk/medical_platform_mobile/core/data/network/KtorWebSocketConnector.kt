@@ -2,8 +2,10 @@ package com.yehorsk.medical_platform_mobile.core.data.network
 
 import com.yehorsk.medical_platform_mobile.core.data.lifecycle.AppLifecycleObserver
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.ws.WebSocketMessageDto
+import com.yehorsk.medical_platform_mobile.core.data.session.sessionId
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
+import com.yehorsk.medical_platform_mobile.core.domain.repository.setTermsAccepted
 import com.yehorsk.medical_platform_mobile.core.util.AuthEventManager
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.EmptyResult
@@ -59,7 +61,6 @@ class KtorWebSocketConnector(
 
     private var currentSession: WebSocketSession? = null
 
-    private var authFailuresInRow = 0
     private var quickReconnects = 0
 
     private val isConnected = connectivityObserver
@@ -84,21 +85,19 @@ class KtorWebSocketConnector(
             false
         )
 
-    // Реагируем только на факт "авторизован / нет", а не на каждое обновление токена,
-    // иначе refreshTokens -> setAuthData будет перезапускать сокет.
-    private val isAuthorized = sessionStorage
+    private val activeSessionId = sessionStorage
         .observeAuthData()
-        .map { it != null }
+        .map { authData -> authData?.takeIf { it.user.termsAccepted }?.sessionId() }
         .distinctUntilChanged()
 
     val messages: Flow<WebSocketMessageDto> = combine(
-        isAuthorized,
+        activeSessionId,
         isConnected,
         isInForeground
-    ) { authorized, isConnected, isInForeground ->
+    ) { sessionId, isConnected, isInForeground ->
         when {
-            !authorized -> {
-                logger.info("No authentication details. Clearing session and disconnecting...")
+            sessionId == null -> {
+                logger.info("No session or Terms not accepted. Disconnecting...")
                 _connectionState.value = ConnectionState.DISCONNECTED
                 currentSession?.close()
                 currentSession = null
@@ -180,30 +179,21 @@ class KtorWebSocketConnector(
     }
 
     /**
-     * The server closes the socket with 1008 once the handshake access token expires (or if it was
-     * invalid). Refresh and reconnect; only a second "Authentication failed" in a row ends the session.
+     * The server closes the socket with 1008 once the session ends or the handshake access token
+     * is no longer valid. Refresh and reconnect; only a rejected refresh ends the session.
      */
     private suspend fun handleAuthClose(cause: SocketAuthException): Boolean {
+        if (cause is SocketAuthException.TermsRequired) {
+            authEventManager.triggerTermsRequired()
+            sessionStorage.setTermsAccepted(false)
+            return false
+        }
+
         _connectionState.value = ConnectionState.CONNECTING
 
-        when (cause) {
-            is SocketAuthException.Renewed -> {
-                authFailuresInRow = 0
-                quickReconnects = 0
-                return true
-            }
-            is SocketAuthException.TokenExpired -> authFailuresInRow = 0
-            is SocketAuthException.AuthFailed -> {
-                if (cause.sessionLifetime > STABLE_SESSION_DURATION) authFailuresInRow = 0
-                authFailuresInRow++
-                if (authFailuresInRow > 1) {
-                    logger.info("WebSocket auth failed again after refresh, logging out")
-                    authFailuresInRow = 0
-                    sessionStorage.clearAuthData()
-                    authEventManager.triggerLogout()
-                    return false
-                }
-            }
+        if (cause is SocketAuthException.Renewed) {
+            quickReconnects = 0
+            return true
         }
 
         // Expiry is routine, but a socket that keeps dying right after connecting (e.g. clock skew)
@@ -222,9 +212,7 @@ class KtorWebSocketConnector(
                 logger.info("Refresh rejected, not reconnecting WebSocket")
                 false
             }
-            RefreshResult.Failed -> {
-                // Network trouble: don't count it as an auth failure, try again after a pause
-                authFailuresInRow = 0
+            is RefreshResult.Failed -> {
                 connectionRetryHandler.applyRetryDelay(maxOf(quickReconnects, 1).toLong())
                 true
             }
@@ -338,24 +326,22 @@ internal suspend fun HttpClient.openChatSocket(accessToken: String): DefaultClie
             }
         }
     } catch (_: SocketHandshakeUnauthorizedException) {
-        throw SocketAuthException.TokenExpired(accessToken, Duration.ZERO)
+        throw SocketAuthException.Rejected(accessToken, Duration.ZERO, "Handshake rejected with 401")
     }
 
 internal class SocketHandshakeUnauthorizedException : IOException("WebSocket handshake rejected with 401")
 
-/** Socket ended for an auth reason; [accessToken] is the token the socket was opened with. */
 sealed class SocketAuthException(
     val accessToken: String,
     val sessionLifetime: Duration,
     message: String
 ) : IOException(message) {
-    class TokenExpired(accessToken: String, lifetime: Duration) :
-        SocketAuthException(accessToken, lifetime, "Token expired")
+    class Rejected(accessToken: String, lifetime: Duration, reason: String) :
+        SocketAuthException(accessToken, lifetime, reason)
 
-    class AuthFailed(accessToken: String, lifetime: Duration) :
-        SocketAuthException(accessToken, lifetime, "Authentication failed")
+    class TermsRequired(accessToken: String, lifetime: Duration) :
+        SocketAuthException(accessToken, lifetime, "Terms not accepted")
 
-    // Closed by us after renewing the token ahead of expiry
     class Renewed(accessToken: String, lifetime: Duration) :
         SocketAuthException(accessToken, lifetime, "Token renewed")
 
@@ -363,8 +349,9 @@ sealed class SocketAuthException(
         fun from(reason: CloseReason?, accessToken: String, lifetime: Duration): SocketAuthException? {
             if (reason?.code != CloseReason.Codes.VIOLATED_POLICY.code) return null
             return when (reason.message) {
-                "Token expired" -> TokenExpired(accessToken, lifetime)
-                "Authentication failed" -> AuthFailed(accessToken, lifetime)
+                "Session ended", "Token expired", "Authentication failed" ->
+                    Rejected(accessToken, lifetime, reason.message)
+                "Terms not accepted" -> TermsRequired(accessToken, lifetime)
                 else -> null
             }
         }

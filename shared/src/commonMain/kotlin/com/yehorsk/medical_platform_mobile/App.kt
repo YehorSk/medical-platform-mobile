@@ -1,5 +1,9 @@
 package com.yehorsk.medical_platform_mobile
 
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.yehorsk.medical_platform_mobile.navigation.Screen
+import com.yehorsk.medical_platform_mobile.navigation.isInAuthGraph
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -12,6 +16,7 @@ import com.yehorsk.medical_platform_mobile.core.util.AuthEventManager
 import com.yehorsk.medical_platform_mobile.core.util.LocalSnackbarHostState
 import com.yehorsk.medical_platform_mobile.core.util.ObserveAsEvents
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
+import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
 import com.yehorsk.medical_platform_mobile.core.util.toUiText
 import com.yehorsk.medical_platform_mobile.core.ui.permissions.NotificationPermissionEffect
 import com.yehorsk.medical_platform_mobile.core.ui.locale.ProvideAppLanguage
@@ -20,6 +25,7 @@ import com.yehorsk.medical_platform_mobile.navigation.NavigationRoot
 import com.yehorsk.medical_platform_mobile.navigation.PushNavigationEffect
 import com.yehorsk.medical_platform_mobile.navigation.navigateToLogin
 import com.yehorsk.theme.AppTheme
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -42,14 +48,21 @@ fun App(
 
     ObserveAsEvents(authEventManager.authEvents){event ->
         when(event) {
-            AuthEvent.NavigateToLogin -> navController.navigateToLogin()
+            is AuthEvent.SignedOut -> scope.launch {
+                navController.currentBackStackEntryFlow.first()
+                navController.navigateToLogin()
+                event.message?.let { message ->
+                    SnackbarController.sendEvent(SnackbarEvent(message = message.asStringAsync()))
+                }
+            }
+            AuthEvent.TermsRequired -> if (navController.currentDestination?.isInAuthGraph() == false) {
+                navController.navigate(Screen.Terms(canAccept = true)) { launchSingleTop = true }
+            }
         }
     }
 
-    ObserveAsEvents(viewModel.events){event ->
-        when(event) {
-            is MainEvent.OnSessionExpired -> navController.navigateToLogin()
-        }
+    LifecycleEventEffect(Lifecycle.Event.ON_START) {
+        viewModel.checkSession()
     }
 
     ObserveAsEvents(flow = SnackbarController.events, snackbarHostState) { event ->

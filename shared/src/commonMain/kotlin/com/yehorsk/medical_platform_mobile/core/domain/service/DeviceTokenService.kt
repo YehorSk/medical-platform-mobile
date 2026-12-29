@@ -8,6 +8,4 @@ interface DeviceTokenService {
 
     suspend fun register(token: String): EmptyResult<DataError.Remote>
 
-    suspend fun unregister(token: String): EmptyResult<DataError.Remote>
-
 }

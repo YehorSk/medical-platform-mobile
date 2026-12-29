@@ -86,8 +86,7 @@ fun LocalAuthScreen(
     modifier: Modifier = Modifier,
     viewModel: LocalAuthScreenViewModel,
     languageViewModel: LanguageViewModel = koinViewModel(),
-    onPinIsCorrect: (UserRole) -> Unit,
-    onPinIsIncorrect: () -> Unit
+    onPinIsCorrect: (UserRole) -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val languageState by languageViewModel.uiState.collectAsStateWithLifecycle()
@@ -101,9 +100,6 @@ fun LocalAuthScreen(
         keyboardController?.hide()
         when (event) {
             LocalAuthEvent.Success -> onPinIsCorrect(state.userRole!!)
-            LocalAuthEvent.TooManyFailedAttempts,
-            LocalAuthEvent.SessionExpired,
-            LocalAuthEvent.PinForgotten -> onPinIsIncorrect()
         }
     }
 

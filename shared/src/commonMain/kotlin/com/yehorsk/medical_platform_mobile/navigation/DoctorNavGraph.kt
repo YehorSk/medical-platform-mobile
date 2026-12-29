@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.navigation
 
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.devices.DevicesScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
@@ -53,7 +54,7 @@ fun NavGraphBuilder.doctorNavGraph(
                 navigateToNotifications = { navController.navigate(Screen.Notifications) },
                 navigateToAppointmentsScreen = { navController.navigate(Screen.MyAppointments) },
                 navigateToAppointmentDetails = { id -> navController.navigate(Screen.AppointmentDetails(id)) },
-                navigateToTerms = { navController.navigate(Screen.Terms) { launchSingleTop = true } }
+                navigateToTerms = { navController.navigate(Screen.Terms(canAccept = true)) { launchSingleTop = true } }
             )
         }
         composable<Screen.Connect> {
@@ -208,9 +209,6 @@ fun NavGraphBuilder.doctorNavGraph(
                 navigateToUpdatePwdPage = {
                     navController.navigate(Screen.UpdatePwd)
                 },
-                onLogoutClicked = {
-                    navController.navigateToLogin()
-                },
                 navigateToMySchedulePage = {
                     navController.navigate(Screen.MySchedule)
                 },
@@ -219,11 +217,23 @@ fun NavGraphBuilder.doctorNavGraph(
                 },
                 navigateToAccountActivityPage = {
                     navController.navigate(Screen.AccountActivity)
+                },
+                navigateToDevicesPage = {
+                    navController.navigate(Screen.Devices)
                 }
             )
         }
         composable<Screen.Language>{
             LanguageScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable<Screen.Devices>{
+            DevicesScreen(
                 modifier = modifier
                     .fillMaxSize(),
                 onGoBackClicked = {

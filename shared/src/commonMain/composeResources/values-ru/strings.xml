@@ -706,4 +706,18 @@
     <string name="language_ukrainian">Українська</string>
     <string name="language_russian">Русский</string>
     <string name="language_slovak">Slovenčina</string>
+    <string name="error_doctor_not_approved">Ваш аккаунт врача не одобрен. Войти можно будет после одобрения администратором</string>
+    <string name="your_devices">Ваши устройства</string>
+    <string name="your_devices_hint">На этих устройствах выполнен вход в ваш аккаунт. Если какое-то вам незнакомо, завершите его сеанс и смените пароль.</string>
+    <string name="device_unknown">Неизвестное устройство</string>
+    <string name="device_current">Это устройство</string>
+    <string name="device_signed_in">Вход: %1$s</string>
+    <string name="device_last_active">Последняя активность: %1$s</string>
+    <string name="device_end_session">Завершить сеанс</string>
+    <string name="device_end_others">Завершить все остальные сеансы</string>
+    <string name="device_end_title">Завершить этот сеанс?</string>
+    <string name="device_end_description">На устройстве «%1$s» будет выполнен выход из аккаунта.</string>
+    <string name="device_end_others_title">Завершить все остальные сеансы?</string>
+    <string name="device_end_others_description">Вход сохранится только на этом устройстве.</string>
+    <string name="device_end_confirm">Завершить</string>
 </resources>

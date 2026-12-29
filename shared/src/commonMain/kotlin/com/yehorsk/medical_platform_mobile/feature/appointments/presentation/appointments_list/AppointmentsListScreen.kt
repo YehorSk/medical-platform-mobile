@@ -14,11 +14,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +29,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
+import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultRefreshButton
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.NoConnectionBanner
 import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
@@ -49,7 +47,6 @@ import medicalplatformmobile.shared.generated.resources.filters
 import medicalplatformmobile.shared.generated.resources.my_appointments
 import medicalplatformmobile.shared.generated.resources.no_appointments
 import medicalplatformmobile.shared.generated.resources.no_appointments_match_filters
-import medicalplatformmobile.shared.generated.resources.refresh
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -126,7 +123,7 @@ fun AppointmentsListScreenRoot(
                     onModeSelected = { onAction(AppointmentsListAction.OnViewModeChanged(it)) }
                 )
                 Spacer(Modifier.weight(1f))
-                RefreshButton(
+                DefaultRefreshButton(
                     isRefreshing = state.isRefreshing,
                     enabled = !state.isLoading,
                     onClick = { onAction(AppointmentsListAction.OnRefreshClicked) }
@@ -236,32 +233,6 @@ private fun TopBarFilterButton(
                     .align(Alignment.TopEnd)
                     .size(8.dp)
                     .background(MaterialTheme.colorScheme.error, CircleShape)
-            )
-        }
-    }
-}
-
-@Composable
-private fun RefreshButton(
-    isRefreshing: Boolean,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    if (isRefreshing) {
-        CircularProgressIndicator(
-            modifier = Modifier
-                .padding(12.dp)
-                .size(24.dp),
-            strokeWidth = 2.dp
-        )
-    } else {
-        IconButton(
-            enabled = enabled,
-            onClick = onClick
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Refresh,
-                contentDescription = stringResource(UiRes.string.refresh)
             )
         }
     }

@@ -706,4 +706,18 @@
     <string name="language_ukrainian">Українська</string>
     <string name="language_russian">Русский</string>
     <string name="language_slovak">Slovenčina</string>
+    <string name="error_doctor_not_approved">Ваш обліковий запис лікаря не схвалено. Увійти можна буде після схвалення адміністратором</string>
+    <string name="your_devices">Ваші пристрої</string>
+    <string name="your_devices_hint">На цих пристроях виконано вхід у ваш обліковий запис. Якщо якийсь вам незнайомий, завершіть його сеанс і змініть пароль.</string>
+    <string name="device_unknown">Невідомий пристрій</string>
+    <string name="device_current">Цей пристрій</string>
+    <string name="device_signed_in">Вхід: %1$s</string>
+    <string name="device_last_active">Остання активність: %1$s</string>
+    <string name="device_end_session">Завершити сеанс</string>
+    <string name="device_end_others">Завершити всі інші сеанси</string>
+    <string name="device_end_title">Завершити цей сеанс?</string>
+    <string name="device_end_description">На пристрої «%1$s» буде виконано вихід з облікового запису.</string>
+    <string name="device_end_others_title">Завершити всі інші сеанси?</string>
+    <string name="device_end_others_description">Вхід залишиться лише на цьому пристрої.</string>
+    <string name="device_end_confirm">Завершити</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.navigation
 
+import com.yehorsk.medical_platform_mobile.feature.settings.presentation.devices.DevicesScreen
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -65,7 +66,7 @@ fun NavGraphBuilder.patientNavGraph(
                 navigateToConversation = { id -> navController.navigate(Screen.ChatDetails(id)) },
                 navigateToAppointmentDetails = { id -> navController.navigate(Screen.AppointmentDetails(id)) },
                 navigateToNotifications = { navController.navigate(Screen.Notifications) },
-                navigateToTerms = { navController.navigate(Screen.Terms) { launchSingleTop = true } }
+                navigateToTerms = { navController.navigate(Screen.Terms(canAccept = true)) { launchSingleTop = true } }
             )
         }
         composable<Screen.Connect> {
@@ -162,13 +163,22 @@ fun NavGraphBuilder.patientNavGraph(
                 navigateToAccountActivityPage = {
                     navController.navigate(Screen.AccountActivity)
                 },
-                onLogoutClicked = {
-                    navController.navigateToLogin()
+                navigateToDevicesPage = {
+                    navController.navigate(Screen.Devices)
                 }
             )
         }
         composable<Screen.Language>{
             LanguageScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable<Screen.Devices>{
+            DevicesScreen(
                 modifier = modifier
                     .fillMaxSize(),
                 onGoBackClicked = {

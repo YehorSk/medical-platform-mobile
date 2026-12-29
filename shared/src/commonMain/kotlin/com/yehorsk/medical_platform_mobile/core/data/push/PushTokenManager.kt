@@ -1,5 +1,7 @@
 package com.yehorsk.medical_platform_mobile.core.data.push
 
+import com.yehorsk.medical_platform_mobile.core.data.session.sessionId
+import com.yehorsk.medical_platform_mobile.feature.auth.domain.models.AuthData
 import co.touchlab.kermit.Logger
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
 import com.yehorsk.medical_platform_mobile.core.domain.service.DeviceTokenService
@@ -15,13 +17,12 @@ import kotlinx.coroutines.launch
 
 /**
  * Keeps the backend's device-token registration in sync with the session:
- * - a session appears (login or app start with a saved session) -> register the token
+ * - a session appears (every login, or app start with a saved session) or the user accepts
+ *   the Terms -> register the token; the backend refuses it until the Terms are accepted
  * - FCM rotates the token while logged in -> register the new one
  * - the session goes away (logout or forced logout) -> delete the token locally,
  *   which invalidates it at FCM even when the backend can no longer be reached.
- *
- * On a normal logout, call [unregisterFromBackend] before clearing the session,
- * while the access token is still valid.
+ *   The backend removes the registration itself when the session ends.
  */
 class PushTokenManager(
     private val sessionStorage: SessionStorage,
@@ -31,21 +32,21 @@ class PushTokenManager(
 ) {
 
     private val logger = Logger.withTag("PushTokenManager")
-    private var previousUserId: String? = null
+    private var hadSession = false
 
     init {
         sessionStorage
             .observeAuthData()
-            // Token refreshes re-emit auth data; only react when the user changes.
-            .map { it?.user?.id }
+            // Token refreshes re-emit auth data; only react to a new session or accepted Terms.
+            .map { it?.toPushSession() }
             .distinctUntilChanged()
-            .onEach { userId ->
+            .onEach { session ->
                 when {
-                    userId != null -> registerCurrentToken()
+                    session != null -> if (session.termsAccepted) registerCurrentToken()
                     // Only on a real logout, not on every start without a session.
-                    previousUserId != null -> deleteLocalToken()
+                    hadSession -> deleteLocalToken()
                 }
-                previousUserId = userId
+                hadSession = session != null
             }
             .launchIn(applicationScope)
     }
@@ -58,11 +59,10 @@ class PushTokenManager(
         }
     }
 
-    suspend fun unregisterFromBackend() {
-        val token = runCatchingToken { pushTokenProvider.getToken() } ?: return
-        deviceTokenService.unregister(token)
-            .onFailure { logger.w { "Failed to unregister device token: $it" } }
-    }
+    private fun AuthData.toPushSession() = PushSession(
+        id = sessionId(),
+        termsAccepted = user.termsAccepted
+    )
 
     private suspend fun registerCurrentToken() {
         val token = runCatchingToken { pushTokenProvider.getToken() } ?: return
@@ -89,5 +89,7 @@ class PushTokenManager(
             null
         }
     }
+
+    private data class PushSession(val id: String, val termsAccepted: Boolean)
 
 }

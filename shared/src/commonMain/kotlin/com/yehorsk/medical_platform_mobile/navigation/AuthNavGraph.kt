@@ -63,7 +63,7 @@ fun NavGraphBuilder.authGraph(
                     navController.navigate(Screen.RegisterSuccess(it))
                 },
                 onTermsClicked = {
-                    navController.navigate(Screen.Terms){
+                    navController.navigate(Screen.Terms()){
                         launchSingleTop = true
                     }
                 }
@@ -80,9 +80,6 @@ fun NavGraphBuilder.authGraph(
                 viewModel = viewModel,
                 onPinIsCorrect = { role ->
                     navigateToMain(navController, role)
-                },
-                onPinIsIncorrect = {
-                    navController.navigateToLogin()
                 }
             )
         }

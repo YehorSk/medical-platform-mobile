@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.navigation
 
+import androidx.navigation.toRoute
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -75,8 +76,9 @@ fun NavigationRoot(
                     navController = navController,
                     onChatFullScreenChange = { isChatFullScreen = it }
                 )
-                composable<Screen.Terms> {
+                composable<Screen.Terms> { backStackEntry ->
                     TermsScreen(
+                        canAccept = backStackEntry.toRoute<Screen.Terms>().canAccept,
                         onGoBackClicked = { navController.navigateUp() }
                     )
                 }
@@ -91,6 +93,11 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.isLocking(): Boole
     targetState.destination.hasRoute<Screen.LocalAuth>() && !initialState.destination.isInAuthGraph()
 
 fun NavController.navigateToLogin() {
+    clearBackStack<Screen.Home>()
+    clearBackStack<Screen.Connect>()
+    clearBackStack<Screen.Health>()
+    clearBackStack<Screen.Chat>()
+    clearBackStack<Screen.Settings>()
     navigate(Screen.Login) {
         popUpTo(0) {
             inclusive = true
