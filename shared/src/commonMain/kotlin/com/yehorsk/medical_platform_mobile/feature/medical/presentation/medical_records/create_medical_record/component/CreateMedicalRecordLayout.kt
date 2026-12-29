@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.create_medical_record.component
 
+import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Gender
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -34,6 +35,7 @@ fun CreateMedicalRecordScreenLayout(
         firstPane = { DetailsPane(state = state, onAction = onAction) },
         secondPane = {
             AnatomyPane(
+                gender = state.appointment?.patient?.gender ?: Gender.UNKNOWN,
                 selectedRegion = state.selectedRegion,
                 selectedParts = state.form.selectedBodyParts,
                 onBodyPartToggled = { onAction(CreateRecordAction.OnBodyPartSelected(it)) },

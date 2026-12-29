@@ -362,7 +362,6 @@
     <string name="gender_title">Стать</string>
     <string name="gender_male">Чоловіча</string>
     <string name="gender_female">Жіноча</string>
-    <string name="gender_prefer_not_to_say">Не вказувати</string>
 
     <string name="date_of_birth_title">Дата народження</string>
 
@@ -720,4 +719,7 @@
     <string name="device_end_others_title">Завершити всі інші сеанси?</string>
     <string name="device_end_others_description">Вхід залишиться лише на цьому пристрої.</string>
     <string name="device_end_confirm">Завершити</string>
+    <string name="notification_new_sign_in">Новий вхід до вашого облікового запису</string>
+    <string name="notification_new_sign_in_text">Якщо це були не ви, завершіть сеанс у розділі «Ваші пристрої» та змініть пароль.</string>
+    <string name="device_new">Новий</string>
 </resources>

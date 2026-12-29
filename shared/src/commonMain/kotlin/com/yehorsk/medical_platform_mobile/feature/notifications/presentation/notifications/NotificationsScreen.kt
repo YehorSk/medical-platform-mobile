@@ -29,6 +29,7 @@ import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
 import com.yehorsk.medical_platform_mobile.feature.notifications.domain.model.Notification
 import com.yehorsk.medical_platform_mobile.feature.notifications.domain.model.NotificationType
 import com.yehorsk.medical_platform_mobile.feature.notifications.presentation.notifications.util.icon
+import com.yehorsk.medical_platform_mobile.feature.notifications.presentation.notifications.util.text
 import com.yehorsk.medical_platform_mobile.feature.notifications.presentation.notifications.util.title
 import com.yehorsk.medical_platform_mobile.feature.notifications.presentation.notifications.viewmodel.NotificationsAction
 import com.yehorsk.medical_platform_mobile.feature.notifications.presentation.notifications.viewmodel.NotificationsEvent
@@ -112,6 +113,8 @@ fun NotificationsScreenRoot(
                         DefaultActivityCard(
                             icon = notification.type.icon(),
                             title = notification.type.title(),
+                            details = listOfNotNull(notification.type.text()),
+                            detailsMaxLines = 3,
                             timestamp = notification.createdAt.toLocalShortDisplay(),
                             onClick = { onAction(NotificationsAction.OnNotificationClick(notification)) },
                             badges = {

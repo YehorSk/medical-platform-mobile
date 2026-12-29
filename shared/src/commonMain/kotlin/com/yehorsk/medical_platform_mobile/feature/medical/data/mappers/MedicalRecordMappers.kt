@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.data.mappers
 
+import com.yehorsk.medical_platform_mobile.util.getGender
 import com.yehorsk.medical_platform_mobile.core.data.mappers.toInstantOrNull
 import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.request.SearchMedicalRecordsRequestDto
 import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.MedicalRecordSummaryDto
@@ -87,7 +88,8 @@ fun MedicalRecordDetailsDto.toMedicalRecordDetails() = MedicalRecordDetails(
     appointmentId = appointmentId,
     createdAt = createdAt.toInstantOrNull(),
     updatedAt = updatedAt?.toInstantOrNull(),
-    attachments = attachments.map { it.toMedicalRecordAttachment() }
+    attachments = attachments.map { it.toMedicalRecordAttachment() },
+    patientGender = patientGender?.let(::getGender)
 )
 
 fun MedicalRecordAttachmentDto.toMedicalRecordAttachment() =MedicalRecordAttachment(

@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.auth.presentation.register.viewmodel
 
+import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Gender
 import kotlinx.serialization.Serializable
 import com.yehorsk.medical_platform_mobile.core.domain.model.UserLang
 
@@ -17,6 +18,7 @@ data class RegisterFormErrors(
     val phone: String = "",
     val firstName: String = "",
     val lastName: String = "",
+    val gender: String = "",
     val role: String = "",
     val licenseNumber: String = "",
     val password: String = "",
@@ -36,6 +38,7 @@ data class RegisterForm(
     val password: String = "12345678",
     val passwordConfirm: String = "12345678",
     val role: String = "Patient",
+    val gender: Gender? = null,
     val termsAccepted: Boolean = false,
     val lang: UserLang? = null,
 )

@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_details.viewmodel
 
+import com.yehorsk.medical_platform_mobile.util.getGender
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -48,7 +49,9 @@ class MedicalRecordDetailsViewModel(
     private var hasLoadedInitialData = false
     private var loadJob: Job? = null
 
-    private val _uiState = MutableStateFlow(MedicalRecordDetailsState())
+    private val _uiState = MutableStateFlow(
+        MedicalRecordDetailsState(patientGender = getGender(savedStateHandle.get<String>("patientGender")))
+    )
     val uiState = _uiState
         .onStart {
             if (!hasLoadedInitialData) {
@@ -122,6 +125,7 @@ class MedicalRecordDetailsViewModel(
                     _uiState.update {
                         it.copy(
                             record = record,
+                            patientGender = record.patientGender ?: it.patientGender,
                             isLoading = false,
                             highlightedParts = record.toHitRegions(),
                             selectedRegion = record.initialRegion()

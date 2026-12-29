@@ -6,5 +6,7 @@
     <string name="notification_channel_appointments_description">Appointment requests, changes and reminders</string>
     <string name="notification_channel_medical_records">Medical records</string>
     <string name="notification_channel_medical_records_description">Problems with files attached to medical records</string>
+    <string name="notification_channel_account_security">Account security</string>
+    <string name="notification_channel_account_security_description">New sign-ins to your account</string>
     <string name="notification_public_title">New notification</string>
 </resources>

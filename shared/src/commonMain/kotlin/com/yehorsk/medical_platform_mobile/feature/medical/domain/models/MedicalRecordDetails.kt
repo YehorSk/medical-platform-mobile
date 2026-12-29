@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.domain.models
 
+import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Gender
 import kotlin.time.Instant
 
 data class MedicalRecordDetails(
@@ -15,5 +16,6 @@ data class MedicalRecordDetails(
     val appointmentId: String?,
     val createdAt: Instant?,
     val updatedAt: Instant?,
-    val attachments: List<MedicalRecordAttachment>
+    val attachments: List<MedicalRecordAttachment>,
+    val patientGender: Gender? = null
 )

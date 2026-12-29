@@ -9,6 +9,5 @@ data class AppointmentDetailsState(
     val isRefreshing: Boolean = false,
     val appointment: Appointment? = null,
     val showBottomSheet: Boolean = false,
-    /** Status change waiting for the user's confirmation in a dialog. */
     val pendingStatusChange: AppointmentStatus? = null,
 )

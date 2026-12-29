@@ -11,6 +11,7 @@ fun Map<String, String?>.toNotificationOrNull(receivedAt: Instant): Notification
     val referenceKey = when (type) {
         NotificationType.NEW_MESSAGE -> PushPayload.KEY_CONVERSATION_ID
         NotificationType.ATTACHMENT_SCAN_FAILED -> PushPayload.KEY_MEDICAL_RECORD_ID
+        NotificationType.NEW_SIGN_IN -> PushPayload.KEY_SESSION_ID
         NotificationType.UNKNOWN -> return null
         else -> PushPayload.KEY_APPOINTMENT_ID
     }

@@ -6,5 +6,7 @@
     <string name="notification_channel_appointments_description">Запросы на приём, изменения и напоминания</string>
     <string name="notification_channel_medical_records">Медицинские записи</string>
     <string name="notification_channel_medical_records_description">Проблемы с файлами, прикреплёнными к медицинским записям</string>
+    <string name="notification_channel_account_security">Безопасность аккаунта</string>
+    <string name="notification_channel_account_security_description">Новые входы в ваш аккаунт</string>
     <string name="notification_public_title">Новое уведомление</string>
 </resources>

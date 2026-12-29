@@ -5,6 +5,7 @@ import com.yehorsk.medical_platform_mobile.util.UiText
 
 data class DevicesState(
     val sessions: List<DeviceSession> = emptyList(),
+    val newSessionId: String? = null,
     val isLoading: Boolean = false,
     val error: UiText? = null,
     val confirmation: EndSessionTarget? = null,

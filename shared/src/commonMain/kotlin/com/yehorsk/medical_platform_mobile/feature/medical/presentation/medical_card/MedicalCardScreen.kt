@@ -26,6 +26,7 @@ import com.kizitonwose.calendar.core.now
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultAssistChip
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
+import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultGenderSelector
 import com.yehorsk.medical_platform_mobile.core.ui.components.cards.DefaultContentCard
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultDatePicker
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultDropdownTextField
@@ -33,7 +34,6 @@ import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.Default
 import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.DestructiveConfirmationDialog
 import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.BloodType
-import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Gender
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.InsuranceCompany
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.response.MedicalCard
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_card.viewmodel.MedicalCardAction
@@ -112,28 +112,12 @@ fun MedicalCardScreenRoot(
                     modifier = cardModifier,
                     title = stringResource(UiRes.string.gender_title),
                     content = {
-                        FlowRow(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            maxItemsInEachRow = if (isExpanded) 3 else 2,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Gender.entries.forEach { type ->
-                                DefaultAssistChip(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(40.dp),
-                                    textStyle = MaterialTheme.typography.labelLarge,
-                                    label = type.toDisplayName().asString(),
-                                    isSelected = state.form.gender == type,
-                                    onClick = {
-                                        onAction(MedicalCardAction.GenderSelected(type))
-                                    }
-                                )
-                            }
-                        }
+                        DefaultGenderSelector(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            selected = state.form.gender,
+                            error = state.genderError,
+                            onGenderSelected = { onAction(MedicalCardAction.GenderSelected(it)) }
+                        )
                     }
                 )
             },

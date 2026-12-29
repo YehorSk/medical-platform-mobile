@@ -366,7 +366,6 @@
     <string name="gender_title">Gender</string>
     <string name="gender_male">Male</string>
     <string name="gender_female">Female</string>
-    <string name="gender_prefer_not_to_say">Prefer not to say</string>
 
     <string name="date_of_birth_title">Date Of Birth</string>
 
@@ -720,4 +719,7 @@
     <string name="device_end_others_title">End all other sessions?</string>
     <string name="device_end_others_description">You will stay signed in only on this device.</string>
     <string name="device_end_confirm">End</string>
+    <string name="notification_new_sign_in">New sign-in to your account</string>
+    <string name="notification_new_sign_in_text">If this wasn’t you, end the session in “Your devices” and change your password.</string>
+    <string name="device_new">New</string>
 </resources>

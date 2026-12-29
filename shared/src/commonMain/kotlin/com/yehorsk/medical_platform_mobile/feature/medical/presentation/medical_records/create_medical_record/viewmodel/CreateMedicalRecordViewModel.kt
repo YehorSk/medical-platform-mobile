@@ -258,11 +258,12 @@ class CreateMedicalRecordViewModel(
     private fun onBodyPartSelected(part: BodyHitRegion) {
         _uiState.update { state ->
             val selectedParts = state.form.selectedBodyParts
+            val otherParts = selectedParts.filterNot { it.isSamePartAs(part) }
 
             state.copy(
                 form = state.form.copy(
-                    selectedBodyParts = if (part in selectedParts) {
-                        selectedParts - part
+                    selectedBodyParts = if (otherParts.size < selectedParts.size) {
+                        otherParts
                     } else {
                         selectedParts + part
                     }

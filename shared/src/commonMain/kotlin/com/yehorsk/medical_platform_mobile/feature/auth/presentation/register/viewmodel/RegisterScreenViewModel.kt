@@ -92,6 +92,15 @@ class RegisterScreenViewModel(
                 validateForm()
             }
 
+            is RegisterAction.UpdateGender -> {
+                _uiState.update {
+                    it.copy(
+                        registerForm = it.registerForm.copy(gender = action.gender)
+                    )
+                }
+                validateForm()
+            }
+
             is RegisterAction.UpdateLicenseNumber -> {
                 _uiState.update {
                     it.copy(
@@ -144,13 +153,14 @@ class RegisterScreenViewModel(
             val isLicenseValid = if(getRole(role) == UserRole.DOCTOR){
                 licenseNumber.isNotBlank()
             } else true
+            val isGenderValid = getRole(role) != UserRole.PATIENT || gender != null
             val isPwdValid = password.isNotBlank() && password == passwordConfirm
             val isCredValid = firstName.isNotBlank() && lastName.isNotBlank()
             val isPhoneValid = phone.isNotBlank() && phone.matches(Regex("^\\+?[0-9]{7,15}$"))
             val isEmailValid = email.matches(Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))
             _uiState.update {
                 it.copy(
-                    isEntryValid = isLicenseValid && isPwdValid && isCredValid && isEmailValid && isPhoneValid && termsAccepted
+                    isEntryValid = isLicenseValid && isGenderValid && isPwdValid && isCredValid && isEmailValid && isPhoneValid && termsAccepted
                 )
             }
         }

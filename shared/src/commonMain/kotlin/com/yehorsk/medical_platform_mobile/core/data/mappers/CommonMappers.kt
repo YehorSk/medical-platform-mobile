@@ -40,6 +40,7 @@ fun ValidationErrorsDto.toRegisterFormErrors(): RegisterFormErrors {
         phone = errorMap["phone"].orEmpty(),
         firstName = errorMap["firstName"].orEmpty(),
         lastName = errorMap["lastName"].orEmpty(),
+        gender = errorMap["gender"].orEmpty(),
         role = errorMap["role"].orEmpty(),
         licenseNumber = errorMap["licenseNumber"].orEmpty(),
         password = errorMap["password"].orEmpty(),

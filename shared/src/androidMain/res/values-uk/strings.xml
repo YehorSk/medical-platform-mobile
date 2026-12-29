@@ -6,5 +6,7 @@
     <string name="notification_channel_appointments_description">Запити на прийом, зміни та нагадування</string>
     <string name="notification_channel_medical_records">Медичні записи</string>
     <string name="notification_channel_medical_records_description">Проблеми з файлами, прикріпленими до медичних записів</string>
+    <string name="notification_channel_account_security">Безпека облікового запису</string>
+    <string name="notification_channel_account_security_description">Нові входи до вашого облікового запису</string>
     <string name="notification_public_title">Нове сповіщення</string>
 </resources>

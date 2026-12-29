@@ -99,6 +99,7 @@ fun MedicalRecordDetailsScreenRoot(
                     },
                     secondPane = {
                         AnatomyPane(
+                            gender = state.patientGender,
                             selectedRegion = state.selectedRegion,
                             selectedParts = state.highlightedParts,
                             onBodyPartToggled = {},

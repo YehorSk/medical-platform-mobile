@@ -18,6 +18,7 @@ import kotlinx.coroutines.withTimeout
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -91,5 +92,22 @@ class DevicesViewModelTest {
         awaitReload()
         assertTrue("DELETE /auth/sessions" in requests)
         assertEquals("refresh", session.getRefreshToken())
+    }
+
+    @Test
+    fun listedNewSessionIsMarkedWithoutAReload() = withViewModel {
+        loaded()
+        onAction(DevicesAction.OnNewSessionOpened("other"))
+        assertEquals("other", uiState.value.newSessionId)
+        assertFalse(uiState.value.isLoading)
+    }
+
+    @Test
+    fun missingNewSessionReloadsAndShowsTheList() = withViewModel {
+        loaded()
+        onAction(DevicesAction.OnNewSessionOpened("ended"))
+        awaitReload()
+        assertNull(loaded().error)
+        assertEquals(2, loaded().sessions.size)
     }
 }

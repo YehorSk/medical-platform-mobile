@@ -32,6 +32,7 @@ class DevicesViewModel(
         when (action) {
             DevicesAction.OnGoBackClicked -> Unit
             DevicesAction.OnRetryClicked -> loadSessions()
+            is DevicesAction.OnNewSessionOpened -> showNewSession(action.sessionId)
             is DevicesAction.OnEndSessionClicked ->
                 _uiState.update { it.copy(confirmation = EndSessionTarget.One(action.session)) }
             DevicesAction.OnEndOthersClicked ->
@@ -57,6 +58,12 @@ class DevicesViewModel(
                     _uiState.update { it.copy(isLoading = false, error = error.toUiText()) }
                 }
         }
+    }
+
+    private fun showNewSession(sessionId: String) {
+        _uiState.update { it.copy(newSessionId = sessionId) }
+        val isListed = _uiState.value.sessions.any { it.id == sessionId }
+        if (!isListed && loadJob?.isActive != true) loadSessions()
     }
 
     private fun endSessions() {

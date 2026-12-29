@@ -196,8 +196,6 @@ class KtorWebSocketConnector(
             return true
         }
 
-        // Expiry is routine, but a socket that keeps dying right after connecting (e.g. clock skew)
-        // must not spin: back off on quick repeats.
         quickReconnects = if (cause.sessionLifetime < STABLE_SESSION_DURATION) quickReconnects + 1 else 0
         if (quickReconnects > 1) {
             connectionRetryHandler.applyRetryDelay(quickReconnects.toLong())
@@ -222,8 +220,6 @@ class KtorWebSocketConnector(
     private fun createWebSocketFlow() = callbackFlow<WebSocketMessageDto> {
         _connectionState.value = ConnectionState.CONNECTING
 
-        // The handshake accepts only an access token. It's read from storage, not from the Auth plugin's
-        // cache, which only refreshes on a REST 401 and may hold an expired token by now.
         val accessToken = sessionStorage.getAccessToken()
         if (accessToken == null) {
             _connectionState.value = ConnectionState.DISCONNECTED
@@ -236,8 +232,6 @@ class KtorWebSocketConnector(
         currentSession = session
         _connectionState.value = ConnectionState.CONNECTED
 
-        // Renew a bit before `exp` so the server never has to drop the socket under the user.
-        // Skipped when the token is already that close to expiry, the server close covers it then.
         val renewer = launch {
             val expiresAt = JwtUtils.expiresAt(accessToken) ?: return@launch
             val renewIn = expiresAt - Clock.System.now() - PROACTIVE_RENEW_MARGIN
@@ -264,9 +258,7 @@ class KtorWebSocketConnector(
                             logger.error("Malformed message skipped", e)
                         }
                     }
-                    // Ping/Pong обрабатывает Ktor сам (pingIntervalMillis)
                 }
-                // Сервер закрыл соединение -> ошибка, чтобы сработал retryWhen
                 val reason = session.closeReason.await()
                 logger.info("WebSocket closed by server: $reason")
                 close(

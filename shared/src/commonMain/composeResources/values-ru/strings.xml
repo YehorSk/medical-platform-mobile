@@ -362,7 +362,6 @@
     <string name="gender_title">Пол</string>
     <string name="gender_male">Мужской</string>
     <string name="gender_female">Женский</string>
-    <string name="gender_prefer_not_to_say">Не указывать</string>
 
     <string name="date_of_birth_title">Дата рождения</string>
 
@@ -720,4 +719,7 @@
     <string name="device_end_others_title">Завершить все остальные сеансы?</string>
     <string name="device_end_others_description">Вход сохранится только на этом устройстве.</string>
     <string name="device_end_confirm">Завершить</string>
+    <string name="notification_new_sign_in">Новый вход в ваш аккаунт</string>
+    <string name="notification_new_sign_in_text">Если это были не вы, завершите сеанс в разделе «Ваши устройства» и смените пароль.</string>
+    <string name="device_new">Новое</string>
 </resources>

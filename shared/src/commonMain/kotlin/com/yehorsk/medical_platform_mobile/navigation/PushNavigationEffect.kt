@@ -50,4 +50,5 @@ internal fun PushTarget.toScreen(): Screen = when (this) {
     is PushTarget.Chat -> Screen.ChatDetails(conversationId)
     is PushTarget.Appointment -> Screen.AppointmentDetails(appointmentId)
     PushTarget.MedicalRecords -> Screen.Health
+    is PushTarget.Devices -> Screen.Devices(newSessionId)
 }

@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +48,7 @@ import medicalplatformmobile.shared.generated.resources.device_unknown
 import medicalplatformmobile.shared.generated.resources.device_current
 import medicalplatformmobile.shared.generated.resources.device_signed_in
 import medicalplatformmobile.shared.generated.resources.device_last_active
+import medicalplatformmobile.shared.generated.resources.device_new
 import medicalplatformmobile.shared.generated.resources.device_end_session
 import medicalplatformmobile.shared.generated.resources.device_end_others
 import medicalplatformmobile.shared.generated.resources.device_end_title
@@ -62,10 +64,15 @@ import kotlin.time.Instant
 @Composable
 fun DevicesScreen(
     modifier: Modifier = Modifier,
+    newSessionId: String? = null,
     viewModel: DevicesViewModel = koinViewModel(),
     onGoBackClicked: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(newSessionId) {
+        newSessionId?.let { viewModel.onAction(DevicesAction.OnNewSessionOpened(it)) }
+    }
 
     DevicesScreenRoot(
         modifier = modifier,
@@ -125,6 +132,7 @@ fun DevicesScreenRoot(
                     items(state.sessions, key = { it.id }) { session ->
                         DeviceSessionCard(
                             session = session,
+                            isNew = session.id == state.newSessionId,
                             onEndClick = { onAction(DevicesAction.OnEndSessionClicked(session)) }
                         )
                     }
@@ -165,6 +173,7 @@ fun DevicesScreenRoot(
 @Composable
 private fun DeviceSessionCard(
     session: DeviceSession,
+    isNew: Boolean,
     onEndClick: () -> Unit
 ) {
     DefaultActivityCard(
@@ -186,6 +195,7 @@ private fun DeviceSessionCard(
         },
         badges = {
             if (session.isCurrent) DefaultStatusBadge(text = stringResource(UiRes.string.device_current))
+            if (isNew) DefaultStatusBadge(text = stringResource(UiRes.string.device_new))
         }
     )
 }

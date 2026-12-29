@@ -18,7 +18,6 @@ data class CreateRecordScreenState(
     val isSubmitting: Boolean = false,
 ){
     val canAddMore: Boolean get() = files.size < maxFiles && !isSubmitting
-    // Files are optional; the record only needs the appointment to be loaded
     val canSubmit: Boolean get() = !isSubmitting && !isLoading && form.appointmentId.isNotBlank()
 
     companion object {

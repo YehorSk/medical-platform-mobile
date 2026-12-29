@@ -164,7 +164,7 @@ fun NavGraphBuilder.patientNavGraph(
                     navController.navigate(Screen.AccountActivity)
                 },
                 navigateToDevicesPage = {
-                    navController.navigate(Screen.Devices)
+                    navController.navigate(Screen.Devices())
                 }
             )
         }
@@ -177,10 +177,11 @@ fun NavGraphBuilder.patientNavGraph(
                 }
             )
         }
-        composable<Screen.Devices>{
+        composable<Screen.Devices>{ backStackEntry ->
             DevicesScreen(
                 modifier = modifier
                     .fillMaxSize(),
+                newSessionId = backStackEntry.toRoute<Screen.Devices>().newSessionId,
                 onGoBackClicked = {
                     navController.popBackStack()
                 }
@@ -269,7 +270,7 @@ fun NavGraphBuilder.patientNavGraph(
                     navController.navigate(Screen.BookAppointment(doctorId, appointmentId))
                 },
                 userRole = UserRole.PATIENT,
-                onViewMedicalRecordClicked = { recordId ->
+                onViewMedicalRecordClicked = { recordId, _ ->
                     navController.navigate(Screen.PatientMedicalRecordDetails(recordId))
                 }
             )

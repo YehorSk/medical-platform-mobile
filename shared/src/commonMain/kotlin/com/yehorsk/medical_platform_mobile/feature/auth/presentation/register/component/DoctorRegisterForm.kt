@@ -19,6 +19,7 @@ import medicalplatformmobile.shared.generated.resources.first_name
 import medicalplatformmobile.shared.generated.resources.last_name
 import medicalplatformmobile.shared.generated.resources.license_number
 import medicalplatformmobile.shared.generated.resources.password
+import medicalplatformmobile.shared.generated.resources.phone
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -54,6 +55,15 @@ fun DoctorRegisterForm(
             error = state.registerFormErrors.email,
             onValueChange = { onAction(RegisterAction.UpdateEmail(it)) },
             keyboardType = KeyboardType.Email
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        DefaultTextField(
+            value = state.registerForm.phone,
+            header = stringResource(UiRes.string.phone),
+            placeholder = stringResource(UiRes.string.phone),
+            error = state.registerFormErrors.phone,
+            onValueChange = { onAction(RegisterAction.UpdatePhone(it)) },
+            keyboardType = KeyboardType.Phone
         )
         Spacer(modifier = Modifier.height(8.dp))
         DefaultTextField(

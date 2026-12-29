@@ -40,7 +40,6 @@ import medicalplatformmobile.shared.generated.resources.friday_full
 import medicalplatformmobile.shared.generated.resources.friday_short
 import medicalplatformmobile.shared.generated.resources.gender_female
 import medicalplatformmobile.shared.generated.resources.gender_male
-import medicalplatformmobile.shared.generated.resources.gender_prefer_not_to_say
 import medicalplatformmobile.shared.generated.resources.h_ago
 import medicalplatformmobile.shared.generated.resources.insurance_dovera
 import medicalplatformmobile.shared.generated.resources.insurance_union
@@ -50,6 +49,7 @@ import medicalplatformmobile.shared.generated.resources.m_ago
 import medicalplatformmobile.shared.generated.resources.monday_full
 import medicalplatformmobile.shared.generated.resources.monday_short
 import medicalplatformmobile.shared.generated.resources.not_available
+import medicalplatformmobile.shared.generated.resources.record_not_specified
 import medicalplatformmobile.shared.generated.resources.record_type_clinical_note
 import medicalplatformmobile.shared.generated.resources.record_type_diagnosis
 import medicalplatformmobile.shared.generated.resources.record_type_lab_result
@@ -150,7 +150,7 @@ fun Gender.toDisplayName(): UiText {
         Gender.FEMALE ->
             UiText.Resource(UiRes.string.gender_female)
         Gender.UNKNOWN ->
-            UiText.Resource(UiRes.string.gender_prefer_not_to_say)
+            UiText.Resource(UiRes.string.record_not_specified)
     }
 }
 

@@ -6,6 +6,7 @@ import com.yehorsk.medical_platform_mobile.feature.notifications.domain.model.No
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.calendar_month_24px
 import medicalplatformmobile.shared.generated.resources.chat_24px
+import medicalplatformmobile.shared.generated.resources.devices_24px
 import medicalplatformmobile.shared.generated.resources.notification_appointment_cancelled
 import medicalplatformmobile.shared.generated.resources.notification_appointment_confirmed
 import medicalplatformmobile.shared.generated.resources.notification_appointment_rejected
@@ -14,6 +15,8 @@ import medicalplatformmobile.shared.generated.resources.notification_appointment
 import medicalplatformmobile.shared.generated.resources.notification_appointment_rescheduled
 import medicalplatformmobile.shared.generated.resources.notification_attachment_scan_failed
 import medicalplatformmobile.shared.generated.resources.notification_new_message
+import medicalplatformmobile.shared.generated.resources.notification_new_sign_in
+import medicalplatformmobile.shared.generated.resources.notification_new_sign_in_text
 import medicalplatformmobile.shared.generated.resources.notifications
 import medicalplatformmobile.shared.generated.resources.notifications_24px
 import medicalplatformmobile.shared.generated.resources.shield_24px
@@ -26,6 +29,7 @@ fun NotificationType.icon(): Painter = painterResource(
     when (this) {
         NotificationType.NEW_MESSAGE -> UiRes.drawable.chat_24px
         NotificationType.ATTACHMENT_SCAN_FAILED -> UiRes.drawable.shield_24px
+        NotificationType.NEW_SIGN_IN -> UiRes.drawable.devices_24px
         NotificationType.UNKNOWN -> UiRes.drawable.notifications_24px
         else -> UiRes.drawable.calendar_month_24px
     }
@@ -42,6 +46,13 @@ fun NotificationType.title(): String = stringResource(
         NotificationType.APPOINTMENT_CANCELLED -> UiRes.string.notification_appointment_cancelled
         NotificationType.APPOINTMENT_REMINDER -> UiRes.string.notification_appointment_reminder
         NotificationType.ATTACHMENT_SCAN_FAILED -> UiRes.string.notification_attachment_scan_failed
+        NotificationType.NEW_SIGN_IN -> UiRes.string.notification_new_sign_in
         NotificationType.UNKNOWN -> UiRes.string.notifications
     }
 )
+
+@Composable
+fun NotificationType.text(): String? = when (this) {
+    NotificationType.NEW_SIGN_IN -> stringResource(UiRes.string.notification_new_sign_in_text)
+    else -> null
+}

@@ -37,6 +37,7 @@ fun DefaultActivityCard(
     title: String,
     modifier: Modifier = Modifier,
     details: List<String> = emptyList(),
+    detailsMaxLines: Int = 1,
     timestamp: String? = null,
     highlighted: Boolean = false,
     iconTint: Color = if (highlighted) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
@@ -90,7 +91,7 @@ fun DefaultActivityCard(
                         text = line,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = detailsMaxLines,
                         overflow = TextOverflow.Ellipsis
                     )
                 }

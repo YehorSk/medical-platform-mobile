@@ -106,7 +106,7 @@ fun BodyMap(
             }
             selected.let { sel ->
                 regions.forEach { region ->
-                    if (region in selected) {
+                    if (selected.any { it.isSamePartAs(region) }) {
                         drawPath(path = region.path, color = Color(0x664FC3F7))
                     }
                 }

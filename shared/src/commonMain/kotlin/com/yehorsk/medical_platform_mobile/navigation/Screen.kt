@@ -90,7 +90,8 @@ sealed interface Screen {
     ): Screen
 
     @Serializable data class DoctorMedicalRecordDetails(
-        val recordId: String
+        val recordId: String,
+        val patientGender: String? = null
     ): Screen
 
     @Serializable data class DoctorAttachmentViewer(
@@ -112,7 +113,7 @@ sealed interface Screen {
 
     @Serializable data object AccountActivity: Screen
 
-    @Serializable data object Devices: Screen
+    @Serializable data class Devices(val newSessionId: String? = null): Screen
 
     @Serializable data object Language: Screen
 

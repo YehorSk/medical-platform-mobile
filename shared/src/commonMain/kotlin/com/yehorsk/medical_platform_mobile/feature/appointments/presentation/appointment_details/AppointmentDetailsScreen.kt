@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.appointments.presentation.appointment_details
 
+import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Gender
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -81,7 +82,7 @@ fun AppointmentDetailsScreen(
     viewModel: AppointmentDetailsViewModel = koinViewModel(),
     onGoBackClicked: () -> Unit,
     onCreateMedicalRecordClicked: (String) -> Unit = {},
-    onViewMedicalRecordClicked: (String) -> Unit,
+    onViewMedicalRecordClicked: (recordId: String, patientGender: Gender) -> Unit,
     onRescheduleClicked: (String, String) -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -113,7 +114,11 @@ fun AppointmentDetailsScreen(
                     }
                 }
                 AppointmentDetailsAction.OnViewMedicalRecordClicked -> {
-                    state.appointment?.medicalRecordId?.let(onViewMedicalRecordClicked)
+                    state.appointment?.let { appointment ->
+                        val recordId = appointment.medicalRecordId ?: return@let
+
+                        onViewMedicalRecordClicked(recordId, appointment.patient?.gender ?: Gender.UNKNOWN)
+                    }
                 }
                 else -> {viewModel.onAction(action)}
             }

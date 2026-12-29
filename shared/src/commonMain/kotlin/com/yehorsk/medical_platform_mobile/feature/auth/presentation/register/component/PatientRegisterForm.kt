@@ -4,10 +4,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultGenderSelector
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.PwdTextField
 import com.yehorsk.medical_platform_mobile.feature.auth.presentation.register.viewmodel.RegisterAction
@@ -16,6 +19,7 @@ import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.confirm_password
 import medicalplatformmobile.shared.generated.resources.email_input
 import medicalplatformmobile.shared.generated.resources.first_name
+import medicalplatformmobile.shared.generated.resources.gender_title
 import medicalplatformmobile.shared.generated.resources.last_name
 import medicalplatformmobile.shared.generated.resources.password
 import medicalplatformmobile.shared.generated.resources.phone
@@ -30,6 +34,14 @@ fun PatientRegisterForm(
         modifier = Modifier
             .fillMaxWidth()
     ){
+        Spacer(modifier = Modifier.height(16.dp))
+        Text(stringResource(UiRes.string.gender_title), fontWeight = FontWeight.Medium)
+        Spacer(modifier = Modifier.height(4.dp))
+        DefaultGenderSelector(
+            selected = state.registerForm.gender,
+            error = state.registerFormErrors.gender,
+            onGenderSelected = { onAction(RegisterAction.UpdateGender(it)) }
+        )
         Spacer(modifier = Modifier.height(16.dp))
         DefaultTextField(
             value = state.registerForm.firstName,
@@ -60,6 +72,7 @@ fun PatientRegisterForm(
             value = state.registerForm.phone,
             header = stringResource(UiRes.string.phone),
             placeholder = stringResource(UiRes.string.phone),
+            error = state.registerFormErrors.phone,
             onValueChange = { onAction(RegisterAction.UpdatePhone(it)) },
             keyboardType = KeyboardType.Phone
         )

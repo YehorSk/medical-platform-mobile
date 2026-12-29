@@ -6,5 +6,7 @@
     <string name="notification_channel_appointments_description">Žiadosti o termín, zmeny a pripomienky</string>
     <string name="notification_channel_medical_records">Zdravotné záznamy</string>
     <string name="notification_channel_medical_records_description">Problémy so súbormi priloženými k zdravotným záznamom</string>
+    <string name="notification_channel_account_security">Zabezpečenie účtu</string>
+    <string name="notification_channel_account_security_description">Nové prihlásenia do vášho účtu</string>
     <string name="notification_public_title">Nové upozornenie</string>
 </resources>

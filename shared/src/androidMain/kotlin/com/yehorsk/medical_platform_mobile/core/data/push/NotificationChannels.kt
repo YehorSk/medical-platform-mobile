@@ -13,6 +13,7 @@ object NotificationChannels {
     const val MESSAGES = "messages"
     const val APPOINTMENTS = "appointments"
     const val MEDICAL_RECORDS = "medical_records"
+    const val ACCOUNT_SECURITY = "account_security"
 
     // Created at app start so they exist before the system shows a background push.
     fun createAll(baseContext: Context) {
@@ -22,7 +23,8 @@ object NotificationChannels {
             listOf(
                 channel(context, MESSAGES, R.string.notification_channel_messages, R.string.notification_channel_messages_description),
                 channel(context, APPOINTMENTS, R.string.notification_channel_appointments, R.string.notification_channel_appointments_description),
-                channel(context, MEDICAL_RECORDS, R.string.notification_channel_medical_records, R.string.notification_channel_medical_records_description)
+                channel(context, MEDICAL_RECORDS, R.string.notification_channel_medical_records, R.string.notification_channel_medical_records_description),
+                channel(context, ACCOUNT_SECURITY, R.string.notification_channel_account_security, R.string.notification_channel_account_security_description)
             )
         )
     }
@@ -30,6 +32,7 @@ object NotificationChannels {
     fun forType(type: String?): String = when {
         type == "NEW_MESSAGE" -> MESSAGES
         type == "ATTACHMENT_SCAN_FAILED" -> MEDICAL_RECORDS
+        type == "NEW_SIGN_IN" -> ACCOUNT_SECURITY
         else -> APPOINTMENTS
     }
 

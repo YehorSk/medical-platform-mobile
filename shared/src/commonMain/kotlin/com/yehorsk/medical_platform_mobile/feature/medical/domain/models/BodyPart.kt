@@ -110,7 +110,9 @@ data class BodyHitRegion(
     val part: BodyPart,
     val path: Path,
     val region: BodyRegion
-)
+) {
+    fun isSamePartAs(other: BodyHitRegion) = part == other.part && region == other.region
+}
 
 enum class BodyRegion {
     FRONT, BACK

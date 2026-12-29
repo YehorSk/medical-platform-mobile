@@ -16,6 +16,7 @@ data class MedicalRecordDetailsDto(
     val doctorId: String,
     val doctorName: String,
     val patientId: String? = null,
+    val patientGender: String? = null,
     val appointmentId: String? = null,
     val createdAt: String,
     val updatedAt: String? = null,

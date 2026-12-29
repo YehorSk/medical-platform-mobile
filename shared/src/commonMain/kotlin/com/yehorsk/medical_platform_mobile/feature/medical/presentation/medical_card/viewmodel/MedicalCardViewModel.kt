@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yehorsk.medical_platform_mobile.core.data.network.ConnectivityObserver
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
+import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
 import com.yehorsk.medical_platform_mobile.core.util.onSuccess
+import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Gender
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.service.MedicalCardService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -139,7 +141,7 @@ class MedicalCardViewModel(
                             medicalCard = card,
                             isLoading = false,
                             form = state.form.copy(
-                                gender = card.gender,
+                                gender = card.gender.takeIf { it != Gender.UNKNOWN },
                                 bloodType = card.bloodType,
                                 insuranceCompany = card.insuranceProvider,
                                 insuranceNumber = card.insuranceNumber ?: "",
@@ -178,7 +180,8 @@ class MedicalCardViewModel(
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
-                    isLoading = true
+                    isLoading = true,
+                    genderError = ""
                 )
             }
             medicalCardService
@@ -192,7 +195,7 @@ class MedicalCardViewModel(
                             showUpdateConfirmation = false,
                             isLoading = false,
                             form = state.form.copy(
-                                gender = card.gender,
+                                gender = card.gender.takeIf { it != Gender.UNKNOWN },
                                 bloodType = card.bloodType,
                                 insuranceCompany = card.insuranceProvider,
                                 insuranceNumber = card.insuranceNumber ?: "",
@@ -202,15 +205,22 @@ class MedicalCardViewModel(
                     }
                 }
                 .onFailure { error ->
+                    val genderError = (error as? DataError.Remote.ValidationError)
+                        ?.errors?.errors
+                        ?.find { it.field == "gender" }
+                        ?.message.orEmpty()
                     _uiState.update {
                         it.copy(
                             showUpdateConfirmation = false,
-                            isLoading = false
+                            isLoading = false,
+                            genderError = genderError
                         )
                     }
-                    SnackbarController.sendEvent(
-                        SnackbarEvent(error = error)
-                    )
+                    if (genderError.isBlank()) {
+                        SnackbarController.sendEvent(
+                            SnackbarEvent(error = error)
+                        )
+                    }
                 }
         }
     }

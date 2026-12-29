@@ -5,6 +5,7 @@ sealed interface PushTarget {
     data class Chat(val conversationId: String) : PushTarget
     data class Appointment(val appointmentId: String) : PushTarget
     data object MedicalRecords : PushTarget
+    data class Devices(val newSessionId: String) : PushTarget
 }
 
 object PushPayload {
@@ -13,17 +14,19 @@ object PushPayload {
     const val KEY_CONVERSATION_ID = "conversationId"
     const val KEY_APPOINTMENT_ID = "appointmentId"
     const val KEY_MEDICAL_RECORD_ID = "medicalRecordId"
+    const val KEY_SESSION_ID = "sessionId"
     const val KEY_NOTIFICATION_ID = "notificationId"
 
     private const val TYPE_NEW_MESSAGE = "NEW_MESSAGE"
     private const val TYPE_ATTACHMENT_SCAN_FAILED = "ATTACHMENT_SCAN_FAILED"
+    private const val TYPE_NEW_SIGN_IN = "NEW_SIGN_IN"
     private const val APPOINTMENT_TYPE_PREFIX = "APPOINTMENT_"
 
     private val uuidRegex = Regex(
         "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
     )
 
-    val keys = listOf(KEY_TYPE, KEY_CONVERSATION_ID, KEY_APPOINTMENT_ID, KEY_MEDICAL_RECORD_ID)
+    val keys = listOf(KEY_TYPE, KEY_CONVERSATION_ID, KEY_APPOINTMENT_ID, KEY_MEDICAL_RECORD_ID, KEY_SESSION_ID)
 
     /**
      * Maps the FCM `data` block to a navigation target. Returns null for unknown types or
@@ -36,6 +39,8 @@ object PushPayload {
             type == TYPE_NEW_MESSAGE ->
                 data[KEY_CONVERSATION_ID]?.takeIf(::isUuid)?.let(PushTarget::Chat)
             type == TYPE_ATTACHMENT_SCAN_FAILED -> PushTarget.MedicalRecords
+            type == TYPE_NEW_SIGN_IN ->
+                data[KEY_SESSION_ID]?.takeIf(::isUuid)?.let(PushTarget::Devices)
             type.startsWith(APPOINTMENT_TYPE_PREFIX) ->
                 data[KEY_APPOINTMENT_ID]?.takeIf(::isUuid)?.let(PushTarget::Appointment)
             else -> null
@@ -47,6 +52,7 @@ object PushPayload {
         data[KEY_CONVERSATION_ID]?.let { return it }
         data[KEY_APPOINTMENT_ID]?.let { return "appointment-$it" }
         data[KEY_MEDICAL_RECORD_ID]?.let { return "medical-record-$it" }
+        data[KEY_SESSION_ID]?.let { return "sign-in-$it" }
         return null
     }
 

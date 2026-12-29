@@ -1,5 +1,10 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.presentation.common
 
+import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Gender
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.body.FemaleBackAnatomy
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.body.FemaleFrontAnatomy
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.body.femaleBackBodyRegions
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.body.femaleFrontBodyRegions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +46,7 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AnatomyPane(
+    gender: Gender,
     selectedRegion: BodyRegion,
     selectedParts: List<BodyHitRegion>,
     onBodyPartToggled: (BodyHitRegion) -> Unit,
@@ -64,9 +70,14 @@ fun AnatomyPane(
             onRegionSelected = { onRegionToggled(it) }
         )
 
+        val isFemale = gender == Gender.FEMALE
         val (regions, bodyVector) = when (selectedRegion) {
-            BodyRegion.FRONT -> Pair(frontBodyRegions, FrontAnatomy)
-            BodyRegion.BACK -> Pair(backBodyRegions, BackAnatomy)
+            BodyRegion.FRONT ->
+                if (isFemale) Pair(femaleFrontBodyRegions, FemaleFrontAnatomy)
+                else Pair(frontBodyRegions, FrontAnatomy)
+            BodyRegion.BACK ->
+                if (isFemale) Pair(femaleBackBodyRegions, FemaleBackAnatomy)
+                else Pair(backBodyRegions, BackAnatomy)
         }
 
         Box(
