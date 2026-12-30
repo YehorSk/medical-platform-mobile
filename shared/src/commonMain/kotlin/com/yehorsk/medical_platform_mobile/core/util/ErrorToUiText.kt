@@ -26,6 +26,9 @@ fun DataError.toUiText(): UiText {
         DataError.Remote.Status.RESET_CODE_EXPIRED -> UiRes.string.error_reset_code_expired
         DataError.Remote.Status.RESET_CODE_TOO_MANY_ATTEMPTS -> UiRes.string.error_reset_too_many_attempts
         DataError.Remote.Status.SCHEDULE_CONFLICTS_WITH_APPOINTMENTS -> UiRes.string.error_schedule_conflicts_with_appointments
+        DataError.Remote.Status.MEDICAL_RECORD_VERSION_CONFLICT -> UiRes.string.error_medical_record_version_conflict
+        DataError.Remote.Status.MEDICAL_RECORD_ENTERED_IN_ERROR -> UiRes.string.error_medical_record_entered_in_error
+        DataError.Remote.Status.MEDICAL_RECORD_NOT_CHANGED -> UiRes.string.error_medical_record_not_changed
         DataError.Remote.Status.UNKNOWN -> UiRes.string.error_unknown
         DataError.Connection.NOT_CONNECTED -> UiRes.string.error_no_internet
         DataError.Connection.MESSAGE_SEND_FAILED -> UiRes.string.error_unable_to_send_message

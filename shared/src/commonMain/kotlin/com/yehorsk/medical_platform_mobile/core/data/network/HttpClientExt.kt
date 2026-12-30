@@ -141,6 +141,7 @@ suspend inline fun <reified T> responseToResult(response: HttpResponse): Result<
             Result.Failure(
                 when (error?.errorCode) {
                     "EXPIRED_RESET_CODE" -> DataError.Remote.Status.RESET_CODE_EXPIRED
+                    "MEDICAL_RECORD_NOT_CHANGED" -> DataError.Remote.Status.MEDICAL_RECORD_NOT_CHANGED
                     "INVALID_SCHEDULE", "WEAK_PASSWORD" -> error.message
                         ?.let { DataError.Remote.ServerMessage(it) }
                         ?: DataError.Remote.Status.BAD_REQUEST
@@ -160,6 +161,8 @@ suspend inline fun <reified T> responseToResult(response: HttpResponse): Result<
         409 -> Result.Failure(
             when (errorCodeOf(response)) {
                 "SCHEDULE_CONFLICTS_WITH_APPOINTMENTS" -> DataError.Remote.Status.SCHEDULE_CONFLICTS_WITH_APPOINTMENTS
+                "MEDICAL_RECORD_VERSION_CONFLICT" -> DataError.Remote.Status.MEDICAL_RECORD_VERSION_CONFLICT
+                "MEDICAL_RECORD_ENTERED_IN_ERROR" -> DataError.Remote.Status.MEDICAL_RECORD_ENTERED_IN_ERROR
                 else -> DataError.Remote.Status.CONFLICT
             }
         )

@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.notifications
 
+import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.domain.push.PushPayload
 import com.yehorsk.medical_platform_mobile.core.domain.push.PushTarget
 import com.yehorsk.medical_platform_mobile.feature.notifications.data.dto.NotificationDto
@@ -26,7 +27,7 @@ class NewSignInNotificationTest {
     fun tappedPushOpensYourDevices() {
         val target = PushPayload.toTarget(push.filterKeys { it in PushPayload.keys })
         assertEquals(PushTarget.Devices(sessionId), target)
-        assertEquals(Screen.Devices(sessionId), target?.toScreen())
+        assertEquals(Screen.Devices(sessionId), target?.toScreen(UserRole.PATIENT))
     }
 
     @Test

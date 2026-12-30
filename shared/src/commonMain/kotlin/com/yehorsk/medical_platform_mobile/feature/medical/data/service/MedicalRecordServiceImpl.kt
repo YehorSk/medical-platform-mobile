@@ -13,6 +13,17 @@ import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toMedica
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordDetails
 import io.ktor.http.encodeURLPathPart
 import com.yehorsk.medical_platform_mobile.core.data.network.postMultipart
+import com.yehorsk.medical_platform_mobile.core.data.network.put
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.request.CorrectMedicalRecordRequestDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.request.MarkEnteredInErrorRequestDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.MedicalRecordVersionDetailsDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.MedicalRecordVersionDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toCorrectMedicalRecordRequestDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toMedicalRecordVersion
+import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toMedicalRecordVersionDetails
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordCorrection
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordVersion
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordVersionDetails
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.Result
 import com.yehorsk.medical_platform_mobile.core.util.map
@@ -146,6 +157,52 @@ class MedicalRecordServiceImpl(
         return httpClient
             .get<MedicalRecordDetailsDto>(route = "/medical-records/${recordId.encodeURLPathPart()}")
             .map { it.toMedicalRecordDetails() }
+    }
+
+    override suspend fun correctMedicalRecord(
+        recordId: String,
+        correction: MedicalRecordCorrection
+    ): Result<String, DataError.Remote> {
+        return httpClient
+            .put<CorrectMedicalRecordRequestDto, ApiResponseDto>(
+                route = "/medical-records/${recordId.encodeURLPathPart()}",
+                body = correction.toCorrectMedicalRecordRequestDto()
+            )
+            .map { it.message }
+    }
+
+    override suspend fun markEnteredInError(
+        recordId: String,
+        reason: String,
+        expectedVersion: Int
+    ): Result<String, DataError.Remote> {
+        return httpClient
+            .post<MarkEnteredInErrorRequestDto, ApiResponseDto>(
+                route = "/medical-records/${recordId.encodeURLPathPart()}/entered-in-error",
+                body = MarkEnteredInErrorRequestDto(reason = reason.trim(), expectedVersion = expectedVersion)
+            )
+            .map { it.message }
+    }
+
+    override suspend fun getMedicalRecordVersions(
+        recordId: String
+    ): Result<List<MedicalRecordVersion>, DataError.Remote> {
+        return httpClient
+            .get<ApiResponseWithData<List<MedicalRecordVersionDto>>>(
+                route = "/medical-records/${recordId.encodeURLPathPart()}/versions"
+            )
+            .map { response -> response.data.map { it.toMedicalRecordVersion() } }
+    }
+
+    override suspend fun getMedicalRecordVersion(
+        recordId: String,
+        number: Int
+    ): Result<MedicalRecordVersionDetails, DataError.Remote> {
+        return httpClient
+            .get<ApiResponseWithData<MedicalRecordVersionDetailsDto>>(
+                route = "/medical-records/${recordId.encodeURLPathPart()}/versions/$number"
+            )
+            .map { it.data.toMedicalRecordVersionDetails() }
     }
 
     override suspend fun downloadAttachment(

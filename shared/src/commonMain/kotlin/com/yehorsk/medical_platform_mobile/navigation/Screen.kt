@@ -70,6 +70,17 @@ sealed interface Screen {
         val recordId: String
     ): Screen
 
+    @Serializable data class PatientMedicalRecordHistory(
+        val recordId: String,
+        val patientGender: String? = null
+    ): Screen
+
+    @Serializable data class PatientMedicalRecordVersion(
+        val recordId: String,
+        val number: Int,
+        val patientGender: String? = null
+    ): Screen
+
     @Serializable data class PatientAttachmentViewer(
         val recordId: String,
         val attachmentId: String,
@@ -91,6 +102,22 @@ sealed interface Screen {
 
     @Serializable data class DoctorMedicalRecordDetails(
         val recordId: String,
+        val patientGender: String? = null
+    ): Screen
+
+    @Serializable data class DoctorCorrectMedicalRecord(
+        val recordId: String,
+        val patientGender: String? = null
+    ): Screen
+
+    @Serializable data class DoctorMedicalRecordHistory(
+        val recordId: String,
+        val patientGender: String? = null
+    ): Screen
+
+    @Serializable data class DoctorMedicalRecordVersion(
+        val recordId: String,
+        val number: Int,
         val patientGender: String? = null
     ): Screen
 

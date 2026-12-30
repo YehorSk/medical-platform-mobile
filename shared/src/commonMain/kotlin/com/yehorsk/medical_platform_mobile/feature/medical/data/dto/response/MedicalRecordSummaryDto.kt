@@ -12,5 +12,7 @@ data class MedicalRecordSummaryDto(
     val doctorName: String,
     val appointmentId: String? = null,
     val createdAt: String,
-    val attachmentCount: Int = 0
+    val attachmentCount: Int = 0,
+    val status: String = "ACTIVE",
+    val correctedAt: String? = null
 )

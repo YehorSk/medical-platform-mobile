@@ -9,7 +9,10 @@ import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.export_details.viewmodel.ExportDetailsViewModel
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.export_viewer.viewmodel.ExportPdfViewModel
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.exports_list.viewmodel.ExportsViewModel
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.correct_medical_record.viewmodel.CorrectMedicalRecordViewModel
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.create_medical_record.viewmodel.CreateMedicalRecordViewModel
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_history.viewmodel.RecordHistoryViewModel
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_version.viewmodel.RecordVersionViewModel
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.attachment_viewer.viewmodel.AttachmentViewerViewModel
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.medical_files.viewmodel.MedicalFilesViewModel
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_details.viewmodel.MedicalRecordDetailsViewModel
@@ -25,6 +28,9 @@ val medicalRecordModule = module {
     viewModelOf(::MedicalCardViewModel)
     viewModelOf(::MedicalRecordsViewModel)
     viewModelOf(::MedicalRecordDetailsViewModel)
+    viewModelOf(::CorrectMedicalRecordViewModel)
+    viewModelOf(::RecordHistoryViewModel)
+    viewModelOf(::RecordVersionViewModel)
     viewModelOf(::AttachmentViewerViewModel)
     viewModelOf(::MedicalFilesViewModel)
     viewModelOf(::PatientMedicalCardViewModel)

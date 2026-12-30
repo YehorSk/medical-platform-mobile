@@ -13,5 +13,6 @@ data class SearchMedicalRecordsRequestDto(
     val from: String? = null,
     val to: String? = null,
     val hasAttachments: Boolean? = null,
+    val includeEnteredInError: Boolean = false,
     val sortDirection: String = "DESC"
 )

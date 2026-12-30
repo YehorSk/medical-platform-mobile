@@ -32,7 +32,8 @@ class BodyByGenderTest {
 
     private fun genderShown(openedWith: String?, sentByServer: String?): Gender = runBlocking {
         val gender = sentByServer?.let { "\"$it\"" }
-        val client = fakeClient(InMemorySession(authDto("user", "access", "refresh"))) {
+        val session = InMemorySession(authDto("user", "access", "refresh"))
+        val client = fakeClient(session) {
             FakeResponse(
                 200,
                 """{"id":"m","title":"t","type":"VISIT","doctorId":"d","doctorName":"n","patientGender":$gender,"createdAt":"2026-12-10T10:00:00Z"}"""
@@ -43,6 +44,7 @@ class BodyByGenderTest {
                 medicalRecordService = MedicalRecordServiceImpl(client),
                 mainLogger = SilentLogger,
                 connectivityObserver = ConnectivityObserver(),
+                sessionStorage = session,
                 savedStateHandle = SavedStateHandle(mapOf("recordId" to "m", "patientGender" to openedWith))
             )
             withTimeout(5_000) { viewModel.uiState.first { it.record != null } }.patientGender

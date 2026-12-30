@@ -19,6 +19,11 @@ data class MedicalRecordDetailsDto(
     val patientGender: String? = null,
     val appointmentId: String? = null,
     val createdAt: String,
-    val updatedAt: String? = null,
+    val version: Int = 1,
+    val status: String = "ACTIVE",
+    val correctedAt: String? = null,
+    val correctionReason: String? = null,
+    val enteredInErrorAt: String? = null,
+    val errorReason: String? = null,
     val attachments: List<MedicalRecordAttachmentDto> = emptyList()
 )

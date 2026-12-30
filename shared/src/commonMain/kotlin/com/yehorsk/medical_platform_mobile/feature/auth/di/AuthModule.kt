@@ -27,7 +27,7 @@ val authModule = module {
     viewModelOf(::TermsViewModel)
     viewModelOf(::MainViewModel)
     single {
-        HttpClientFactory(get(), get(), get()).create(get())
+        HttpClientFactory(get(), get(), get(), get()).create(get())
     }
     single {
         TokenRefresher(get(), get(), get())

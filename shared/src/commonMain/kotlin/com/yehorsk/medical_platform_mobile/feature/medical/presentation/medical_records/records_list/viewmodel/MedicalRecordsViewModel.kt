@@ -70,6 +70,7 @@ class MedicalRecordsViewModel(
         when (action) {
             MedicalRecordsAction.OnGoBackClicked -> {}
             is MedicalRecordsAction.OnRecordClicked -> {}
+            MedicalRecordsAction.OnRecordChanged -> getRecords()
             is MedicalRecordsAction.OnSearchTextChanged -> _uiState.update {
                 it.copy(filter = it.filter.copy(search = action.value))
             }
@@ -86,6 +87,9 @@ class MedicalRecordsViewModel(
             is MedicalRecordsAction.OnFromDateChanged -> updateDraft { it.copy(from = action.date) }
             is MedicalRecordsAction.OnToDateChanged -> updateDraft { it.copy(to = action.date) }
             is MedicalRecordsAction.OnHasAttachmentsToggled -> updateDraft { it.copy(hasAttachments = action.value) }
+            is MedicalRecordsAction.OnEnteredInErrorToggled -> updateDraft {
+                it.copy(includeEnteredInError = action.value)
+            }
             is MedicalRecordsAction.OnSortDirectionChanged -> updateDraft { it.copy(sortDirection = action.direction) }
             MedicalRecordsAction.OnClearFiltersClicked -> updateDraft {
                 // Search has its own field, so clearing the sheet keeps it

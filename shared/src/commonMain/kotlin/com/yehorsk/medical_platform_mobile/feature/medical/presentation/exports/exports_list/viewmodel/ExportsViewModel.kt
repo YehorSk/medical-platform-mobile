@@ -1,6 +1,5 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.exports_list.viewmodel
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yehorsk.medical_platform_mobile.core.data.network.ConnectivityObserver
@@ -17,7 +16,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
@@ -30,8 +28,7 @@ import kotlin.time.Duration.Companion.seconds
 class ExportsViewModel(
     private val medicalRecordService: MedicalRecordService,
     private val mainLogger: MainLogger,
-    private val connectivityObserver: ConnectivityObserver,
-    private val savedStateHandle: SavedStateHandle
+    private val connectivityObserver: ConnectivityObserver
 ) : ViewModel() {
 
     private var hasLoadedInitialData = false
@@ -53,7 +50,6 @@ class ExportsViewModel(
 
     init {
         observeConnectivity()
-        observeDeletedExports()
     }
 
     fun onAction(action: ExportsAction) {
@@ -61,17 +57,15 @@ class ExportsViewModel(
             ExportsAction.OnGoBackClicked -> {}
             is ExportsAction.OnExportClicked -> {}
             ExportsAction.OnLoadMore -> loadNextPage()
+            is ExportsAction.OnExportDeleted -> removeExport(action.exportId)
         }
     }
 
-    private fun observeDeletedExports() {
-        savedStateHandle.getStateFlow<String?>(DELETED_EXPORT_ID_KEY, null)
-            .filterNotNull()
-            .onEach { deletedId ->
-                _uiState.update { state -> state.copy(exports = state.exports.filterNot { it.id == deletedId }) }
-                savedStateHandle[DELETED_EXPORT_ID_KEY] = null
-            }
-            .launchIn(viewModelScope)
+    private fun removeExport(exportId: String) {
+        _uiState.update { state ->
+            val remaining = state.exports.filterNot { it.id == exportId }
+            state.copy(exports = remaining, nextPage = remaining.size / PAGE_SIZE)
+        }
     }
 
     private fun observeConnectivity() {
@@ -136,8 +130,7 @@ class ExportsViewModel(
         }
     }
 
-    companion object {
-        const val DELETED_EXPORT_ID_KEY = "deletedExportId"
-        private const val PAGE_SIZE = 20
+    private companion object {
+        const val PAGE_SIZE = 20
     }
 }

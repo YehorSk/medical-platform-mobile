@@ -16,11 +16,13 @@ import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.MedicalA
 import com.yehorsk.medical_platform_mobile.feature.medical.data.mappers.toUploadFile
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentStatus
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.BodyHitRegion
-import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.BodyPartSelection
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.BodyRegion
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordType
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.NewMedicalRecord
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.service.MedicalRecordService
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.recordFormError
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.toBodyPartSelection
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.toggled
 import com.yehorsk.medical_platform_mobile.util.UiText
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.extension
@@ -32,12 +34,9 @@ import medicalplatformmobile.shared.generated.resources.record_created_with_fail
 import medicalplatformmobile.shared.generated.resources.record_error_already_exists
 import medicalplatformmobile.shared.generated.resources.record_error_appointment_missing
 import medicalplatformmobile.shared.generated.resources.record_error_appointment_not_found
-import medicalplatformmobile.shared.generated.resources.record_error_body_part_required
-import medicalplatformmobile.shared.generated.resources.record_error_diagnosis_required
 import medicalplatformmobile.shared.generated.resources.record_error_file_too_large
 import medicalplatformmobile.shared.generated.resources.record_error_file_type
 import medicalplatformmobile.shared.generated.resources.record_error_files_total_too_large
-import medicalplatformmobile.shared.generated.resources.record_error_title_required
 import medicalplatformmobile.shared.generated.resources.record_error_too_many_files
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -138,13 +137,14 @@ class CreateMedicalRecordViewModel(
     // Returns null when the form is valid
     private fun validate(state: CreateRecordScreenState): UiText? {
         val form = state.form
+        val formError = recordFormError(
+            form.title, form.diagnosis, form.description, form.recommendations, form.selectedBodyParts
+        )
         val totalBytes = state.files.sumOf { it.size() }
         return when {
             form.appointmentId.isBlank() || form.patientId.isBlank() ->
                 UiText.Resource(UiRes.string.record_error_appointment_missing)
-            form.title.isBlank() -> UiText.Resource(UiRes.string.record_error_title_required)
-            form.diagnosis.isBlank() -> UiText.Resource(UiRes.string.record_error_diagnosis_required)
-            form.selectedBodyParts.isEmpty() -> UiText.Resource(UiRes.string.record_error_body_part_required)
+            formError != null -> formError
             state.files.size > state.maxFiles ->
                 UiText.Resource(UiRes.string.record_error_too_many_files, arrayOf<Any>(state.maxFiles))
             totalBytes > CreateRecordScreenState.MAX_TOTAL_BYTES ->
@@ -257,16 +257,9 @@ class CreateMedicalRecordViewModel(
 
     private fun onBodyPartSelected(part: BodyHitRegion) {
         _uiState.update { state ->
-            val selectedParts = state.form.selectedBodyParts
-            val otherParts = selectedParts.filterNot { it.isSamePartAs(part) }
-
             state.copy(
                 form = state.form.copy(
-                    selectedBodyParts = if (otherParts.size < selectedParts.size) {
-                        otherParts
-                    } else {
-                        selectedParts + part
-                    }
+                    selectedBodyParts = state.form.selectedBodyParts.toggled(part)
                 )
             )
         }
@@ -347,5 +340,5 @@ private fun CreateRecordForm.toNewMedicalRecord() = NewMedicalRecord(
     description = description,
     recommendations = recommendations,
     type = medicalRecordType,
-    bodyParts = selectedBodyParts.map { BodyPartSelection(part = it.part, region = it.region) }.toSet()
+    bodyParts = selectedBodyParts.map { it.toBodyPartSelection() }.toSet()
 )

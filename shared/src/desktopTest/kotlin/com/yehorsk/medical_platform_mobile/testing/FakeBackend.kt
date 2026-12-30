@@ -5,7 +5,9 @@ import com.yehorsk.medical_platform_mobile.core.data.network.TokenRefresher
 import com.yehorsk.medical_platform_mobile.core.data.network.dto.response.UserResponseDto
 import com.yehorsk.medical_platform_mobile.core.data.session.SessionManager
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
+import com.yehorsk.medical_platform_mobile.core.domain.model.AppLanguage
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
+import com.yehorsk.medical_platform_mobile.core.domain.repository.SettingsStorage
 import com.yehorsk.medical_platform_mobile.core.util.Result
 import com.yehorsk.medical_platform_mobile.feature.auth.data.dto.AuthDataDto
 import com.yehorsk.medical_platform_mobile.feature.auth.data.mappers.toAuthData
@@ -15,6 +17,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -35,6 +38,7 @@ val Request.bodyText: String get() = Buffer().also { body?.writeTo(it) }.readUtf
 fun fakeClient(
     session: SessionStorage,
     sessionManager: SessionManager = sessionManager(session),
+    language: Flow<AppLanguage> = flowOf(AppLanguage.ENGLISH),
     respond: (Request) -> FakeResponse
 ): HttpClient {
     val engine = OkHttp.create {
@@ -50,7 +54,11 @@ fun fakeClient(
                 .build()
         }
     }
-    return HttpClientFactory(session, TokenRefresher(session, sessionManager, SilentLogger), SilentLogger).create(engine)
+    val settings = object : SettingsStorage by unused() {
+        override fun observeLanguage() = language
+    }
+    return HttpClientFactory(session, settings, TokenRefresher(session, sessionManager, SilentLogger), SilentLogger)
+        .create(engine)
 }
 
 class InMemorySession(initial: AuthDataDto? = null) : SessionStorage {

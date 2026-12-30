@@ -189,6 +189,7 @@ fun MedicalRecordsScreenRoot(
             onFromDateChanged = { onAction(MedicalRecordsAction.OnFromDateChanged(it)) },
             onToDateChanged = { onAction(MedicalRecordsAction.OnToDateChanged(it)) },
             onHasAttachmentsToggled = { onAction(MedicalRecordsAction.OnHasAttachmentsToggled(it)) },
+            onEnteredInErrorToggled = { onAction(MedicalRecordsAction.OnEnteredInErrorToggled(it)) },
             onSortDirectionChanged = { onAction(MedicalRecordsAction.OnSortDirectionChanged(it)) },
             onClearClicked = { onAction(MedicalRecordsAction.OnClearFiltersClicked) },
             onApplyClicked = { onAction(MedicalRecordsAction.OnApplyFiltersClicked) }

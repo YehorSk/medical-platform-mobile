@@ -25,12 +25,18 @@ import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.Doctor
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.attachment_viewer.AttachmentViewerScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.create_medical_record.CreateMedicalRecordScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.medical_files.MedicalFilesScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.correct_medical_record.CorrectMedicalRecordScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_details.MedicalRecordDetailsScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_history.RecordHistoryScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_version.RecordVersionScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.viewmodel.MedicalRecordsAction
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.viewmodel.MedicalRecordsViewModel
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.MedicalRecordsScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.patient_medical_card.PatientMedicalCardScreen
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.medical_files
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
 import com.yehorsk.medical_platform_mobile.feature.notifications.presentation.notifications.NotificationsScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.SettingsScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.account_activity.AccountActivityScreen
@@ -139,10 +145,15 @@ fun NavGraphBuilder.doctorNavGraph(
                 }
             )
         }
-        composable<Screen.DoctorPatientMedicalRecords> {
+        composable<Screen.DoctorPatientMedicalRecords> { backStackEntry ->
+            val viewModel: MedicalRecordsViewModel = koinViewModel()
+            NavigationResultEffect<Boolean>(backStackEntry, RECORD_CHANGED_RESULT) {
+                viewModel.onAction(MedicalRecordsAction.OnRecordChanged)
+            }
             MedicalRecordsScreen(
                 modifier = modifier
                     .fillMaxSize(),
+                viewModel = viewModel,
                 onGoBackClicked = {
                     navController.popBackStack()
                 },
@@ -167,6 +178,49 @@ fun NavGraphBuilder.doctorNavGraph(
                             contentType = attachment.contentType.orEmpty()
                         )
                     )
+                },
+                onHistoryClicked = { recordId, patientGender ->
+                    navController.navigate(Screen.DoctorMedicalRecordHistory(recordId, patientGender.name))
+                },
+                onCorrectClicked = { recordId, patientGender ->
+                    navController.navigate(Screen.DoctorCorrectMedicalRecord(recordId, patientGender.name))
+                },
+                onRecordChanged = { navController.setResult(RECORD_CHANGED_RESULT, true) }
+            )
+        }
+        composable<Screen.DoctorCorrectMedicalRecord> {
+            CorrectMedicalRecordScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                },
+                onRecordCorrected = {
+                    navController.popBackStack()
+                }
+            )
+        }
+        composable<Screen.DoctorMedicalRecordHistory> { backStackEntry ->
+            val args = backStackEntry.toRoute<Screen.DoctorMedicalRecordHistory>()
+            RecordHistoryScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                },
+                onVersionClicked = { number ->
+                    navController.navigate(
+                        Screen.DoctorMedicalRecordVersion(args.recordId, number, args.patientGender)
+                    )
+                }
+            )
+        }
+        composable<Screen.DoctorMedicalRecordVersion> {
+            RecordVersionScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
                 }
             )
         }
@@ -259,7 +313,7 @@ fun NavGraphBuilder.doctorNavGraph(
                     navController.popBackStack()
                 },
                 navigateTo = { target ->
-                    navController.navigate(target.toScreen()) { launchSingleTop = true }
+                    navController.navigate(target.toScreen(UserRole.DOCTOR)) { launchSingleTop = true }
                 }
             )
         }

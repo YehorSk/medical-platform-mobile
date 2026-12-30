@@ -23,6 +23,9 @@ sealed interface DataError : Error {
             RESET_CODE_TOO_MANY_ATTEMPTS,
             // Schedule edit would leave upcoming appointments outside working hours
             SCHEDULE_CONFLICTS_WITH_APPOINTMENTS,
+            MEDICAL_RECORD_VERSION_CONFLICT,
+            MEDICAL_RECORD_ENTERED_IN_ERROR,
+            MEDICAL_RECORD_NOT_CHANGED,
             UNKNOWN
         }
 

@@ -14,29 +14,32 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
-import com.yehorsk.medical_platform_mobile.core.ui.components.cards.DefaultContentCard
-import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultStatusBadge
+import com.yehorsk.medical_platform_mobile.core.ui.components.cards.DefaultNoticeCard
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.AttachmentStatus
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordAttachment
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordDetails
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordStatus
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordType
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.AttachmentCard
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.RecordContent
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.toFileSize
-import com.yehorsk.medical_platform_mobile.util.toDisplayName
-import com.yehorsk.medical_platform_mobile.util.toIcon
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_details.viewmodel.MedicalRecordDetailsAction
 import com.yehorsk.medical_platform_mobile.util.toLocalShortDisplay
 import com.yehorsk.theme.AppTheme
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.record_attachments
+import medicalplatformmobile.shared.generated.resources.edit_24px
+import medicalplatformmobile.shared.generated.resources.history_24px
+import medicalplatformmobile.shared.generated.resources.record_correct
+import medicalplatformmobile.shared.generated.resources.record_corrected_at
 import medicalplatformmobile.shared.generated.resources.record_created_at
-import medicalplatformmobile.shared.generated.resources.record_description
-import medicalplatformmobile.shared.generated.resources.record_diagnosis
-import medicalplatformmobile.shared.generated.resources.record_request_export
+import medicalplatformmobile.shared.generated.resources.record_entered_in_error_at
+import medicalplatformmobile.shared.generated.resources.record_history
+import medicalplatformmobile.shared.generated.resources.record_mark_error
 import medicalplatformmobile.shared.generated.resources.record_no_attachments
-import medicalplatformmobile.shared.generated.resources.record_not_specified
-import medicalplatformmobile.shared.generated.resources.record_recommendations
-import medicalplatformmobile.shared.generated.resources.record_updated_at
-import org.jetbrains.compose.resources.StringResource
+import medicalplatformmobile.shared.generated.resources.record_reason
+import medicalplatformmobile.shared.generated.resources.record_request_export
+import medicalplatformmobile.shared.generated.resources.record_status_entered_in_error
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -44,9 +47,11 @@ import kotlin.time.Instant
 @Composable
 fun RecordDetailsPane(
     record: MedicalRecordDetails,
-    onAttachmentClicked: (MedicalRecordAttachment) -> Unit,
+    canChange: Boolean,
+    canExport: Boolean,
+    hasHistory: Boolean,
     isRequestingExport: Boolean,
-    onRequestExportClicked: () -> Unit,
+    onAction: (MedicalRecordDetailsAction) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -55,33 +60,32 @@ fun RecordDetailsPane(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        DefaultContentCard(
-            title = record.title,
-            leadingIcon = painterResource(record.type.toIcon())
-        ) {
-            DefaultStatusBadge(text = record.type.toDisplayName().asString())
-            Text(
-                text = record.doctorName,
-                style = MaterialTheme.typography.bodyLarge
+        if (record.status == MedicalRecordStatus.ENTERED_IN_ERROR) {
+            DefaultNoticeCard(
+                title = stringResource(UiRes.string.record_status_entered_in_error),
+                lines = listOfNotNull(
+                    record.enteredInErrorAt?.let {
+                        stringResource(UiRes.string.record_entered_in_error_at, it.toLocalShortDisplay())
+                    },
+                    record.errorReason?.let { stringResource(UiRes.string.record_reason, it) }
+                ),
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer
             )
-            record.createdAt?.let {
-                Text(
-                    text = stringResource(UiRes.string.record_created_at, it.toLocalShortDisplay()),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            record.updatedAt?.let {
-                Text(
-                    text = stringResource(UiRes.string.record_updated_at, it.toLocalShortDisplay()),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
         }
-        TextSection(title = UiRes.string.record_diagnosis, text = record.diagnosis)
-        TextSection(title = UiRes.string.record_description, text = record.description)
-        TextSection(title = UiRes.string.record_recommendations, text = record.recommendations)
+        RecordContent(
+            title = record.title,
+            type = record.type,
+            doctorName = record.doctorName,
+            details = listOfNotNull(
+                record.createdAt?.let { stringResource(UiRes.string.record_created_at, it.toLocalShortDisplay()) },
+                record.correctedAt?.let { stringResource(UiRes.string.record_corrected_at, it.toLocalShortDisplay()) },
+                record.correctionReason?.let { stringResource(UiRes.string.record_reason, it) }
+            ),
+            diagnosis = record.diagnosis,
+            description = record.description,
+            recommendations = record.recommendations
+        )
 
         Text(
             modifier = Modifier.padding(top = 4.dp),
@@ -101,29 +105,38 @@ fun RecordDetailsPane(
                     fileName = attachment.originalFilename,
                     status = attachment.status,
                     details = listOfNotNull(attachment.sizeBytes?.toFileSize()),
-                    onClick = { onAttachmentClicked(attachment) }
+                    onClick = { onAction(MedicalRecordDetailsAction.OnAttachmentClicked(attachment)) }
                 )
             }
         }
-        DefaultButton(
-            modifier = Modifier.padding(top = 4.dp),
-            text = stringResource(UiRes.string.record_request_export),
-            onClick = onRequestExportClicked,
-            loading = isRequestingExport,
-            enabled = !isRequestingExport
-        )
-    }
-}
-
-@Composable
-private fun TextSection(title: StringResource, text: String) {
-    DefaultContentCard(title = stringResource(title)) {
-        Text(
-            text = text.ifBlank { stringResource(UiRes.string.record_not_specified) },
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (text.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant
-            else MaterialTheme.colorScheme.onSurface
-        )
+        if (hasHistory) {
+            DefaultButton(
+                text = stringResource(UiRes.string.record_history),
+                leadingIcon = painterResource(UiRes.drawable.history_24px),
+                onClick = { onAction(MedicalRecordDetailsAction.OnHistoryClicked) }
+            )
+        }
+        if (canExport) {
+            DefaultButton(
+                text = stringResource(UiRes.string.record_request_export),
+                onClick = { onAction(MedicalRecordDetailsAction.OnRequestExportClicked) },
+                loading = isRequestingExport,
+                enabled = !isRequestingExport
+            )
+        }
+        if (canChange) {
+            DefaultButton(
+                text = stringResource(UiRes.string.record_correct),
+                leadingIcon = painterResource(UiRes.drawable.edit_24px),
+                onClick = { onAction(MedicalRecordDetailsAction.OnCorrectClicked) }
+            )
+            DefaultButton(
+                text = stringResource(UiRes.string.record_mark_error),
+                color = MaterialTheme.colorScheme.error,
+                textColor = MaterialTheme.colorScheme.onError,
+                onClick = { onAction(MedicalRecordDetailsAction.OnMarkErrorClicked) }
+            )
+        }
     }
 }
 
@@ -144,7 +157,6 @@ private fun RecordDetailsPanePreview() {
                 doctorName = "John Smith",
                 appointmentId = "a1",
                 createdAt = Instant.parse("2026-11-18T09:30:00Z"),
-                updatedAt = null,
                 attachments = listOf(
                     MedicalRecordAttachment(
                         id = "f1",
@@ -154,11 +166,16 @@ private fun RecordDetailsPanePreview() {
                         status = AttachmentStatus.AVAILABLE,
                         virusName = null
                     )
-                )
+                ),
+                version = 2,
+                correctedAt = Instant.parse("2026-11-20T12:00:00Z"),
+                correctionReason = "Wrong dose"
             ),
-            onAttachmentClicked = {},
+            canChange = true,
+            canExport = false,
+            hasHistory = true,
             isRequestingExport = false,
-            onRequestExportClicked = {}
+            onAction = {}
         )
     }
 }

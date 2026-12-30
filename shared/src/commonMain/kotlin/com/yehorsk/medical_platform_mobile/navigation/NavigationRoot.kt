@@ -112,7 +112,7 @@ fun NavController.navigateToTab(screen: Screen, keepState: Boolean = true) {
             saveState = keepState
         }
         launchSingleTop = true
-        restoreState = keepState
+        restoreState = keepState && screen != Screen.Home
     }
 }
 

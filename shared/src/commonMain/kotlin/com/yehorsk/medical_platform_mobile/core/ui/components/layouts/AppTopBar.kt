@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -26,6 +27,8 @@ import medicalplatformmobile.shared.generated.resources.chat
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
+val AppTopBarMinHeight = 58.dp
+
 @Composable
 fun AppTopBar(
     modifier: Modifier = Modifier,
@@ -37,6 +40,7 @@ fun AppTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(min = AppTopBarMinHeight)
             .background(MaterialTheme.colorScheme.primary)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically

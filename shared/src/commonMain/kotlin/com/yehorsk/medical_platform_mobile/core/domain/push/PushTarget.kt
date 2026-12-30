@@ -1,10 +1,10 @@
 package com.yehorsk.medical_platform_mobile.core.domain.push
 
-// Where tapping a push notification should take the user.
 sealed interface PushTarget {
     data class Chat(val conversationId: String) : PushTarget
     data class Appointment(val appointmentId: String) : PushTarget
     data object MedicalRecords : PushTarget
+    data class MedicalRecord(val recordId: String) : PushTarget
     data class Devices(val newSessionId: String) : PushTarget
 }
 
@@ -20,6 +20,8 @@ object PushPayload {
     private const val TYPE_NEW_MESSAGE = "NEW_MESSAGE"
     private const val TYPE_ATTACHMENT_SCAN_FAILED = "ATTACHMENT_SCAN_FAILED"
     private const val TYPE_NEW_SIGN_IN = "NEW_SIGN_IN"
+    private const val TYPE_MEDICAL_RECORD_CORRECTED = "MEDICAL_RECORD_CORRECTED"
+    private const val TYPE_MEDICAL_RECORD_ENTERED_IN_ERROR = "MEDICAL_RECORD_ENTERED_IN_ERROR"
     private const val APPOINTMENT_TYPE_PREFIX = "APPOINTMENT_"
 
     private val uuidRegex = Regex(
@@ -39,6 +41,8 @@ object PushPayload {
             type == TYPE_NEW_MESSAGE ->
                 data[KEY_CONVERSATION_ID]?.takeIf(::isUuid)?.let(PushTarget::Chat)
             type == TYPE_ATTACHMENT_SCAN_FAILED -> PushTarget.MedicalRecords
+            type == TYPE_MEDICAL_RECORD_CORRECTED || type == TYPE_MEDICAL_RECORD_ENTERED_IN_ERROR ->
+                data[KEY_MEDICAL_RECORD_ID]?.takeIf(::isUuid)?.let(PushTarget::MedicalRecord)
             type == TYPE_NEW_SIGN_IN ->
                 data[KEY_SESSION_ID]?.takeIf(::isUuid)?.let(PushTarget::Devices)
             type.startsWith(APPOINTMENT_TYPE_PREFIX) ->

@@ -1,4 +1,4 @@
-package com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.create_medical_record.component
+package com.yehorsk.medical_platform_mobile.feature.medical.presentation.common
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import com.yehorsk.medical_platform_mobile.util.UiText
 
 @Composable
-fun CreateRecordScreenComponent(
+fun RecordFormSection(
     modifier: Modifier = Modifier,
     title: UiText,
     content: @Composable () -> Unit = {},

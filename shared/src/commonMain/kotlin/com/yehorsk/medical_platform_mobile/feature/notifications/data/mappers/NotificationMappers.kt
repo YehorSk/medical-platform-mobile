@@ -41,6 +41,8 @@ fun Notification.toPushTarget(): PushTarget? = when (type) {
     NotificationType.APPOINTMENT_REMINDER -> PushTarget.Appointment(referenceId)
     NotificationType.ATTACHMENT_SCAN_FAILED -> PushTarget.MedicalRecords
     NotificationType.NEW_SIGN_IN -> PushTarget.Devices(referenceId)
+    NotificationType.MEDICAL_RECORD_CORRECTED,
+    NotificationType.MEDICAL_RECORD_ENTERED_IN_ERROR -> PushTarget.MedicalRecord(referenceId)
     NotificationType.UNKNOWN -> null
 }
 

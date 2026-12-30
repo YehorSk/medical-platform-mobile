@@ -4,6 +4,8 @@ import com.yehorsk.medical_platform_mobile.core.util.DataErrorException
 import co.touchlab.kermit.Logger
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
+import com.yehorsk.medical_platform_mobile.core.domain.repository.SettingsStorage
+import com.yehorsk.medical_platform_mobile.core.ui.locale.toLocale
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
@@ -26,11 +28,13 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.http.encodedPath
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.serialization.json.Json
 
 class HttpClientFactory(
     private val sessionStorage: SessionStorage,
+    private val settingsStorage: SettingsStorage,
     private val tokenRefresher: TokenRefresher,
     private val logger: MainLogger
 ) {
@@ -64,6 +68,7 @@ class HttpClientFactory(
             defaultRequest {
                 contentType(ContentType.Application.Json)
             }
+            install(createLanguageHeader())
             install(createMultipartContentTypeFix())
             install(createSocketHandshakeGuard())
             install(Auth){
@@ -100,6 +105,13 @@ class HttpClientFactory(
                     }
                 }
             }
+        }
+    }
+
+    private fun createLanguageHeader() = createClientPlugin("LanguageHeader") {
+        onRequest { request, _ ->
+            request.headers[HttpHeaders.AcceptLanguage] =
+                settingsStorage.observeLanguage().first().toLocale().language
         }
     }
 

@@ -43,6 +43,7 @@ import medicalplatformmobile.shared.generated.resources.date_range_invalid
 import medicalplatformmobile.shared.generated.resources.date_to
 import medicalplatformmobile.shared.generated.resources.filter_medical_records
 import medicalplatformmobile.shared.generated.resources.record_type
+import medicalplatformmobile.shared.generated.resources.show_entered_in_error
 import medicalplatformmobile.shared.generated.resources.sort_newest_first
 import medicalplatformmobile.shared.generated.resources.sort_oldest_first
 import medicalplatformmobile.shared.generated.resources.sort_order
@@ -59,6 +60,7 @@ fun MedicalRecordFilterBottomSheet(
     onFromDateChanged: (LocalDate?) -> Unit,
     onToDateChanged: (LocalDate?) -> Unit,
     onHasAttachmentsToggled: (Boolean) -> Unit,
+    onEnteredInErrorToggled: (Boolean) -> Unit,
     onSortDirectionChanged: (SortDirection) -> Unit,
     onClearClicked: () -> Unit,
     onApplyClicked: () -> Unit,
@@ -77,6 +79,7 @@ fun MedicalRecordFilterBottomSheet(
             onFromDateChanged = onFromDateChanged,
             onToDateChanged = onToDateChanged,
             onHasAttachmentsToggled = onHasAttachmentsToggled,
+            onEnteredInErrorToggled = onEnteredInErrorToggled,
             onSortDirectionChanged = onSortDirectionChanged,
             onClearClicked = onClearClicked,
             onApplyClicked = onApplyClicked
@@ -92,6 +95,7 @@ fun MedicalRecordFilterBottomSheetContent(
     onFromDateChanged: (LocalDate?) -> Unit,
     onToDateChanged: (LocalDate?) -> Unit,
     onHasAttachmentsToggled: (Boolean) -> Unit,
+    onEnteredInErrorToggled: (Boolean) -> Unit,
     onSortDirectionChanged: (SortDirection) -> Unit,
     onClearClicked: () -> Unit,
     onApplyClicked: () -> Unit,
@@ -162,21 +166,18 @@ fun MedicalRecordFilterBottomSheetContent(
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        modifier = Modifier.weight(1f),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        text = stringResource(UiRes.string.with_attachments_only)
-                    )
-                    Switch(
-                        checked = filter.hasAttachments,
-                        onCheckedChange = onHasAttachmentsToggled
-                    )
-                }
+                SwitchRow(
+                    text = stringResource(UiRes.string.with_attachments_only),
+                    checked = filter.hasAttachments,
+                    onCheckedChange = onHasAttachmentsToggled
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+                SwitchRow(
+                    text = stringResource(UiRes.string.show_entered_in_error),
+                    checked = filter.includeEnteredInError,
+                    onCheckedChange = onEnteredInErrorToggled
+                )
 
                 Spacer(modifier = Modifier.height(16.dp))
                 SectionTitle(stringResource(UiRes.string.sort_order))
@@ -207,6 +208,22 @@ fun MedicalRecordFilterBottomSheetContent(
 }
 
 @Composable
+private fun SwitchRow(text: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            text = text
+        )
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
 private fun SectionTitle(text: String) {
     Text(
         style = MaterialTheme.typography.titleMedium,
@@ -229,6 +246,7 @@ private fun MedicalRecordFilterBottomSheetContentPreview() {
             onFromDateChanged = {},
             onToDateChanged = {},
             onHasAttachmentsToggled = {},
+            onEnteredInErrorToggled = {},
             onSortDirectionChanged = {},
             onClearClicked = {},
             onApplyClicked = {}

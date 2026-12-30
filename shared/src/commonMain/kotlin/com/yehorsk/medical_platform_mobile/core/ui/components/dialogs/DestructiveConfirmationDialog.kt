@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,6 +33,7 @@ fun DestructiveConfirmationDialog(
     onConfirmClick: () -> Unit,
     onCancelClick: () -> Unit,
     onDismiss: () -> Unit,
+    content: @Composable () -> Unit = {},
 ) {
     Dialog(
         onDismissRequest = onDismiss,
@@ -69,22 +68,17 @@ fun DestructiveConfirmationDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.extended.textSecondary
                 )
+                content()
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier.padding(top = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     DefaultButton(
-                        modifier = Modifier.weight(1f),
                         text = cancelButtonText,
                         onClick = onCancelClick
                     )
-
                     DefaultButton(
-                        modifier = Modifier.weight(1f),
                         text = confirmButtonText,
                         onClick = onConfirmClick,
                         enabled = isConfirmEnabled,

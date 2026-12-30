@@ -1,5 +1,13 @@
 package com.yehorsk.medical_platform_mobile.feature.medical.data.mappers
 
+import com.yehorsk.medical_platform_mobile.core.data.mappers.enumOrUnknown
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.request.CorrectMedicalRecordRequestDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.MedicalRecordVersionDetailsDto
+import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.response.MedicalRecordVersionDto
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordCorrection
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordStatus
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordVersion
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordVersionDetails
 import com.yehorsk.medical_platform_mobile.util.getGender
 import com.yehorsk.medical_platform_mobile.core.data.mappers.toInstantOrNull
 import com.yehorsk.medical_platform_mobile.feature.medical.data.dto.request.SearchMedicalRecordsRequestDto
@@ -44,6 +52,22 @@ fun BodyPartSelection.toBodyPartSelectionDto() = BodyPartSelectionDto(
     bodyRegion = region
 )
 
+fun MedicalRecordCorrection.toCorrectMedicalRecordRequestDto() = CorrectMedicalRecordRequestDto(
+    title = title.trim(),
+    type = type,
+    diagnosis = diagnosis.trim(),
+    description = description.trim(),
+    recommendations = recommendations.trim(),
+    bodyParts = bodyParts.map { it.toBodyPartSelectionDto() }.toSet(),
+    reason = reason.trim(),
+    expectedVersion = expectedVersion
+)
+
+fun BodyPartSelectionDto.toBodyPartSelection() = BodyPartSelection(
+    part = bodyPart,
+    region = bodyRegion
+)
+
 fun CreateMedicalRecordResponseDto.toCreatedMedicalRecord() = CreatedMedicalRecord(
     id = id,
     message = message,
@@ -61,6 +85,7 @@ fun MedicalRecordsFilter.toSearchMedicalRecordsRequestDto(
     from = from?.atStartOfDayIn(timeZone)?.toString(),
     to = to?.plus(1, DateTimeUnit.DAY)?.atStartOfDayIn(timeZone)?.minus(1.milliseconds)?.toString(),
     hasAttachments = if (hasAttachments) true else null,
+    includeEnteredInError = includeEnteredInError,
     sortDirection = sortDirection.name
 )
 
@@ -72,7 +97,9 @@ fun MedicalRecordSummaryDto.toMedicalRecordSummary() = MedicalRecordSummary(
     doctorName = doctorName,
     appointmentId = appointmentId,
     createdAt = createdAt.toInstantOrNull(),
-    attachmentCount = attachmentCount
+    attachmentCount = attachmentCount,
+    status = status.toMedicalRecordStatus(),
+    correctedAt = correctedAt?.toInstantOrNull()
 )
 
 fun MedicalRecordDetailsDto.toMedicalRecordDetails() = MedicalRecordDetails(
@@ -82,14 +109,37 @@ fun MedicalRecordDetailsDto.toMedicalRecordDetails() = MedicalRecordDetails(
     diagnosis = diagnosis,
     description = description,
     recommendations = recommendations,
-    bodyParts = bodyParts.map { BodyPartSelection(part = it.bodyPart, region = it.bodyRegion) },
+    bodyParts = bodyParts.map { it.toBodyPartSelection() },
     doctorId = doctorId,
     doctorName = doctorName,
     appointmentId = appointmentId,
     createdAt = createdAt.toInstantOrNull(),
-    updatedAt = updatedAt?.toInstantOrNull(),
     attachments = attachments.map { it.toMedicalRecordAttachment() },
-    patientGender = patientGender?.let(::getGender)
+    patientGender = patientGender?.let(::getGender),
+    version = version,
+    status = status.toMedicalRecordStatus(),
+    correctedAt = correctedAt?.toInstantOrNull(),
+    correctionReason = correctionReason,
+    enteredInErrorAt = enteredInErrorAt?.toInstantOrNull(),
+    errorReason = errorReason
+)
+
+fun MedicalRecordVersionDto.toMedicalRecordVersion() = MedicalRecordVersion(
+    number = number,
+    isCurrent = current,
+    createdAt = createdAt.toInstantOrNull(),
+    doctorName = doctorName,
+    reason = reason
+)
+
+fun MedicalRecordVersionDetailsDto.toMedicalRecordVersionDetails() = MedicalRecordVersionDetails(
+    version = version.toMedicalRecordVersion(),
+    title = title,
+    type = type,
+    diagnosis = diagnosis,
+    description = description,
+    recommendations = recommendations,
+    bodyParts = bodyParts.map { it.toBodyPartSelection() }
 )
 
 fun MedicalRecordAttachmentDto.toMedicalRecordAttachment() =MedicalRecordAttachment(
@@ -130,6 +180,8 @@ fun PatientAttachmentDto.toPatientAttachment() = PatientAttachment(
     doctorId = doctorId,
     doctorName = doctorName
 )
+
+private fun String.toMedicalRecordStatus() = enumOrUnknown(this, MedicalRecordStatus.UNKNOWN)
 
 private fun String.toAttachmentStatus() =
     AttachmentStatus.entries.firstOrNull { it.name == this } ?: AttachmentStatus.UNKNOWN

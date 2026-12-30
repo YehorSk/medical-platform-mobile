@@ -30,12 +30,17 @@ import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.export_details.ExportDetailsScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.export_viewer.ExportPdfScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.exports_list.ExportsScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.exports_list.viewmodel.ExportsAction
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.exports_list.viewmodel.ExportsViewModel
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_main.MedicalMainDestination
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_main.MedicalMainScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.attachment_viewer.AttachmentViewerScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.medical_files.MedicalFilesScreen
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_details.MedicalRecordDetailsScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_history.RecordHistoryScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_version.RecordVersionScreen
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.viewmodel.MedicalRecordsAction
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.viewmodel.MedicalRecordsViewModel
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.MedicalRecordsScreen
 import com.yehorsk.medical_platform_mobile.feature.notifications.presentation.notifications.NotificationsScreen
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.ProfileScreen
@@ -204,7 +209,7 @@ fun NavGraphBuilder.patientNavGraph(
                     navController.popBackStack()
                 },
                 navigateTo = { target ->
-                    navController.navigate(target.toScreen()) { launchSingleTop = true }
+                    navController.navigate(target.toScreen(UserRole.PATIENT)) { launchSingleTop = true }
                 }
             )
         }
@@ -333,10 +338,15 @@ fun NavGraphBuilder.patientNavGraph(
                 }
             )
         }
-        composable<Screen.PatientMedicalRecords>{
+        composable<Screen.PatientMedicalRecords>{ backStackEntry ->
+            val viewModel: MedicalRecordsViewModel = koinViewModel()
+            NavigationResultEffect<Boolean>(backStackEntry, RECORD_CHANGED_RESULT) {
+                viewModel.onAction(MedicalRecordsAction.OnRecordChanged)
+            }
             MedicalRecordsScreen(
                 modifier = modifier
                     .fillMaxSize(),
+                viewModel = viewModel,
                 onGoBackClicked = {
                     navController.popBackStack()
                 },
@@ -361,6 +371,34 @@ fun NavGraphBuilder.patientNavGraph(
                             contentType = attachment.contentType.orEmpty()
                         )
                     )
+                },
+                onHistoryClicked = { recordId, patientGender ->
+                    navController.navigate(Screen.PatientMedicalRecordHistory(recordId, patientGender.name))
+                },
+                onRecordChanged = { navController.setResult(RECORD_CHANGED_RESULT, true) }
+            )
+        }
+        composable<Screen.PatientMedicalRecordHistory> { backStackEntry ->
+            val args = backStackEntry.toRoute<Screen.PatientMedicalRecordHistory>()
+            RecordHistoryScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
+                },
+                onVersionClicked = { number ->
+                    navController.navigate(
+                        Screen.PatientMedicalRecordVersion(args.recordId, number, args.patientGender)
+                    )
+                }
+            )
+        }
+        composable<Screen.PatientMedicalRecordVersion> {
+            RecordVersionScreen(
+                modifier = modifier
+                    .fillMaxSize(),
+                onGoBackClicked = {
+                    navController.popBackStack()
                 }
             )
         }
@@ -393,10 +431,15 @@ fun NavGraphBuilder.patientNavGraph(
                 }
             )
         }
-        composable<Screen.PatientExports>{
+        composable<Screen.PatientExports>{ backStackEntry ->
+            val viewModel: ExportsViewModel = koinViewModel()
+            NavigationResultEffect<String>(backStackEntry, DELETED_EXPORT_RESULT) { exportId ->
+                viewModel.onAction(ExportsAction.OnExportDeleted(exportId))
+            }
             ExportsScreen(
                 modifier = modifier
                     .fillMaxSize(),
+                viewModel = viewModel,
                 onGoBackClicked = {
                     navController.popBackStack()
                 },
@@ -416,9 +459,7 @@ fun NavGraphBuilder.patientNavGraph(
                     navController.navigate(Screen.PatientExportPdf(exportId))
                 },
                 onExportDeleted = { exportId ->
-                    navController.previousBackStackEntry
-                        ?.savedStateHandle
-                        ?.set(ExportsViewModel.DELETED_EXPORT_ID_KEY, exportId)
+                    navController.setResult(DELETED_EXPORT_RESULT, exportId)
                     navController.popBackStack()
                 }
             )

@@ -6,4 +6,5 @@ sealed interface ExportsAction {
     data object OnGoBackClicked : ExportsAction
     data class OnExportClicked(val export: ExportJob) : ExportsAction
     data object OnLoadMore : ExportsAction
+    data class OnExportDeleted(val exportId: String) : ExportsAction
 }

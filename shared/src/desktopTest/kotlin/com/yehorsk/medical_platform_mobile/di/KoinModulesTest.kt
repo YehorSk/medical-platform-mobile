@@ -20,6 +20,10 @@ import com.yehorsk.medical_platform_mobile.feature.connections.di.connectionsMod
 import com.yehorsk.medical_platform_mobile.feature.dashboard.di.dashboardModule
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardViewModel
 import com.yehorsk.medical_platform_mobile.feature.medical.di.medicalRecordModule
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.correct_medical_record.viewmodel.CorrectMedicalRecordViewModel
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_details.viewmodel.MedicalRecordDetailsViewModel
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_history.viewmodel.RecordHistoryViewModel
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.record_version.viewmodel.RecordVersionViewModel
 import com.yehorsk.medical_platform_mobile.feature.notifications.data.local.NotificationDao
 import com.yehorsk.medical_platform_mobile.feature.notifications.di.notificationsModule
 import com.yehorsk.medical_platform_mobile.feature.settings.di.settingsModule
@@ -69,6 +73,11 @@ class KoinModulesTest {
                 get<DashboardViewModel>()
                 get<TermsViewModel>()
                 get<DeviceSessionService>()
+                val record = SavedStateHandle(mapOf("recordId" to "m", "number" to 1))
+                get<MedicalRecordDetailsViewModel> { parametersOf(record) }
+                get<CorrectMedicalRecordViewModel> { parametersOf(record) }
+                get<RecordHistoryViewModel> { parametersOf(record) }
+                get<RecordVersionViewModel> { parametersOf(record) }
                 get<LocalAuthScreenViewModel> {
                     parametersOf(SavedStateHandle(mapOf("userId" to "user", "userRole" to "\"PATIENT\"")))
                 }

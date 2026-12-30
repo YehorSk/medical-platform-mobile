@@ -13,6 +13,7 @@ import medicalplatformmobile.shared.generated.resources.audit_action_add_files
 import medicalplatformmobile.shared.generated.resources.audit_action_create
 import medicalplatformmobile.shared.generated.resources.audit_action_delete
 import medicalplatformmobile.shared.generated.resources.audit_action_download_pdf
+import medicalplatformmobile.shared.generated.resources.audit_action_mark_record_error
 import medicalplatformmobile.shared.generated.resources.audit_action_read
 import medicalplatformmobile.shared.generated.resources.audit_action_request_pdf
 import medicalplatformmobile.shared.generated.resources.audit_action_send_message
@@ -20,10 +21,12 @@ import medicalplatformmobile.shared.generated.resources.audit_action_unknown
 import medicalplatformmobile.shared.generated.resources.audit_action_update
 import medicalplatformmobile.shared.generated.resources.audit_added_files
 import medicalplatformmobile.shared.generated.resources.audit_changed_appointment
+import medicalplatformmobile.shared.generated.resources.audit_corrected_record
 import medicalplatformmobile.shared.generated.resources.audit_created_record
 import medicalplatformmobile.shared.generated.resources.audit_deleted_pdf
 import medicalplatformmobile.shared.generated.resources.audit_downloaded_pdf
 import medicalplatformmobile.shared.generated.resources.audit_generic_activity
+import medicalplatformmobile.shared.generated.resources.audit_marked_record_error
 import medicalplatformmobile.shared.generated.resources.audit_opened_chat
 import medicalplatformmobile.shared.generated.resources.audit_requested_pdf
 import medicalplatformmobile.shared.generated.resources.audit_resource_access
@@ -42,8 +45,10 @@ import medicalplatformmobile.shared.generated.resources.audit_tried_access_pdf
 import medicalplatformmobile.shared.generated.resources.audit_tried_add_files
 import medicalplatformmobile.shared.generated.resources.audit_tried_change_access
 import medicalplatformmobile.shared.generated.resources.audit_tried_change_appointment
+import medicalplatformmobile.shared.generated.resources.audit_tried_correct_record
 import medicalplatformmobile.shared.generated.resources.audit_tried_create_record
 import medicalplatformmobile.shared.generated.resources.audit_tried_generic
+import medicalplatformmobile.shared.generated.resources.audit_tried_mark_record_error
 import medicalplatformmobile.shared.generated.resources.audit_tried_open_chat
 import medicalplatformmobile.shared.generated.resources.audit_tried_send_message
 import medicalplatformmobile.shared.generated.resources.audit_tried_view_appointment
@@ -67,6 +72,8 @@ import org.jetbrains.compose.resources.stringResource
 
 // Shared by the card access list and its details screen
 
+private val recordChanges = setOf(AuditLogAction.CREATE, AuditLogAction.UPDATE, AuditLogAction.DELETE)
+
 @Composable
 fun AuditLog.icon(): Painter = painterResource(
     when {
@@ -74,7 +81,7 @@ fun AuditLog.icon(): Painter = painterResource(
         subject == AuditLogSubject.CONVERSATION -> UiRes.drawable.chat_24px
         subject == AuditLogSubject.APPOINTMENT -> UiRes.drawable.calendar_month_24px
         subject == AuditLogSubject.ATTACHMENT || subject == AuditLogSubject.PDF_EXPORT -> UiRes.drawable.files_24px
-        subject == AuditLogSubject.MEDICAL_RECORD && action == AuditLogAction.CREATE -> UiRes.drawable.edit_24px
+        subject == AuditLogSubject.MEDICAL_RECORD && action in recordChanges -> UiRes.drawable.edit_24px
         subject == AuditLogSubject.MEDICAL_CARD || subject == AuditLogSubject.MEDICAL_RECORD ->
             UiRes.drawable.visibility_24px
         else -> UiRes.drawable.history_24px
@@ -93,8 +100,12 @@ fun AuditLog.title(): String = stringResource(
 
 private fun AuditLog.successTitle(): StringResource = when (subject) {
     AuditLogSubject.MEDICAL_CARD -> UiRes.string.audit_viewed_card
-    AuditLogSubject.MEDICAL_RECORD ->
-        if (action == AuditLogAction.CREATE) UiRes.string.audit_created_record else UiRes.string.audit_viewed_record
+    AuditLogSubject.MEDICAL_RECORD -> when (action) {
+        AuditLogAction.CREATE -> UiRes.string.audit_created_record
+        AuditLogAction.UPDATE -> UiRes.string.audit_corrected_record
+        AuditLogAction.DELETE -> UiRes.string.audit_marked_record_error
+        else -> UiRes.string.audit_viewed_record
+    }
     AuditLogSubject.ATTACHMENT ->
         if (action == AuditLogAction.UPDATE) UiRes.string.audit_added_files else UiRes.string.audit_viewed_files
     AuditLogSubject.APPOINTMENT ->
@@ -114,9 +125,12 @@ private fun AuditLog.successTitle(): StringResource = when (subject) {
 /** Blocked or failed; the badge next to the title says which */
 private fun AuditLog.attemptTitle(): StringResource = when (subject) {
     AuditLogSubject.MEDICAL_CARD -> UiRes.string.audit_tried_view_card
-    AuditLogSubject.MEDICAL_RECORD ->
-        if (action == AuditLogAction.CREATE) UiRes.string.audit_tried_create_record
-        else UiRes.string.audit_tried_view_record
+    AuditLogSubject.MEDICAL_RECORD -> when (action) {
+        AuditLogAction.CREATE -> UiRes.string.audit_tried_create_record
+        AuditLogAction.UPDATE -> UiRes.string.audit_tried_correct_record
+        AuditLogAction.DELETE -> UiRes.string.audit_tried_mark_record_error
+        else -> UiRes.string.audit_tried_view_record
+    }
     AuditLogSubject.ATTACHMENT ->
         if (action == AuditLogAction.UPDATE) UiRes.string.audit_tried_add_files
         else UiRes.string.audit_tried_view_files
@@ -153,7 +167,9 @@ fun AuditLog.actionLabel(): String = stringResource(
         AuditLogAction.UPDATE ->
             if (subject == AuditLogSubject.ATTACHMENT) UiRes.string.audit_action_add_files
             else UiRes.string.audit_action_update
-        AuditLogAction.DELETE -> UiRes.string.audit_action_delete
+        AuditLogAction.DELETE ->
+            if (subject == AuditLogSubject.MEDICAL_RECORD) UiRes.string.audit_action_mark_record_error
+            else UiRes.string.audit_action_delete
         AuditLogAction.EXPORT_REQUESTED -> UiRes.string.audit_action_request_pdf
         AuditLogAction.EXPORT_DOWNLOADED -> UiRes.string.audit_action_download_pdf
         AuditLogAction.UNKNOWN -> UiRes.string.audit_action_unknown

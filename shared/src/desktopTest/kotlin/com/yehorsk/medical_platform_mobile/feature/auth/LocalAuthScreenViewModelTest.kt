@@ -175,7 +175,7 @@ class LocalAuthScreenViewModelTest {
                 pinStorage = pinStorage,
                 mainLogger = SilentLogger,
                 authService = AuthServiceImpl(
-                    httpClient = fakeClient(session, sessionManager, respond),
+                    httpClient = fakeClient(session, sessionManager, respond = respond),
                     settingsStorage = unused(),
                     deviceIdStorage = unused()
                 ),
