@@ -35,7 +35,8 @@ fun ForgotPwdSecondStep(
         DefaultOtpField(
             value = code,
             header = stringResource(UiRes.string.otp_input_placeholder),
-            onValueChange = onCodeChanged
+            onValueChange = onCodeChanged,
+            onDone = { if (isEntryValid) onButtonClicked() }
         )
         Spacer(modifier = Modifier.height(24.dp))
         Button(

@@ -270,6 +270,7 @@ fun LocalAuthScreenRoot(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 val isConfirming = authType == LocalAuthType.CONFIRM_PIN
+                val canSubmit = state.isFormValid && !state.isLoading
                 DefaultOtpField(
                     value = if (isConfirming) state.pinCodeConfirm else state.pinCode,
                     header = stringResource(
@@ -285,7 +286,8 @@ fun LocalAuthScreenRoot(
                         )
                     },
                     isMasked = true,
-                    error = state.error?.asString() ?: ""
+                    error = state.error?.asString() ?: "",
+                    onDone = { if (canSubmit) onAction(LocalAuthAction.OnCheckPinClicked) }
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -299,7 +301,7 @@ fun LocalAuthScreenRoot(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    enabled = state.isFormValid && !state.isLoading,
+                    enabled = canSubmit,
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Text(

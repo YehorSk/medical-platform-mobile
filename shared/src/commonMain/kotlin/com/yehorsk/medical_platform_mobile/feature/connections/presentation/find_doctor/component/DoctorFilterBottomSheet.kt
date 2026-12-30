@@ -18,6 +18,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
@@ -119,7 +120,9 @@ fun DoctorFilterBottomSheetContent(
                         .fillMaxWidth(),
                     onValueChange = { onCityValueChanged(it) },
                     value = state.filterDraft.city,
-                    placeholder = stringResource(UiRes.string.search_city)
+                    placeholder = stringResource(UiRes.string.search_city),
+                    imeAction = ImeAction.Done,
+                    onImeAction = onApplyFiltersClicked
                 )
                 Spacer(modifier = Modifier.height(24.dp))
                 DefaultButton(

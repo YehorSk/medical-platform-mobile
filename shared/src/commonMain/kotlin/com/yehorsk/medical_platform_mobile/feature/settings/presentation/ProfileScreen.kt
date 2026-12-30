@@ -20,10 +20,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -168,23 +172,27 @@ private fun ProfileForm(
     large: Boolean,
     onAction: (SettingsAction) -> Unit
 ){
+    val phoneFocus = remember { FocusRequester() }
+    val canSubmit = state.hasUnsavedChanges && !state.isLoading
+    val onSubmit = { if (canSubmit) onAction(SettingsAction.OnSaveDataClicked) }
+
     if (large) {
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             Column(modifier = Modifier.weight(1f)) {
-                PersonalDetailsCard(state = state, onAction = onAction)
+                PersonalDetailsCard(state = state, phoneFocus = phoneFocus, onAction = onAction)
             }
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                ContactCard(state = state, onAction = onAction)
-                EmergencyContactCard(state = state, onAction = onAction)
+                ContactCard(state = state, phoneFocus = phoneFocus, onAction = onAction)
+                EmergencyContactCard(state = state, onSubmit = onSubmit, onAction = onAction)
             }
         }
     } else {
-        PersonalDetailsCard(state = state, onAction = onAction)
-        ContactCard(state = state, onAction = onAction)
-        EmergencyContactCard(state = state, onAction = onAction)
+        PersonalDetailsCard(state = state, phoneFocus = phoneFocus, onAction = onAction)
+        ContactCard(state = state, phoneFocus = phoneFocus, onAction = onAction)
+        EmergencyContactCard(state = state, onSubmit = onSubmit, onAction = onAction)
     }
     Box(
         modifier = Modifier.fillMaxWidth(),
@@ -194,8 +202,8 @@ private fun ProfileForm(
             modifier = if (large) Modifier.width(240.dp) else Modifier,
             text = stringResource(UiRes.string.save_btn),
             loading = state.isLoading,
-            enabled = state.hasUnsavedChanges && !state.isLoading,
-            onClick = { onAction(SettingsAction.OnSaveDataClicked) }
+            enabled = canSubmit,
+            onClick = onSubmit
         )
     }
 }
@@ -203,6 +211,7 @@ private fun ProfileForm(
 @Composable
 private fun PersonalDetailsCard(
     state: SettingsState,
+    phoneFocus: FocusRequester,
     onAction: (SettingsAction) -> Unit
 ) {
     ProfileCard(
@@ -214,6 +223,7 @@ private fun PersonalDetailsCard(
             header = stringResource(UiRes.string.first_name_input),
             placeholder = stringResource(UiRes.string.first_name_input),
             onValueChange = { onAction(SettingsAction.UpdateFirstName(it)) },
+            imeAction = ImeAction.Next,
             enabled = !state.isLoading
         )
         DefaultTextField(
@@ -221,6 +231,7 @@ private fun PersonalDetailsCard(
             header = stringResource(UiRes.string.last_name_input),
             placeholder = stringResource(UiRes.string.last_name_input),
             onValueChange = { onAction(SettingsAction.UpdateSecondName(it)) },
+            imeAction = ImeAction.Next,
             enabled = !state.isLoading
         )
         DefaultTextField(
@@ -228,6 +239,8 @@ private fun PersonalDetailsCard(
             header = stringResource(UiRes.string.title_input),
             placeholder = stringResource(UiRes.string.title_input),
             onValueChange = { onAction(SettingsAction.UpdateTitle(it)) },
+            imeAction = ImeAction.Next,
+            onImeAction = { phoneFocus.requestFocus() },
             enabled = !state.isLoading
         )
         if (state.isDoctor && state.specializations.isNotEmpty()) {
@@ -248,6 +261,7 @@ private fun PersonalDetailsCard(
 @Composable
 private fun ContactCard(
     state: SettingsState,
+    phoneFocus: FocusRequester,
     onAction: (SettingsAction) -> Unit
 ) {
     ProfileCard(
@@ -255,11 +269,13 @@ private fun ContactCard(
         icon = painterResource(UiRes.drawable.mail_24px)
     ) {
         DefaultTextField(
+            modifier = Modifier.focusRequester(phoneFocus),
             value = state.form.phone,
             header = stringResource(UiRes.string.phone_input),
             placeholder = stringResource(UiRes.string.phone_input),
             onValueChange = { onAction(SettingsAction.UpdatePhone(it)) },
             keyboardType = KeyboardType.Phone,
+            imeAction = ImeAction.Next,
             enabled = !state.isLoading
         )
         DefaultTextField(
@@ -267,6 +283,7 @@ private fun ContactCard(
             header = stringResource(UiRes.string.address_input),
             placeholder = stringResource(UiRes.string.address_input),
             onValueChange = { onAction(SettingsAction.UpdateAddress(it)) },
+            imeAction = ImeAction.Next,
             enabled = !state.isLoading
         )
     }
@@ -275,6 +292,7 @@ private fun ContactCard(
 @Composable
 private fun EmergencyContactCard(
     state: SettingsState,
+    onSubmit: () -> Unit,
     onAction: (SettingsAction) -> Unit
 ) {
     ProfileCard(
@@ -286,6 +304,7 @@ private fun EmergencyContactCard(
             header = stringResource(UiRes.string.emergency_contact_name_input),
             placeholder = stringResource(UiRes.string.emergency_contact_name_input),
             onValueChange = { onAction(SettingsAction.UpdateEmergencyContactName(it)) },
+            imeAction = ImeAction.Next,
             enabled = !state.isLoading
         )
         DefaultTextField(
@@ -294,6 +313,8 @@ private fun EmergencyContactCard(
             placeholder = stringResource(UiRes.string.emergency_contact_phone_input),
             onValueChange = { onAction(SettingsAction.UpdateEmergencyContactPhone(it)) },
             keyboardType = KeyboardType.Phone,
+            imeAction = ImeAction.Done,
+            onImeAction = onSubmit,
             enabled = !state.isLoading
         )
     }

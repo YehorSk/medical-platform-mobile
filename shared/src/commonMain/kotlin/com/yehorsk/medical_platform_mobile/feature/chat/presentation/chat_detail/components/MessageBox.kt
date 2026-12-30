@@ -12,12 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isShiftPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultMultilineTextField
@@ -64,22 +58,13 @@ fun MessageBox(
         verticalAlignment = Alignment.Bottom
     ) {
         DefaultMultilineTextField(
-            modifier = Modifier
-                .weight(1f)
-                .onPreviewKeyEvent { keyEvent ->
-                    val isEnter = keyEvent.key == Key.Enter || keyEvent.key == Key.NumPadEnter
-                    if (!isEnter || keyEvent.isShiftPressed) return@onPreviewKeyEvent false
-
-                    if (keyEvent.type == KeyEventType.KeyDown && isConnected && isSendButtonEnabled) {
-                        onSendClick()
-                    }
-                    true
-                },
+            modifier = Modifier.weight(1f),
             value = message,
             onValueChange = onMessageChange,
             placeholder = placeholder,
             maxLines = 4,
-            error = error
+            error = error,
+            onImeAction = { if (isConnected && isSendButtonEnabled) onSendClick() }
         )
 
         DefaultButton(

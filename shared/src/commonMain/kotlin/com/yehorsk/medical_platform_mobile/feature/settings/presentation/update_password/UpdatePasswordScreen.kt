@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,6 +91,8 @@ fun ChangePwdForm(
     state: UpdatePasswordState,
     onAction: (UpdatePasswordAction) -> Unit
 ) {
+    val canSubmit = !state.isLoading && state.isValid
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -101,7 +104,8 @@ fun ChangePwdForm(
             placeholder = stringResource(UiRes.string.input_current_password_placeloder),
             onValueChange = { onAction(UpdatePasswordAction.OnCurrentPasswordChanged(it)) },
             passwordVisible = state.currentPwdVisible,
-            onPasswordVisibleChange = { onAction(UpdatePasswordAction.ChangeCurrentPwdVisibility) }
+            onPasswordVisibleChange = { onAction(UpdatePasswordAction.ChangeCurrentPwdVisibility) },
+            imeAction = ImeAction.Next
         )
         Spacer(modifier = Modifier.height(16.dp))
         PwdTextField(
@@ -110,7 +114,8 @@ fun ChangePwdForm(
             placeholder = stringResource(UiRes.string.input_new_password_placeloder),
             onValueChange = { onAction(UpdatePasswordAction.OnNewPasswordChanged(it)) },
             passwordVisible = state.pwdVisible,
-            onPasswordVisibleChange = { onAction(UpdatePasswordAction.ChangePwdVisibility) }
+            onPasswordVisibleChange = { onAction(UpdatePasswordAction.ChangePwdVisibility) },
+            imeAction = ImeAction.Next
         )
         Spacer(modifier = Modifier.height(16.dp))
         PwdTextField(
@@ -119,7 +124,9 @@ fun ChangePwdForm(
             placeholder = stringResource(UiRes.string.input_confirm_password_placeloder),
             onValueChange = { onAction(UpdatePasswordAction.OnNewPasswordConfirmChanged(it)) },
             passwordVisible = state.pwdConfirmVisible,
-            onPasswordVisibleChange = { onAction(UpdatePasswordAction.ChangePwdConfirmVisibility) }
+            onPasswordVisibleChange = { onAction(UpdatePasswordAction.ChangePwdConfirmVisibility) },
+            imeAction = ImeAction.Done,
+            onImeAction = { if (canSubmit) onAction(UpdatePasswordAction.OnSubmit) }
         )
         Spacer(modifier = Modifier.height(24.dp))
         Button(
@@ -127,7 +134,7 @@ fun ChangePwdForm(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
-            enabled = !state.isLoading && state.isValid,
+            enabled = canSubmit,
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
         ) {

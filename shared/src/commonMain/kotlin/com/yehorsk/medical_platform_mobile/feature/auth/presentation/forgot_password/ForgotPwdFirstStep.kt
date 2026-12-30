@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,7 +40,9 @@ fun ForgotPwdFirstStep(
             header = stringResource(UiRes.string.email_input),
             placeholder = stringResource(UiRes.string.email_input_placeholder),
             onValueChange = { onEmailChanged(it) },
-            keyboardType = KeyboardType.Email
+            keyboardType = KeyboardType.Email,
+            imeAction = ImeAction.Done,
+            onImeAction = { if (isEntryValid) onButtonClicked() }
         )
         Spacer(modifier = Modifier.height(24.dp))
         Button(

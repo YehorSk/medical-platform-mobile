@@ -215,6 +215,7 @@ class BookAppointmentViewModel(
     }
 
     private fun createAppointment(){
+        if (_uiState.value.isLoading) return
         viewModelScope.launch {
             _uiState.update {
                 it.copy(isLoading = true)

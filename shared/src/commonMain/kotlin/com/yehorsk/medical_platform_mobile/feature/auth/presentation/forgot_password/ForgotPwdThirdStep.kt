@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.PwdTextField
@@ -42,7 +43,8 @@ fun ForgotPwdThirdStep(
             header = stringResource(UiRes.string.password),
             onValueChange = { onPwdChanged(it) },
             passwordVisible = isVisible,
-            onPasswordVisibleChange = { onPwdVisibilityChanged() }
+            onPasswordVisibleChange = { onPwdVisibilityChanged() },
+            imeAction = ImeAction.Next
         )
         Spacer(modifier = Modifier.height(8.dp))
         PwdTextField(
@@ -50,7 +52,9 @@ fun ForgotPwdThirdStep(
             header = stringResource(UiRes.string.confirm_password),
             onValueChange = { onPwdConfirmChanged(it) },
             passwordVisible = isVisible,
-            onPasswordVisibleChange = { onPwdVisibilityChanged() }
+            onPasswordVisibleChange = { onPwdVisibilityChanged() },
+            imeAction = ImeAction.Done,
+            onImeAction = { if (isEntryValid) onButtonClicked() }
         )
         Spacer(modifier = Modifier.height(24.dp))
         Button(

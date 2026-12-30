@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
@@ -25,7 +26,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun DoctorRegisterForm(
     state: RegisterState,
-    onAction: (RegisterAction) -> Unit
+    onAction: (RegisterAction) -> Unit,
+    onSubmit: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -37,7 +39,8 @@ fun DoctorRegisterForm(
             header = stringResource(UiRes.string.first_name),
             placeholder = stringResource(UiRes.string.first_name),
             error = state.registerFormErrors.firstName,
-            onValueChange = { onAction(RegisterAction.UpdateFirstName(it)) }
+            onValueChange = { onAction(RegisterAction.UpdateFirstName(it)) },
+            imeAction = ImeAction.Next
         )
         Spacer(modifier = Modifier.height(8.dp))
         DefaultTextField(
@@ -45,7 +48,8 @@ fun DoctorRegisterForm(
             header = stringResource(UiRes.string.last_name),
             placeholder = stringResource(UiRes.string.last_name),
             error = state.registerFormErrors.lastName,
-            onValueChange = { onAction(RegisterAction.UpdateLastName(it)) }
+            onValueChange = { onAction(RegisterAction.UpdateLastName(it)) },
+            imeAction = ImeAction.Next
         )
         Spacer(modifier = Modifier.height(8.dp))
         DefaultTextField(
@@ -54,7 +58,8 @@ fun DoctorRegisterForm(
             placeholder = stringResource(UiRes.string.email_input),
             error = state.registerFormErrors.email,
             onValueChange = { onAction(RegisterAction.UpdateEmail(it)) },
-            keyboardType = KeyboardType.Email
+            keyboardType = KeyboardType.Email,
+            imeAction = ImeAction.Next
         )
         Spacer(modifier = Modifier.height(8.dp))
         DefaultTextField(
@@ -63,7 +68,8 @@ fun DoctorRegisterForm(
             placeholder = stringResource(UiRes.string.phone),
             error = state.registerFormErrors.phone,
             onValueChange = { onAction(RegisterAction.UpdatePhone(it)) },
-            keyboardType = KeyboardType.Phone
+            keyboardType = KeyboardType.Phone,
+            imeAction = ImeAction.Next
         )
         Spacer(modifier = Modifier.height(8.dp))
         DefaultTextField(
@@ -71,7 +77,8 @@ fun DoctorRegisterForm(
             header = stringResource(UiRes.string.license_number),
             placeholder = stringResource(UiRes.string.license_number),
             error = state.registerFormErrors.licenseNumber,
-            onValueChange = { onAction(RegisterAction.UpdateLicenseNumber(it)) }
+            onValueChange = { onAction(RegisterAction.UpdateLicenseNumber(it)) },
+            imeAction = ImeAction.Next
         )
         Spacer(modifier = Modifier.height(8.dp))
         PwdTextField(
@@ -80,7 +87,8 @@ fun DoctorRegisterForm(
             onValueChange = { onAction(RegisterAction.UpdatePwd(it)) },
             passwordVisible = state.passwordVisible,
             error = state.registerFormErrors.password,
-            onPasswordVisibleChange = { onAction(RegisterAction.ChangePwdVisibility) }
+            onPasswordVisibleChange = { onAction(RegisterAction.ChangePwdVisibility) },
+            imeAction = ImeAction.Next
         )
         Spacer(modifier = Modifier.height(8.dp))
         PwdTextField(
@@ -89,7 +97,9 @@ fun DoctorRegisterForm(
             onValueChange = { onAction(RegisterAction.UpdatePwdRepeat(it)) },
             passwordVisible = state.passwordVisible,
             error = state.registerFormErrors.passwordConfirm,
-            onPasswordVisibleChange = { onAction(RegisterAction.ChangePwdVisibility) }
+            onPasswordVisibleChange = { onAction(RegisterAction.ChangePwdVisibility) },
+            imeAction = ImeAction.Done,
+            onImeAction = onSubmit
         )
     }
 }

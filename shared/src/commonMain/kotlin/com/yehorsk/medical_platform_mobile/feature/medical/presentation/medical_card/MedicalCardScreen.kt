@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -90,6 +91,7 @@ fun MedicalCardScreenRoot(
     state: MedicalCardState
 ){
     val isExpanded = currentWindowLayout().isExpanded
+    val onSubmit = { if (!state.isLoading) onAction(MedicalCardAction.ShowSaveConfirmationDialog) }
 
     val cards = listOf<@Composable (Modifier) -> Unit>(
             { cardModifier ->
@@ -179,7 +181,9 @@ fun MedicalCardScreenRoot(
                                     )
                                 },
                                 placeholder = stringResource(UiRes.string.insurance_policy_member_id),
-                                header = stringResource(UiRes.string.insurance_policy_member_id)
+                                header = stringResource(UiRes.string.insurance_policy_member_id),
+                                imeAction = ImeAction.Done,
+                                onImeAction = onSubmit
                             )
                         }
                     }
@@ -231,11 +235,7 @@ fun MedicalCardScreenRoot(
                     text = stringResource(UiRes.string.save_medical_card),
                     loading = state.isLoading,
                     enabled = !state.isLoading,
-                    onClick = {
-                        onAction(
-                            MedicalCardAction.ShowSaveConfirmationDialog
-                        )
-                    }
+                    onClick = onSubmit
                 )
             }
         }

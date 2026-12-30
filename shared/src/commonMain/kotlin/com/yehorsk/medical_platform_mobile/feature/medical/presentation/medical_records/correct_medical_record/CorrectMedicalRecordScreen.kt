@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -142,6 +143,9 @@ private fun CorrectionPane(
     state: CorrectRecordState,
     onAction: (CorrectRecordAction) -> Unit
 ) {
+    val canSubmit = !state.isSubmitting && !state.isLoading
+    val onSubmit = { if (canSubmit) onAction(CorrectRecordAction.OnSaveClicked) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -164,14 +168,16 @@ private fun CorrectionPane(
             placeholder = UiRes.string.record_reason_placeholder,
             value = state.reason,
             limit = MedicalRecordLimits.REASON,
-            onValueChange = { onAction(CorrectRecordAction.OnReasonChanged(it)) }
+            onValueChange = { onAction(CorrectRecordAction.OnReasonChanged(it)) },
+            imeAction = ImeAction.Done,
+            onImeAction = onSubmit
         )
         DefaultButton(
             modifier = Modifier.padding(vertical = 12.dp),
             text = stringResource(UiRes.string.record_correct_save),
             loading = state.isSubmitting,
-            enabled = !state.isSubmitting && !state.isLoading,
-            onClick = { onAction(CorrectRecordAction.OnSaveClicked) }
+            enabled = canSubmit,
+            onClick = onSubmit
         )
     }
 }

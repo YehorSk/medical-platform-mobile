@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
 import com.yehorsk.medical_platform_mobile.feature.appointments.presentation.appointment_details.component.AppointmentPatientCard
@@ -51,7 +52,8 @@ fun DetailsPane(
             onTitleChanged = { onAction(CreateRecordAction.OnTitleUpdated(it)) },
             onDiagnosisChanged = { onAction(CreateRecordAction.OnDiagnosisUpdated(it)) },
             onDescriptionChanged = { onAction(CreateRecordAction.OnDescriptionUpdated(it)) },
-            onRecommendationsChanged = { onAction(CreateRecordAction.OnRecommendationsUpdated(it)) }
+            onRecommendationsChanged = { onAction(CreateRecordAction.OnRecommendationsUpdated(it)) },
+            lastImeAction = ImeAction.Done
         )
         MultiFilePicker(
             modifier = Modifier.padding(top = 12.dp),

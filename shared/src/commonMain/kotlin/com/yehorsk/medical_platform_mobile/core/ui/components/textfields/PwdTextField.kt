@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
@@ -32,7 +34,9 @@ fun PwdTextField(
     passwordVisible: Boolean,
     onValueChange: (String) -> Unit,
     onPasswordVisibleChange: () -> Unit,
-    error: String= ""
+    error: String= "",
+    imeAction: ImeAction = ImeAction.Default,
+    onImeAction: (() -> Unit)? = null
 ){
     header?.let {
         Text(it, fontWeight = FontWeight.Medium)
@@ -80,6 +84,8 @@ fun PwdTextField(
                 )
             }
         },
+        keyboardOptions = KeyboardOptions(imeAction = imeAction),
+        keyboardActions = formKeyboardActions(onImeAction),
         singleLine = true
     )
 }

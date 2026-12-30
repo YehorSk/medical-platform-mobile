@@ -118,6 +118,9 @@ fun RegisterScreenRoot(
     onLanguageSelected: (AppLanguage) -> Unit = {},
     windowLayout: WindowLayout = currentWindowLayout()
 ){
+    val canSubmit = state.isEntryValid && !state.isLoading
+    val onSubmit = { if (canSubmit) onAction(RegisterAction.OnRegisterClicked) }
+
     Scaffold(
         modifier = modifier
             .fillMaxSize(),
@@ -189,7 +192,8 @@ fun RegisterScreenRoot(
                 ){
                     PatientRegisterForm(
                         state = state,
-                        onAction = { onAction(it) }
+                        onAction = { onAction(it) },
+                        onSubmit = onSubmit
                     )
                 }
                 AnimatedVisibility(
@@ -199,7 +203,8 @@ fun RegisterScreenRoot(
                 ) {
                     DoctorRegisterForm(
                         state = state,
-                        onAction = { onAction(it) }
+                        onAction = { onAction(it) },
+                        onSubmit = onSubmit
                     )
                 }
                 Spacer(modifier = Modifier.height(8.dp))
@@ -211,10 +216,10 @@ fun RegisterScreenRoot(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Button(
-                    onClick = { onAction(RegisterAction.OnRegisterClicked) },
+                    onClick = onSubmit,
                     modifier = Modifier
                         .fillMaxWidth(),
-                    enabled = state.isEntryValid,
+                    enabled = canSubmit,
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {

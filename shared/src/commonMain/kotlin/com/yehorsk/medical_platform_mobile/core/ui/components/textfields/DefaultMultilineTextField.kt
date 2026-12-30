@@ -20,12 +20,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -41,8 +51,11 @@ fun DefaultMultilineTextField(
     maxLines: Int = 4,
     onValueChange: (String) -> Unit,
     keyboardType: KeyboardType = KeyboardType.Text,
-    error: String = ""
+    error: String = "",
+    imeAction: ImeAction = ImeAction.Default,
+    onImeAction: (() -> Unit)? = null
 ) {
+    val focusManager = LocalFocusManager.current
     val focusRequester = remember {
         FocusRequester()
     }
@@ -61,6 +74,7 @@ fun DefaultMultilineTextField(
                 },
                 shape = RoundedCornerShape(16.dp)
             )
+            .focusProperties { canFocus = false }
             .clickable(
                 interactionSource = null,
                 indication = null,
@@ -79,13 +93,30 @@ fun DefaultMultilineTextField(
             enabled = enabled,
             modifier = Modifier
                 .fillMaxWidth()
-                .focusRequester(focusRequester),
+                .focusRequester(focusRequester)
+                .onPreviewKeyEvent { keyEvent ->
+                    val isEnter = keyEvent.key == Key.Enter || keyEvent.key == Key.NumPadEnter
+                    val isHandled = imeAction != ImeAction.Default || onImeAction != null
+                    if (!isEnter || !isHandled || keyEvent.isShiftPressed) return@onPreviewKeyEvent false
+
+                    if (keyEvent.type == KeyEventType.KeyDown) {
+                        if (onImeAction == null) {
+                            focusManager.moveFocus(FocusDirection.Down)
+                        } else {
+                            if (imeAction == ImeAction.Done) focusManager.clearFocus()
+                            onImeAction()
+                        }
+                    }
+                    true
+                },
             textStyle = MaterialTheme.typography.bodyLarge.copy(
                 color = MaterialTheme.colorScheme.onSurface
             ),
             keyboardOptions = KeyboardOptions(
-                keyboardType = keyboardType
+                keyboardType = keyboardType,
+                imeAction = imeAction
             ),
+            keyboardActions = formKeyboardActions(onImeAction),
             singleLine = false,
             minLines = minLines,
             maxLines = maxLines,

@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -107,6 +108,8 @@ fun LoginScreenRoot(
     onLanguageSelected: (AppLanguage) -> Unit = {},
     windowLayout: WindowLayout = currentWindowLayout()
 ){
+    val canSubmit = state.isEntryValid && !state.isLoading
+
     Scaffold(
         modifier = modifier
             .fillMaxSize(),
@@ -172,7 +175,8 @@ fun LoginScreenRoot(
                     header = stringResource(UiRes.string.email_input),
                     placeholder = stringResource(UiRes.string.email_input_placeholder),
                     onValueChange = { onAction(LoginAction.UpdateEmail(it)) },
-                    keyboardType = KeyboardType.Email
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 PwdTextField(
@@ -180,7 +184,9 @@ fun LoginScreenRoot(
                     header = stringResource(UiRes.string.password_input),
                     onValueChange = { onAction(LoginAction.UpdatePwd(it)) },
                     passwordVisible = state.passwordVisible,
-                    onPasswordVisibleChange = { onAction(LoginAction.ChangePwdVisibility) }
+                    onPasswordVisibleChange = { onAction(LoginAction.ChangePwdVisibility) },
+                    imeAction = ImeAction.Done,
+                    onImeAction = { if (canSubmit) onAction(LoginAction.OnSignInClicked) }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
@@ -194,7 +200,7 @@ fun LoginScreenRoot(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    enabled = state.isEntryValid && !state.isLoading,
+                    enabled = canSubmit,
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
                 ) {

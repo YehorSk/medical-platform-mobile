@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
@@ -33,6 +34,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
@@ -56,6 +58,7 @@ fun DefaultOtpField(
     onValueChange: (String) -> Unit,
     isMasked: Boolean = false,
     error: String = "",
+    onDone: () -> Unit = {},
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
@@ -75,8 +78,10 @@ fun DefaultOtpField(
                     if (digits != value) onValueChange(digits)
                 },
                 keyboardOptions = KeyboardOptions(
-                    keyboardType = if (isMasked) KeyboardType.NumberPassword else KeyboardType.Number
+                    keyboardType = if (isMasked) KeyboardType.NumberPassword else KeyboardType.Number,
+                    imeAction = ImeAction.Done
                 ),
+                keyboardActions = KeyboardActions(onDone = { onDone() }),
                 visualTransformation = if (isMasked) {
                     PasswordVisualTransformation()
                 } else {

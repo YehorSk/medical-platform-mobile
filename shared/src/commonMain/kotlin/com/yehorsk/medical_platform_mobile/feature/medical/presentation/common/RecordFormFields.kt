@@ -3,6 +3,7 @@ package com.yehorsk.medical_platform_mobile.feature.medical.presentation.common
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultMultilineTextField
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
@@ -33,7 +34,8 @@ fun RecordFormFields(
     onTitleChanged: (String) -> Unit,
     onDiagnosisChanged: (String) -> Unit,
     onDescriptionChanged: (String) -> Unit,
-    onRecommendationsChanged: (String) -> Unit
+    onRecommendationsChanged: (String) -> Unit,
+    lastImeAction: ImeAction = ImeAction.Next
 ) {
     RecordFormSection(
         modifier = Modifier.padding(top = 12.dp),
@@ -48,7 +50,8 @@ fun RecordFormFields(
                 value = title,
                 placeholder = stringResource(UiRes.string.record_title_placeholder),
                 error = tooLongError(title, MedicalRecordLimits.TITLE),
-                onValueChange = onTitleChanged
+                onValueChange = onTitleChanged,
+                imeAction = ImeAction.Next
             )
         }
     )
@@ -71,7 +74,8 @@ fun RecordFormFields(
         placeholder = UiRes.string.record_recommendations_placeholder,
         value = recommendations,
         limit = MedicalRecordLimits.RECOMMENDATIONS,
-        onValueChange = onRecommendationsChanged
+        onValueChange = onRecommendationsChanged,
+        imeAction = lastImeAction
     )
 }
 
@@ -81,7 +85,9 @@ fun RecordTextFormField(
     placeholder: StringResource,
     value: String,
     limit: Int,
-    onValueChange: (String) -> Unit
+    onValueChange: (String) -> Unit,
+    imeAction: ImeAction = ImeAction.Next,
+    onImeAction: (() -> Unit)? = null
 ) {
     RecordFormSection(
         modifier = Modifier.padding(top = 12.dp),
@@ -92,7 +98,9 @@ fun RecordTextFormField(
                 minLines = 3,
                 placeholder = stringResource(placeholder),
                 error = tooLongError(value, limit),
-                onValueChange = onValueChange
+                onValueChange = onValueChange,
+                imeAction = imeAction,
+                onImeAction = onImeAction
             )
         }
     )
