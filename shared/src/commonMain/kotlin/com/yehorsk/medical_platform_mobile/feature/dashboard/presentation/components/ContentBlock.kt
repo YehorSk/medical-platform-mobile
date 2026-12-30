@@ -43,6 +43,7 @@ fun ContentBlock(
         ) {
             Text(
                 modifier = Modifier
+                    .weight(1f)
                     .padding(12.dp),
                 text = title
             )

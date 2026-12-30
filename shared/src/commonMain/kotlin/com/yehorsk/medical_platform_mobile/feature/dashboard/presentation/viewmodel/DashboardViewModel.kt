@@ -3,12 +3,16 @@ package com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewm
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
+import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
 import com.yehorsk.medical_platform_mobile.core.domain.repository.setTermsAccepted
+import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
+import com.yehorsk.medical_platform_mobile.core.util.fold
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
 import com.yehorsk.medical_platform_mobile.core.util.onSuccess
+import com.yehorsk.medical_platform_mobile.core.util.toUiText
 import com.yehorsk.medical_platform_mobile.feature.auth.domain.AuthService
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.AppointmentService
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentStatus
@@ -17,8 +21,12 @@ import com.yehorsk.medical_platform_mobile.feature.chat.domain.model.Conversatio
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.model.Message
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.service.ChatConnectionClient
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.service.ConversationService
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordsFilter
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.service.MedicalRecordService
 import com.yehorsk.medical_platform_mobile.feature.notifications.domain.NotificationRepository
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.launchIn
@@ -27,12 +35,18 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 class DashboardViewModel(
     private val sessionStorage: SessionStorage,
     private val conversationService: ConversationService,
     private val appointmentService: AppointmentService,
+    private val medicalRecordService: MedicalRecordService,
     private val connectionClient: ChatConnectionClient,
     private val notificationRepository: NotificationRepository,
     private val authService: AuthService,
@@ -42,6 +56,7 @@ class DashboardViewModel(
     private var authJob: Job? = null
     private var conversationsJob: Job? = null
     private var appointmentsJob: Job? = null
+    private var recordsJob: Job? = null
     private var notificationsJob: Job? = null
     private var termsJob: Job? = null
     private var isTermsDialogDismissed = false
@@ -75,9 +90,15 @@ class DashboardViewModel(
         }
     }
 
-    fun onResume() {
+    fun onResume(role: UserRole) {
         loadRecentConversations()
-        loadUpcomingAppointments()
+        when (role) {
+            UserRole.DOCTOR -> loadDoctorAppointments()
+            UserRole.PATIENT -> {
+                loadPatientAppointments()
+                loadLatestRecords()
+            }
+        }
         refreshNotifications()
         checkTermsAccepted()
     }
@@ -169,31 +190,128 @@ class DashboardViewModel(
         }
     }
 
-    private fun loadUpcomingAppointments() {
+    private fun loadPatientAppointments() {
         if (appointmentsJob?.isActive == true) return
         appointmentsJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoadingAppointments = true) }
-            appointmentService
-                .getMyAppointments(
-                    filter = AppointmentsFilter(
-                        upcoming = true,
-                        statuses = setOf(AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED)
-                    ),
-                    page = 0,
-                    size = UPCOMING_APPOINTMENTS_COUNT
-                )
+            getAppointments(
+                filter = AppointmentsFilter(
+                    upcoming = true,
+                    statuses = setOf(AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED)
+                ),
+                size = UPCOMING_APPOINTMENTS_COUNT
+            )
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
                             upcomingAppointments = response.content,
-                            isLoadingAppointments = false
+                            isLoadingAppointments = false,
+                            appointmentsError = null
+                        )
+                    }
+                }
+                .onFailure(::onAppointmentsFailed)
+        }
+    }
+
+    private fun loadLatestRecords() {
+        if (recordsJob?.isActive == true) return
+        recordsJob = viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingRecords = true) }
+            medicalRecordService
+                .searchMedicalRecords(
+                    filter = MedicalRecordsFilter(),
+                    patientId = null,
+                    page = 0,
+                    size = LATEST_RECORDS_COUNT
+                )
+                .onSuccess { response ->
+                    _uiState.update {
+                        it.copy(
+                            latestRecords = response.content,
+                            isLoadingRecords = false,
+                            recordsError = null
                         )
                     }
                 }
                 .onFailure { error ->
-                    logger.debug("Dashboard appointments failed -> $error")
-                    _uiState.update { it.copy(isLoadingAppointments = false) }
+                    logger.debug("Dashboard medical records failed -> $error")
+                    _uiState.update {
+                        it.copy(
+                            isLoadingRecords = false,
+                            recordsError = error.toUiText()
+                        )
+                    }
                 }
+        }
+    }
+
+    private fun loadDoctorAppointments() {
+        if (appointmentsJob?.isActive == true) return
+        appointmentsJob = viewModelScope.launch {
+            val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+            _uiState.update { state ->
+                state.copy(
+                    isLoadingAppointments = true,
+                    todayAppointments = state.todayAppointments.filter { it.date == today }
+                )
+            }
+            val (requestsResult, todayResult, upcomingResult) = awaitAll(
+                async {
+                    getAppointments(
+                        filter = AppointmentsFilter(
+                            statuses = setOf(AppointmentStatus.PENDING),
+                            upcoming = true
+                        ),
+                        size = APPOINTMENT_REQUESTS_COUNT
+                    )
+                },
+                async {
+                    getAppointments(
+                        filter = AppointmentsFilter(
+                            statuses = setOf(AppointmentStatus.CONFIRMED),
+                            from = today,
+                            to = today
+                        ),
+                        size = TODAY_APPOINTMENTS_COUNT
+                    )
+                },
+                async {
+                    getAppointments(
+                        filter = AppointmentsFilter(
+                            statuses = setOf(AppointmentStatus.CONFIRMED),
+                            from = today.plus(1, DateTimeUnit.DAY)
+                        ),
+                        size = UPCOMING_APPOINTMENTS_COUNT
+                    )
+                }
+            )
+            val requests = requestsResult.fold({ it }, { return@launch onAppointmentsFailed(it) })
+            val todays = todayResult.fold({ it }, { return@launch onAppointmentsFailed(it) })
+            val upcoming = upcomingResult.fold({ it }, { return@launch onAppointmentsFailed(it) })
+            _uiState.update {
+                it.copy(
+                    appointmentRequests = requests.content,
+                    appointmentRequestsCount = requests.totalElements?.toInt() ?: requests.content.size,
+                    todayAppointments = todays.content,
+                    upcomingAppointments = upcoming.content,
+                    isLoadingAppointments = false,
+                    appointmentsError = null
+                )
+            }
+        }
+    }
+
+    private suspend fun getAppointments(filter: AppointmentsFilter, size: Int) =
+        appointmentService.getMyAppointments(filter = filter, page = 0, size = size)
+
+    private fun onAppointmentsFailed(error: DataError.Remote) {
+        logger.debug("Dashboard appointments failed -> $error")
+        _uiState.update {
+            it.copy(
+                isLoadingAppointments = false,
+                appointmentsError = error.toUiText()
+            )
         }
     }
 
@@ -230,11 +348,15 @@ class DashboardViewModel(
     }
 
     private fun List<Conversation>.newestFirst(): List<Conversation> =
-        sortedByDescending { it.lastMessageAt ?: it.lastMessage?.createdAt ?: Instant.DISTANT_PAST }
+        filter { it.lastMessage != null }
+            .sortedByDescending { it.lastMessageAt ?: it.lastMessage?.createdAt ?: Instant.DISTANT_PAST }
 
     companion object {
         const val RECENT_CONVERSATIONS_COUNT = 3
         const val UPCOMING_APPOINTMENTS_COUNT = 3
+        const val APPOINTMENT_REQUESTS_COUNT = 3
+        const val TODAY_APPOINTMENTS_COUNT = 50
+        const val LATEST_RECORDS_COUNT = 3
     }
 
 }

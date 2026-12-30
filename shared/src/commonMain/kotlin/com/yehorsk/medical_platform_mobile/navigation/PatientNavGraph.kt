@@ -70,6 +70,8 @@ fun NavGraphBuilder.patientNavGraph(
                 navigateToAppointmentsScreen = { navController.navigate(Screen.MyAppointments) },
                 navigateToConversation = { id -> navController.navigate(Screen.ChatDetails(id)) },
                 navigateToAppointmentDetails = { id -> navController.navigate(Screen.AppointmentDetails(id)) },
+                navigateToMedicalRecords = { navController.navigate(Screen.PatientMedicalRecords) },
+                navigateToMedicalRecordDetails = { id -> navController.navigate(Screen.PatientMedicalRecordDetails(id)) },
                 navigateToNotifications = { navController.navigate(Screen.Notifications) },
                 navigateToTerms = { navController.navigate(Screen.Terms(canAccept = true)) { launchSingleTop = true } }
             )

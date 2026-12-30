@@ -19,15 +19,19 @@ import com.yehorsk.medical_platform_mobile.core.domain.model.User
 import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.ui.AppState
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.DashboardTopBar
+import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.AppointmentsBlock
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.FindDoctorsButton
+import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.MedicalRecordsBlock
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.RecentConversationsBlock
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.TermsBanner
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.TermsRequiredDialog
-import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.UpcomingAppointmentsBlock
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardAction
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardState
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardViewModel
 import com.yehorsk.theme.AppTheme
+import medicalplatformmobile.shared.generated.resources.UiRes
+import medicalplatformmobile.shared.generated.resources.upcoming_appointments
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 
@@ -40,6 +44,8 @@ fun PatientDashboardScreen(
     navigateToAppointmentsScreen: () -> Unit,
     navigateToConversation: (String) -> Unit,
     navigateToAppointmentDetails: (String) -> Unit,
+    navigateToMedicalRecords: () -> Unit,
+    navigateToMedicalRecordDetails: (String) -> Unit,
     navigateToNotifications: () -> Unit,
     navigateToTerms: () -> Unit
 ){
@@ -47,7 +53,7 @@ fun PatientDashboardScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        viewModel.onResume()
+        viewModel.onResume(UserRole.PATIENT)
     }
 
     PatientDashboardScreenRoot(
@@ -61,6 +67,8 @@ fun PatientDashboardScreen(
                 DashboardAction.OnNavigateToNotifications -> { navigateToNotifications() }
                 is DashboardAction.OnConversationClick -> { navigateToConversation(action.conversationId) }
                 is DashboardAction.OnAppointmentClick -> { navigateToAppointmentDetails(action.appointmentId) }
+                DashboardAction.OnNavigateToMedicalRecords -> { navigateToMedicalRecords() }
+                is DashboardAction.OnMedicalRecordClick -> { navigateToMedicalRecordDetails(action.recordId) }
                 DashboardAction.OnReadTermsClicked -> { navigateToTerms() }
                 DashboardAction.OnAcceptTerms,
                 DashboardAction.OnReviewTermsClicked,
@@ -125,16 +133,32 @@ fun PatientDashboardScreenRoot(
                     onAction(DashboardAction.OnConversationClick(id))
                 }
             )
-            UpcomingAppointmentsBlock(
+            AppointmentsBlock(
                 modifier = Modifier
                     .padding(horizontal = 12.dp),
-                state = state,
+                title = stringResource(UiRes.string.upcoming_appointments),
+                appointments = state.upcomingAppointments,
+                isLoading = state.isLoadingAppointments,
+                error = state.appointmentsError,
                 role = UserRole.PATIENT,
                 onSeeAllClick = {
                     onAction(DashboardAction.OnNavigateToAppointmentsScreen)
                 },
                 onAppointmentClick = { id ->
                     onAction(DashboardAction.OnAppointmentClick(id))
+                }
+            )
+            MedicalRecordsBlock(
+                modifier = Modifier
+                    .padding(horizontal = 12.dp),
+                records = state.latestRecords,
+                isLoading = state.isLoadingRecords,
+                error = state.recordsError,
+                onSeeAllClick = {
+                    onAction(DashboardAction.OnNavigateToMedicalRecords)
+                },
+                onRecordClick = { id ->
+                    onAction(DashboardAction.OnMedicalRecordClick(id))
                 }
             )
         }

@@ -41,7 +41,7 @@ import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
 import com.yehorsk.medical_platform_mobile.core.util.toUiText
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordSummary
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordType
-import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.component.MedicalRecordCard
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.MedicalRecordCard
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.component.MedicalRecordFilterBottomSheet
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.viewmodel.MedicalRecordsAction
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.viewmodel.MedicalRecordsState

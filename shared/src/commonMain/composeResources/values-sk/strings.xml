@@ -43,6 +43,9 @@
     <string name="recent_messages">Posledné správy</string>
     <string name="no_recent_messages">Žiadne nedávne správy</string>
     <string name="no_appointments">Žiadne termíny</string>
+    <string name="no_appointments_today">Dnes žiadne termíny</string>
+    <string name="appointment_requests">Žiadosti o termín (%1$d)</string>
+    <string name="latest_medical_records">Najnovšie zdravotné záznamy</string>
     <string name="quick_actions">Rýchle akcie</string>
     <string name="view_all">Zobraziť všetko</string>
     <string name="just_now">práve teraz</string>

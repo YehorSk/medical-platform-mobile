@@ -43,6 +43,9 @@
     <string name="recent_messages">Останні повідомлення</string>
     <string name="no_recent_messages">Немає останніх повідомлень</string>
     <string name="no_appointments">Немає прийомів</string>
+    <string name="no_appointments_today">Сьогодні прийомів немає</string>
+    <string name="appointment_requests">Запити на прийом (%1$d)</string>
+    <string name="latest_medical_records">Останні медичні записи</string>
     <string name="quick_actions">Швидкі дії</string>
     <string name="view_all">Показати всі</string>
     <string name="just_now">щойно</string>

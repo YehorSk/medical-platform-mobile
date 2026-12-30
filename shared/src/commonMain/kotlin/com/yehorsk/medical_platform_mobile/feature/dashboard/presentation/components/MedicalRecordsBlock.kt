@@ -14,43 +14,43 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
-import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardState
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.MedicalRecordSummary
+import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.MedicalRecordCard
+import com.yehorsk.medical_platform_mobile.util.UiText
 import medicalplatformmobile.shared.generated.resources.UiRes
-import medicalplatformmobile.shared.generated.resources.no_appointments
-import medicalplatformmobile.shared.generated.resources.upcoming_appointments
+import medicalplatformmobile.shared.generated.resources.latest_medical_records
+import medicalplatformmobile.shared.generated.resources.medical_records_empty
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun UpcomingAppointmentsBlock(
-    state: DashboardState,
-    role: UserRole,
+fun MedicalRecordsBlock(
+    records: List<MedicalRecordSummary>,
+    isLoading: Boolean,
+    error: UiText?,
     onSeeAllClick: () -> Unit,
-    onAppointmentClick: (String) -> Unit,
+    onRecordClick: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     ContentBlock(
         modifier = modifier,
-        title = stringResource(UiRes.string.upcoming_appointments),
+        title = stringResource(UiRes.string.latest_medical_records),
         seeAllButtonClicked = onSeeAllClick,
         content = {
             when {
-                state.upcomingAppointments.isNotEmpty() -> {
+                records.isNotEmpty() -> {
                     Column(
                         modifier = Modifier.padding(vertical = 4.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        state.upcomingAppointments.forEach { appointment ->
-                            DashAppointmentItem(
-                                appointment = appointment,
-                                role = role,
-                                onClick = { onAppointmentClick(appointment.id) }
+                        records.forEach { record ->
+                            MedicalRecordCard(
+                                record = record,
+                                onClick = { onRecordClick(record.id) }
                             )
                         }
                     }
                 }
-                // First load only; a refresh keeps showing the previous list
-                state.isLoadingAppointments -> {
+                isLoading -> {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -66,7 +66,7 @@ fun UpcomingAppointmentsBlock(
                             .fillMaxWidth()
                             .padding(vertical = 12.dp),
                         textAlign = TextAlign.Center,
-                        text = stringResource(UiRes.string.no_appointments),
+                        text = error?.asString() ?: stringResource(UiRes.string.medical_records_empty),
                         fontSize = 14.sp
                     )
                 }

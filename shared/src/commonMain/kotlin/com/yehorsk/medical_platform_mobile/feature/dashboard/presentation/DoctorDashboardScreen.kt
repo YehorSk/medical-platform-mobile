@@ -1,14 +1,16 @@
 package com.yehorsk.medical_platform_mobile.feature.dashboard.presentation
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
+import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.AppointmentsBlock
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.RecentConversationsBlock
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.TermsBanner
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.TermsRequiredDialog
-import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.components.UpcomingAppointmentsBlock
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardAction
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -24,9 +26,17 @@ import com.yehorsk.medical_platform_mobile.core.domain.model.User
 import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.ui.AppState
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.DashboardTopBar
+import com.yehorsk.medical_platform_mobile.core.util.WindowLayout
+import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardState
 import com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewmodel.DashboardViewModel
 import com.yehorsk.theme.AppTheme
+import medicalplatformmobile.shared.generated.resources.UiRes
+import medicalplatformmobile.shared.generated.resources.appointment_requests
+import medicalplatformmobile.shared.generated.resources.no_appointments_today
+import medicalplatformmobile.shared.generated.resources.today
+import medicalplatformmobile.shared.generated.resources.upcoming_appointments
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.time.Clock
 
@@ -46,7 +56,7 @@ fun DoctorDashboardScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        viewModel.onResume()
+        viewModel.onResume(UserRole.DOCTOR)
     }
 
     DoctorDashboardScreenRoot(
@@ -59,7 +69,9 @@ fun DoctorDashboardScreen(
                 DashboardAction.OnNavigateToNotifications -> navigateToNotifications()
                 DashboardAction.OnNavigateToAppointmentsScreen -> navigateToAppointmentsScreen()
                 is DashboardAction.OnAppointmentClick -> navigateToAppointmentDetails(action.appointmentId)
-                DashboardAction.OnNavigateToDoctorsScreen -> Unit
+                DashboardAction.OnNavigateToDoctorsScreen,
+                DashboardAction.OnNavigateToMedicalRecords,
+                is DashboardAction.OnMedicalRecordClick -> Unit
                 DashboardAction.OnReadTermsClicked -> navigateToTerms()
                 DashboardAction.OnAcceptTerms,
                 DashboardAction.OnReviewTermsClicked,
@@ -73,7 +85,8 @@ fun DoctorDashboardScreen(
 fun DoctorDashboardScreenRoot(
     modifier: Modifier = Modifier,
     state: DashboardState,
-    onAction: (DashboardAction) -> Unit = {}
+    onAction: (DashboardAction) -> Unit = {},
+    windowLayout: WindowLayout = currentWindowLayout()
 ){
     if (state.showTermsDialog) {
         TermsRequiredDialog(
@@ -97,29 +110,34 @@ fun DoctorDashboardScreenRoot(
                 ),
                 navigateToNotifications = { onAction(DashboardAction.OnNavigateToNotifications) }
             )
-            RecentConversationsBlock(
-                modifier = Modifier
-                    .padding(top = 12.dp, start = 12.dp, end = 12.dp),
-                state = state,
-                onSeeAllClick = {
-                    onAction(DashboardAction.OnNavigateToChatScreen)
-                },
-                onConversationClick = { id ->
-                    onAction(DashboardAction.OnConversationClick(id))
+            if (windowLayout.isExpanded) {
+                Row(
+                    modifier = Modifier.padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    DoctorAppointments(
+                        modifier = Modifier.weight(1f),
+                        state = state,
+                        onAction = onAction
+                    )
+                    DoctorConversations(
+                        modifier = Modifier.weight(1f),
+                        state = state,
+                        onAction = onAction
+                    )
                 }
-            )
-            UpcomingAppointmentsBlock(
-                modifier = Modifier
-                    .padding(horizontal = 12.dp),
-                state = state,
-                role = UserRole.DOCTOR,
-                onSeeAllClick = {
-                    onAction(DashboardAction.OnNavigateToAppointmentsScreen)
-                },
-                onAppointmentClick = { id ->
-                    onAction(DashboardAction.OnAppointmentClick(id))
+            } else {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    DoctorAppointments(
+                        state = state,
+                        onAction = onAction
+                    )
+                    DoctorConversations(
+                        state = state,
+                        onAction = onAction
+                    )
                 }
-            )
+            }
         }
         TermsBanner(
             modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -127,6 +145,61 @@ fun DoctorDashboardScreenRoot(
             onReviewClick = { onAction(DashboardAction.OnReviewTermsClicked) }
         )
     }
+}
+
+@Composable
+private fun DoctorAppointments(
+    state: DashboardState,
+    onAction: (DashboardAction) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier) {
+        if (state.appointmentRequests.isNotEmpty()) {
+            AppointmentsBlock(
+                title = stringResource(UiRes.string.appointment_requests, state.appointmentRequestsCount),
+                appointments = state.appointmentRequests,
+                isLoading = state.isLoadingAppointments,
+                error = state.appointmentsError,
+                role = UserRole.DOCTOR,
+                onSeeAllClick = { onAction(DashboardAction.OnNavigateToAppointmentsScreen) },
+                onAppointmentClick = { id -> onAction(DashboardAction.OnAppointmentClick(id)) }
+            )
+        }
+        AppointmentsBlock(
+            title = stringResource(UiRes.string.today),
+            appointments = state.todayAppointments,
+            isLoading = state.isLoadingAppointments,
+            error = state.appointmentsError,
+            role = UserRole.DOCTOR,
+            emptyText = stringResource(UiRes.string.no_appointments_today),
+            showDate = false,
+            onSeeAllClick = { onAction(DashboardAction.OnNavigateToAppointmentsScreen) },
+            onAppointmentClick = { id -> onAction(DashboardAction.OnAppointmentClick(id)) }
+        )
+        AppointmentsBlock(
+            title = stringResource(UiRes.string.upcoming_appointments),
+            appointments = state.upcomingAppointments,
+            isLoading = state.isLoadingAppointments,
+            error = state.appointmentsError,
+            role = UserRole.DOCTOR,
+            onSeeAllClick = { onAction(DashboardAction.OnNavigateToAppointmentsScreen) },
+            onAppointmentClick = { id -> onAction(DashboardAction.OnAppointmentClick(id)) }
+        )
+    }
+}
+
+@Composable
+private fun DoctorConversations(
+    state: DashboardState,
+    onAction: (DashboardAction) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    RecentConversationsBlock(
+        modifier = modifier,
+        state = state,
+        onSeeAllClick = { onAction(DashboardAction.OnNavigateToChatScreen) },
+        onConversationClick = { id -> onAction(DashboardAction.OnConversationClick(id)) }
+    )
 }
 
 @Preview

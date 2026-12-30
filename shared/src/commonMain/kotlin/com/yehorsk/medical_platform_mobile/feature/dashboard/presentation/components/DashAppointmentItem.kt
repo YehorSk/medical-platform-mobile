@@ -26,6 +26,7 @@ import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Appointment
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentDoctor
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentStatus
+import com.yehorsk.medical_platform_mobile.util.formatShortDateTime
 import com.yehorsk.medical_platform_mobile.util.specializationDisplayName
 import com.yehorsk.theme.AppTheme
 import kotlinx.datetime.LocalDate
@@ -37,9 +38,11 @@ fun DashAppointmentItem(
     modifier: Modifier = Modifier,
     appointment: Appointment,
     role: UserRole,
+    showDate: Boolean = true,
     onClick: () -> Unit
 ){
     val isDoctor = role == UserRole.DOCTOR
+    val time = appointment.time.hhMm()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -71,7 +74,7 @@ fun DashAppointmentItem(
             }
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "${appointment.date} ${appointment.time.hhMm()}",
+                text = if (showDate) "${formatShortDateTime(appointment.date.toString())}, $time" else time,
                 fontSize = 14.sp,
                 color = Color(0xFF717182),
                 maxLines = 1,

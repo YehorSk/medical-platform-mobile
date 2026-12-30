@@ -1,4 +1,4 @@
-package com.yehorsk.medical_platform_mobile.feature.medical.presentation.medical_records.records_list.component
+package com.yehorsk.medical_platform_mobile.feature.medical.presentation.common
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
