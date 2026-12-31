@@ -15,4 +15,6 @@ sealed interface BookAppointmentAction {
 
     data object OnCreateAppointmentClicked: BookAppointmentAction
 
+    data object OnRetryClicked: BookAppointmentAction
+
 }

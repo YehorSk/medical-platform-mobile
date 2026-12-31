@@ -9,6 +9,7 @@ import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
 import com.yehorsk.medical_platform_mobile.core.util.onSuccess
+import com.yehorsk.medical_platform_mobile.core.util.toUiText
 import com.yehorsk.medical_platform_mobile.feature.appointments.data.dto.request.CreateAppointmentRequestDto
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.AppointmentService
 import com.yehorsk.medical_platform_mobile.core.domain.service.ScheduleService
@@ -45,7 +46,7 @@ class BookAppointmentViewModel(
     // Note as loaded from the backend; unchanged note is sent as null on reschedule
     private var originalNote: String? = null
 
-    private val _uiState = MutableStateFlow(BookAppointmentState())
+    private val _uiState = MutableStateFlow(BookAppointmentState(isLoadingAppointment = appointmentId != null))
     val uiState = _uiState
         .onStart {
             if(!hasLoadedInitialData){
@@ -59,7 +60,7 @@ class BookAppointmentViewModel(
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000L),
-            initialValue = BookAppointmentState()
+            initialValue = _uiState.value
         )
 
 
@@ -95,6 +96,10 @@ class BookAppointmentViewModel(
                 if (appointmentId != null) rescheduleAppointment(appointmentId)
                 else createAppointment()
             }
+
+            BookAppointmentAction.OnRetryClicked -> {
+                getAppointment()
+            }
         }
     }
 
@@ -103,7 +108,8 @@ class BookAppointmentViewModel(
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
-                    isLoading = true
+                    isLoadingAppointment = true,
+                    loadError = null
                 )
             }
             appointmentService
@@ -113,7 +119,7 @@ class BookAppointmentViewModel(
                     originalNote = data.data.note
                     _uiState.update {
                         it.copy(
-                            isLoading = false,
+                            isLoadingAppointment = false,
                             form = it.form.copy(
                                 appointmentId = appointmentId,
                                 doctorId = data.data.doctor?.id ?: it.form.doctorId,
@@ -126,12 +132,11 @@ class BookAppointmentViewModel(
                 }
                 .onFailure { error ->
                     _uiState.update {
-                        it.copy(isLoading = false)
+                        it.copy(
+                            isLoadingAppointment = false,
+                            loadError = error.toUiText()
+                        )
                     }
-
-                    SnackbarController.sendEvent(
-                        SnackbarEvent(error = error)
-                    )
                 }
         }
     }
@@ -147,8 +152,9 @@ class BookAppointmentViewModel(
     private fun rescheduleAppointment(appointmentId: String) {
         val form = _uiState.value.form
         val time = form.selectedTime ?: return
+        val loadedNote = originalNote ?: return
         if (_uiState.value.isLoading) return
-        val note = form.note.trim().takeIf { it != originalNote?.trim() }
+        val note = form.note.trim().takeIf { it != loadedNote.trim() }
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }

@@ -4,6 +4,7 @@ import com.kizitonwose.calendar.core.now
 import com.yehorsk.medical_platform_mobile.core.domain.model.DaySchedule
 import com.yehorsk.medical_platform_mobile.core.domain.model.Doctor
 import com.yehorsk.medical_platform_mobile.core.domain.model.User
+import com.yehorsk.medical_platform_mobile.util.UiText
 import com.yehorsk.medical_platform_mobile.feature.appointments.presentation.book_appointment.model.DayScheduleUi
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -14,6 +15,8 @@ data class BookAppointmentState(
     val currentStep: BookingStep = BookingStep.Date,
     val doctor: Doctor? = null,
     val isLoading: Boolean = false,
+    val isLoadingAppointment: Boolean = false,
+    val loadError: UiText? = null,
     val isLoadingDates: Boolean = false,
     val isLoadingTimes: Boolean = false,
     val isConnected: Boolean = false,
