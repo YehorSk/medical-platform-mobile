@@ -118,9 +118,6 @@ fun NavController.navigateToTab(screen: Screen, keepState: Boolean = true) {
 
 fun NavController.navigateToLocalAuth(userId: String, userRole: UserRole) {
     navigate(Screen.LocalAuth(userId = userId, userRole = userRole)) {
-        popUpTo(0) {
-            inclusive = true
-        }
         launchSingleTop = true
     }
 }

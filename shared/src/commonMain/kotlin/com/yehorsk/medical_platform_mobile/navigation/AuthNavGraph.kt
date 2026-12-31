@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.navigation
 
+import androidx.compose.runtime.remember
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -76,10 +77,11 @@ fun NavGraphBuilder.authGraph(
         ) {
             // The ViewModel reads userId/userRole from its SavedStateHandle (the route args)
             val viewModel: LocalAuthScreenViewModel = koinViewModel()
+            BlockBackEffect(isEnabled = remember { navController.isLockedOverScreen() })
             LocalAuthScreen(
                 viewModel = viewModel,
                 onPinIsCorrect = { role ->
-                    navigateToMain(navController, role)
+                    navController.openAfterUnlock(role)
                 }
             )
         }
@@ -123,6 +125,10 @@ fun NavGraphBuilder.authGraph(
             )
         }
     }
+}
+
+internal fun NavController.openAfterUnlock(role: UserRole) {
+    if (isLockedOverScreen()) popBackStack() else navigateToMain(this, role)
 }
 
 private fun navigateToMain(navController: NavController, role: UserRole){

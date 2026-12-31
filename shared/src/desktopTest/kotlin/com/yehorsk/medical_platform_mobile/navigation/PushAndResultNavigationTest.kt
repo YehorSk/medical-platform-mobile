@@ -26,10 +26,12 @@ import com.yehorsk.medical_platform_mobile.core.data.lifecycle.AppLifecycleObser
 import com.yehorsk.medical_platform_mobile.core.data.lifecycle.AppLockManager
 import com.yehorsk.medical_platform_mobile.core.data.network.ConnectivityObserver
 import com.yehorsk.medical_platform_mobile.core.data.push.PendingPushNavigation
+import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.domain.push.PushTarget
 import com.yehorsk.medical_platform_mobile.feature.medical.data.service.MedicalRecordServiceImpl
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.exports_list.viewmodel.ExportsAction
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.exports.exports_list.viewmodel.ExportsViewModel
+import com.yehorsk.medical_platform_mobile.navigation.navTypes.serializableType
 import com.yehorsk.medical_platform_mobile.testing.FakeResponse
 import com.yehorsk.medical_platform_mobile.testing.InMemorySession
 import com.yehorsk.medical_platform_mobile.testing.SilentLogger
@@ -43,6 +45,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlin.reflect.typeOf
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -88,6 +91,12 @@ class PushAndResultNavigationTest {
                 ) {
                     navController = rememberNavController()
                     NavHost(navController, startDestination = start) {
+                        navigation<Graph.Authentication>(startDestination = Screen.Login) {
+                            composable<Screen.Login> { }
+                            composable<Screen.LocalAuth>(
+                                typeMap = mapOf(typeOf<UserRole>() to serializableType<UserRole>())
+                            ) { }
+                        }
                         navigation<Graph.Patient>(startDestination = Screen.Home) {
                             composable<Screen.Home> { }
                             composable<Screen.PatientMedicalRecords> { entry ->
@@ -181,6 +190,25 @@ class PushAndResultNavigationTest {
         navController.navigate(Screen.AppointmentDetails("a"))
         settle()
         pending.set(PushTarget.Appointment("b"))
+        settle()
+        assertEquals("b", openAppointmentId)
+        navController.popBackStack()
+        settle()
+        assertEquals("a", openAppointmentId)
+    }
+
+    @Test
+    fun tappedPushWaitsForThePinAndOpensAboveTheLockedScreen() = withApp {
+        navController.navigate(Screen.AppointmentDetails("a"))
+        settle()
+        navController.navigateToLocalAuth(userId = "user", userRole = UserRole.PATIENT)
+        settle()
+        pending.set(PushTarget.Appointment("b"))
+        settle()
+        assertTrue(navController.currentDestination!!.hasRoute<Screen.LocalAuth>())
+        assertEquals(PushTarget.Appointment("b"), pending.target.value)
+
+        navController.openAfterUnlock(UserRole.PATIENT)
         settle()
         assertEquals("b", openAppointmentId)
         navController.popBackStack()
