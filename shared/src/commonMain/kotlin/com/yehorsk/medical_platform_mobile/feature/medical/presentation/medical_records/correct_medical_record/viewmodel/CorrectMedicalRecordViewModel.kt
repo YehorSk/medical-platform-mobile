@@ -92,10 +92,12 @@ class CorrectMedicalRecordViewModel(
             medicalRecordService
                 .getMedicalRecord(recordId)
                 .onSuccess { record ->
+                    val form = record.toForm()
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            form = record.toForm(),
+                            form = form,
+                            savedForm = form,
                             patientGender = record.patientGender ?: it.patientGender,
                             selectedRegion = record.bodyParts.initialRegion()
                         )
@@ -154,7 +156,7 @@ private fun MedicalRecordDetails.toForm() = CorrectRecordForm(
     bodyParts = bodyParts.toHitRegions()
 )
 
-private fun CorrectRecordForm.toCorrection(reason: String) = MedicalRecordCorrection(
+internal fun CorrectRecordForm.toCorrection(reason: String) = MedicalRecordCorrection(
     title = title,
     type = type,
     diagnosis = diagnosis,

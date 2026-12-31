@@ -24,6 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kizitonwose.calendar.core.now
+import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.rememberDiscardChangesGuard
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultAssistChip
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
@@ -71,12 +72,17 @@ fun MedicalCardScreen(
     onGoBackClicked: () -> Unit,
 ){
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val leave = rememberDiscardChangesGuard(
+        hasUnsavedChanges = uiState.hasUnsavedChanges,
+        isSaving = uiState.isLoading,
+        onLeave = onGoBackClicked
+    )
 
     MedicalCardScreenRoot(
         modifier = modifier,
         onAction = { action ->
             when(action){
-                MedicalCardAction.OnGoBackClicked -> onGoBackClicked()
+                MedicalCardAction.OnGoBackClicked -> leave()
                 else -> viewModel.onAction(action)
             }
         },

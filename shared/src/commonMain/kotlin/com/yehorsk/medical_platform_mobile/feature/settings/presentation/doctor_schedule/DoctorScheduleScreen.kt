@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
+import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.rememberDiscardChangesGuard
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultEmptyState
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.component.SettingsMainHeader
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.doctor_schedule.component.WeeklyScheduleList
@@ -32,12 +33,17 @@ fun DoctorScheduleScreen(
     onGoBackClicked: () -> Unit
 ){
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val leave = rememberDiscardChangesGuard(
+        hasUnsavedChanges = state.hasUnsavedChanges,
+        isSaving = state.isSaving,
+        onLeave = onGoBackClicked
+    )
     DoctorScheduleScreenRoot(
         modifier = modifier,
         state = state,
         onAction = { action ->
             when(action){
-                DoctorScheduleAction.OnGoBackClicked -> onGoBackClicked()
+                DoctorScheduleAction.OnGoBackClicked -> leave()
                 else -> viewModel.onAction(action)
             }
         }

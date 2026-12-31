@@ -17,7 +17,10 @@ data class MedicalCardState(
     val genderError: String = "",
     val showUpdateConfirmation: Boolean = false,
     val medicalCard: MedicalCard? = null
-)
+) {
+    val hasUnsavedChanges: Boolean
+        get() = form != (medicalCard?.toForm() ?: MedicalCardForm())
+}
 
 @Serializable
 data class MedicalCardForm(
@@ -26,4 +29,12 @@ data class MedicalCardForm(
     val insuranceCompany: InsuranceCompany ?= null,
     val insuranceNumber: String = "",
     val dateOfBirth: LocalDate? = null
+)
+
+fun MedicalCard.toForm() = MedicalCardForm(
+    gender = gender.takeIf { it != Gender.UNKNOWN },
+    bloodType = bloodType,
+    insuranceCompany = insuranceProvider,
+    insuranceNumber = insuranceNumber ?: "",
+    dateOfBirth = dateOfBirth
 )

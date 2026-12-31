@@ -765,4 +765,12 @@
     <string name="notification_medical_record_corrected_text">Lekár opravil jeden z vašich zdravotných záznamov.</string>
     <string name="notification_medical_record_entered_in_error">Zdravotný záznam bol zneplatnený</string>
     <string name="notification_medical_record_entered_in_error_text">Lekár označil jeden z vašich zdravotných záznamov ako chybne zadaný.</string>
+    <string name="discard_changes_title">Zahodiť zmeny?</string>
+    <string name="discard_changes_description">Údaje, ktoré ste zadali, sa stratia.</string>
+    <string name="discard_changes_discard">Zahodiť</string>
+    <string name="discard_changes_keep">Upravovať ďalej</string>
+    <string name="leave_while_saving_title">Údaje sa ešte ukladajú</string>
+    <string name="leave_while_saving_description">Údaje sa ešte odosielajú. Ak teraz odídete, nemusia sa uložiť.</string>
+    <string name="leave_while_saving_leave">Odísť</string>
+    <string name="leave_while_saving_stay">Zostať</string>
 </resources>

@@ -118,15 +118,17 @@ class BookAppointmentViewModel(
                     mainLogger.debug("Appointment ${data.data}")
                     originalNote = data.data.note
                     _uiState.update {
+                        val form = it.form.copy(
+                            appointmentId = appointmentId,
+                            doctorId = data.data.doctor?.id ?: it.form.doctorId,
+                            selectedTime = data.data.time.toString(),
+                            selectedDate = data.data.date.toString(),
+                            note = data.data.note
+                        )
                         it.copy(
                             isLoadingAppointment = false,
-                            form = it.form.copy(
-                                appointmentId = appointmentId,
-                                doctorId = data.data.doctor?.id ?: it.form.doctorId,
-                                selectedTime = data.data.time.toString(),
-                                selectedDate = data.data.date.toString(),
-                                note = data.data.note
-                            )
+                            form = form,
+                            savedForm = form
                         )
                     }
                 }

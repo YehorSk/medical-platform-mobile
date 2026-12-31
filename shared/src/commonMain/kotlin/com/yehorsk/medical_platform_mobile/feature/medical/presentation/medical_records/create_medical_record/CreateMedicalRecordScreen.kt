@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.rememberDiscardChangesGuard
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
 import com.yehorsk.medical_platform_mobile.core.util.ObserveAsEvents
 import com.yehorsk.medical_platform_mobile.feature.auth.presentation.login.viewmodel.LoginEvent
@@ -38,13 +39,18 @@ fun CreateMedicalRecordScreen(
     }
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val leave = rememberDiscardChangesGuard(
+        hasUnsavedChanges = state.hasUnsavedChanges,
+        isSaving = state.isSubmitting,
+        onLeave = goBack
+    )
 
     CreateMedicalRecordScreenRoot(
         modifier = modifier,
         state = state,
         onAction = {
             when(it){
-                CreateRecordAction.OnGoBackClicked -> goBack()
+                CreateRecordAction.OnGoBackClicked -> leave()
                 else -> viewModel.onAction(it)
             }
         }

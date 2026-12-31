@@ -10,13 +10,17 @@ data class CorrectRecordState(
     val isLoading: Boolean = true,
     val loadError: UiText? = null,
     val form: CorrectRecordForm? = null,
+    val savedForm: CorrectRecordForm? = null,
     val reason: String = "",
     val patientGender: Gender = Gender.UNKNOWN,
     val showAnatomy: Boolean = false,
     val selectedRegion: BodyRegion = BodyRegion.FRONT,
     val isSubmitting: Boolean = false,
     val showConflictDialog: Boolean = false
-)
+) {
+    val hasUnsavedChanges: Boolean
+        get() = form?.toCorrection(reason) != savedForm?.toCorrection(reason = "")
+}
 
 data class CorrectRecordForm(
     val version: Int,

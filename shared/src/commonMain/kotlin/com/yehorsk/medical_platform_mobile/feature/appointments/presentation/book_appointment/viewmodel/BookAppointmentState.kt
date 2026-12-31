@@ -21,9 +21,13 @@ data class BookAppointmentState(
     val isLoadingTimes: Boolean = false,
     val isConnected: Boolean = false,
     val form: BookingForm = BookingForm(),
+    val savedForm: BookingForm = form,
     val openWeekDays: List<DayScheduleUi> = emptyList(),
     val availableTime: List<String> = emptyList()
-)
+) {
+    val hasUnsavedChanges: Boolean
+        get() = form.copy(doctorId = savedForm.doctorId) != savedForm
+}
 
 @Serializable
 data class BookingForm(

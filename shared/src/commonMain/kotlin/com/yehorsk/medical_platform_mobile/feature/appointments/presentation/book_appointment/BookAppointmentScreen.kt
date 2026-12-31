@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationEventHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.rememberDiscardChangesGuard
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
 import com.yehorsk.medical_platform_mobile.core.ui.components.cards.DefaultContentCard
@@ -68,10 +69,16 @@ fun BookAppointmentScreen(
     )
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val leave = rememberDiscardChangesGuard(
+        hasUnsavedChanges = state.hasUnsavedChanges,
+        isSaving = state.isLoading,
+        handlesBack = false,
+        onLeave = onGoBackClicked
+    )
 
     ObserveAsEvents(viewModel.events){ event ->
         when(event){
-            is BookAppointmentEvent.NavigateBack -> onGoBackClicked()
+            is BookAppointmentEvent.NavigateBack -> leave()
             is BookAppointmentEvent.Success -> goToAppointmentsScreen()
         }
     }

@@ -23,7 +23,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -33,6 +35,8 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
+import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.LeaveGuard
+import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.LocalLeaveGuard
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.AutoResizedText
 import com.yehorsk.medical_platform_mobile.navigation.Graph
 import com.yehorsk.medical_platform_mobile.navigation.navigateToTab
@@ -57,6 +61,7 @@ fun MainScaffold(
         BottomBarScreen.Profile,
     ).filter { userRole in it.userRoles }
 
+    val leaveGuard = remember { LeaveGuard() }
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val showNavigation = screens.map { it.screen::class }.any{ route ->
@@ -89,7 +94,9 @@ fun MainScaffold(
                         selected = isSelected,
                         onClick = {
                             if(!isSelected){
-                                navController.navigateToTab(screen.screen, keepState = showNavigation)
+                                leaveGuard.leave {
+                                    navController.navigateToTab(screen.screen, keepState = showNavigation)
+                                }
                             }
                         },
                         icon = {
@@ -143,7 +150,9 @@ fun MainScaffold(
                         .padding(contentPadding)
                         .consumeWindowInsets(barInsets)
                         .windowInsetsPadding(WindowInsets.safeDrawing)
-                ) { screenContent() }
+                ) {
+                    CompositionLocalProvider(LocalLeaveGuard provides leaveGuard) { screenContent() }
+                }
             }
         }
     }

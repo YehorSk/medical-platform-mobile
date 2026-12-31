@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.medical
 
+import androidx.compose.ui.graphics.Path
 import androidx.lifecycle.SavedStateHandle
 import com.yehorsk.medical_platform_mobile.feature.medical.data.service.MedicalRecordServiceImpl
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.BodyPart
@@ -115,6 +116,25 @@ class CorrectMedicalRecordViewModelTest {
         assertEquals("Changed elsewhere", state.form?.title)
         assertEquals("Typo", state.reason)
         assertFalse(state.showConflictDialog)
+    }
+
+    @Test
+    fun onlyRealChangesAreUnsaved() = withForm {
+        assertFalse(uiState.value.hasUnsavedChanges)
+        val part = uiState.value.form!!.bodyParts.first()
+        val samePartDrawnAgain = part.copy(path = Path())
+        onAction(CorrectRecordAction.OnBodyPartSelected(part))
+        assertTrue(uiState.value.hasUnsavedChanges)
+        onAction(CorrectRecordAction.OnBodyPartSelected(samePartDrawnAgain))
+        assertFalse(uiState.value.hasUnsavedChanges)
+
+        onAction(CorrectRecordAction.OnReasonChanged("Typo"))
+        assertTrue(uiState.value.hasUnsavedChanges)
+        onAction(CorrectRecordAction.OnReasonChanged(""))
+        onAction(CorrectRecordAction.OnTitleChanged("Right knee"))
+        assertTrue(uiState.value.hasUnsavedChanges)
+        onAction(CorrectRecordAction.OnTitleChanged("Left knee"))
+        assertFalse(uiState.value.hasUnsavedChanges)
     }
 
     @Test

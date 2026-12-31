@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
 import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.DestructiveConfirmationDialog
+import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.rememberDiscardChangesGuard
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.DefaultTwoPaneLayout
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultErrorState
@@ -56,6 +57,11 @@ fun CorrectMedicalRecordScreen(
     onRecordCorrected: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val leave = rememberDiscardChangesGuard(
+        hasUnsavedChanges = state.hasUnsavedChanges,
+        isSaving = state.isSubmitting,
+        onLeave = onGoBackClicked
+    )
 
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
@@ -68,7 +74,7 @@ fun CorrectMedicalRecordScreen(
         state = state,
         onAction = { action ->
             when (action) {
-                CorrectRecordAction.OnGoBackClicked -> onGoBackClicked()
+                CorrectRecordAction.OnGoBackClicked -> leave()
                 else -> viewModel.onAction(action)
             }
         }

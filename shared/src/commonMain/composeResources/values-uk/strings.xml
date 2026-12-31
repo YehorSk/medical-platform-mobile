@@ -765,4 +765,12 @@
     <string name="notification_medical_record_corrected_text">Лікар виправив один із ваших медичних записів.</string>
     <string name="notification_medical_record_entered_in_error">Медичний запис відкликано</string>
     <string name="notification_medical_record_entered_in_error_text">Лікар позначив один із ваших медичних записів як помилковий.</string>
+    <string name="discard_changes_title">Вийти без збереження?</string>
+    <string name="discard_changes_description">Введені дані буде втрачено.</string>
+    <string name="discard_changes_discard">Вийти</string>
+    <string name="discard_changes_keep">Залишитися</string>
+    <string name="leave_while_saving_title">Дані ще зберігаються</string>
+    <string name="leave_while_saving_description">Дані ще надсилаються. Якщо вийти зараз, вони можуть не зберегтися.</string>
+    <string name="leave_while_saving_leave">Вийти</string>
+    <string name="leave_while_saving_stay">Залишитися</string>
 </resources>

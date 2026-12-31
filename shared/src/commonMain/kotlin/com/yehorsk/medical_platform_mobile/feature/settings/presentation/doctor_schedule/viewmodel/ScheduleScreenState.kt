@@ -13,8 +13,11 @@ data class DoctorScheduleUiState(
     val loadError: UiText? = null,
     val isSaving: Boolean = false,
 ) {
+    val hasUnsavedChanges: Boolean
+        get() = schedule != savedSchedule
+
     val canSave: Boolean
-        get() = !isSaving && schedule != savedSchedule && schedule.all { it.error == null }
+        get() = !isSaving && hasUnsavedChanges && schedule.all { it.error == null }
 }
 
 enum class DayScheduleError {

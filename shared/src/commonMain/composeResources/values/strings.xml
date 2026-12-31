@@ -765,4 +765,12 @@
     <string name="notification_medical_record_corrected_text">A doctor corrected one of your medical records.</string>
     <string name="notification_medical_record_entered_in_error">Medical record withdrawn</string>
     <string name="notification_medical_record_entered_in_error_text">A doctor marked one of your medical records as entered in error.</string>
+    <string name="discard_changes_title">Discard changes?</string>
+    <string name="discard_changes_description">What you entered will be lost.</string>
+    <string name="discard_changes_discard">Discard</string>
+    <string name="discard_changes_keep">Keep editing</string>
+    <string name="leave_while_saving_title">Still saving</string>
+    <string name="leave_while_saving_description">Your data is still being sent. If you leave now, it may not be saved.</string>
+    <string name="leave_while_saving_leave">Leave</string>
+    <string name="leave_while_saving_stay">Stay</string>
 </resources>

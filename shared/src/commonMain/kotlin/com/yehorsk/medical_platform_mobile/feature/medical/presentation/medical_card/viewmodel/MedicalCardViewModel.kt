@@ -9,7 +9,6 @@ import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
 import com.yehorsk.medical_platform_mobile.core.util.onSuccess
-import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Gender
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.service.MedicalCardService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -140,13 +139,7 @@ class MedicalCardViewModel(
                         state.copy(
                             medicalCard = card,
                             isLoading = false,
-                            form = state.form.copy(
-                                gender = card.gender.takeIf { it != Gender.UNKNOWN },
-                                bloodType = card.bloodType,
-                                insuranceCompany = card.insuranceProvider,
-                                insuranceNumber = card.insuranceNumber ?: "",
-                                dateOfBirth = card.dateOfBirth,
-                            )
+                            form = card.toForm()
                         )
                     }
                 }
@@ -194,13 +187,7 @@ class MedicalCardViewModel(
                             medicalCard = card,
                             showUpdateConfirmation = false,
                             isLoading = false,
-                            form = state.form.copy(
-                                gender = card.gender.takeIf { it != Gender.UNKNOWN },
-                                bloodType = card.bloodType,
-                                insuranceCompany = card.insuranceProvider,
-                                insuranceNumber = card.insuranceNumber ?: "",
-                                dateOfBirth = card.dateOfBirth
-                            )
+                            form = card.toForm()
                         )
                     }
                 }

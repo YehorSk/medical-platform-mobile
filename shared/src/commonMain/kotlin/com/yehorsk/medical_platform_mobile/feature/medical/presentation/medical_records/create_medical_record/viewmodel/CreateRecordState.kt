@@ -20,6 +20,9 @@ data class CreateRecordScreenState(
     val canAddMore: Boolean get() = files.size < maxFiles && !isSubmitting
     val canSubmit: Boolean get() = !isSubmitting && !isLoading && form.appointmentId.isNotBlank()
 
+    val hasUnsavedChanges: Boolean
+        get() = files.isNotEmpty() || form.copy(patientId = "", appointmentId = "") != CreateRecordForm()
+
     companion object {
         const val MAX_FILES = 10
         const val MAX_FILE_BYTES = 20L * 1024 * 1024

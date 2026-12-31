@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yehorsk.medical_platform_mobile.core.domain.model.User
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
 import com.yehorsk.medical_platform_mobile.core.ui.components.cards.DefaultContentCard
+import com.yehorsk.medical_platform_mobile.core.ui.components.dialogs.rememberDiscardChangesGuard
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultDropdownTextField
 import com.yehorsk.medical_platform_mobile.core.ui.components.textfields.DefaultTextField
@@ -71,6 +72,11 @@ fun ProfileScreen(
     onGoBackClicked: () -> Unit
 ){
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val leave = rememberDiscardChangesGuard(
+        hasUnsavedChanges = state.hasUnsavedChanges,
+        isSaving = state.isLoading,
+        onLeave = onGoBackClicked
+    )
 
     LaunchedEffect(state.isDoctor) {
         if (state.isDoctor) {
@@ -84,7 +90,7 @@ fun ProfileScreen(
         onAction = { action ->
             when(action){
                 is SettingsAction.OnGoBackClicked -> {
-                    onGoBackClicked()
+                    leave()
                 }
                 else -> viewModel.onAction(action)
             }
