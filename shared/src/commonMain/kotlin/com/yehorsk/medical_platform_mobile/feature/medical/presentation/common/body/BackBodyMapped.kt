@@ -5,7 +5,7 @@ import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.BodyHit
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.BodyPart
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.BodyRegion
 
-private fun createRightHandPath(): Path{
+private fun createLeftHandPath(): Path{
     return Path().apply {
         moveTo(69f, 612f)
         cubicTo(73.3f, 601.1f, 78.5f, 584.5f, 84f, 568f)
@@ -45,7 +45,7 @@ private fun createRightHandPath(): Path{
     }
 }
 
-private fun createLeftHandPath(): Path{
+private fun createRightHandPath(): Path{
     return Path().apply {
         moveTo(526.5f, 612.5f)
         cubicTo(522.2f, 601.6f, 517f, 585f, 511.5f, 568.5f)
@@ -85,7 +85,7 @@ private fun createLeftHandPath(): Path{
     }
 }
 
-private fun createLeftWristPath(): Path{
+private fun createRightWristPath(): Path{
     return Path().apply {
         moveTo(504f, 518.5f)
         lineTo(540f, 502f)
@@ -96,7 +96,7 @@ private fun createLeftWristPath(): Path{
     }
 }
 
-private fun createRightWristPath(): Path{
+private fun createLeftWristPath(): Path{
     return Path().apply {
         moveTo(91f, 519.5f)
         lineTo(55f, 503f)
@@ -107,7 +107,7 @@ private fun createRightWristPath(): Path{
     }
 }
 
-private fun createLeftForearmPath(): Path{
+private fun createRightForearmPath(): Path{
     return Path().apply {
         moveTo(504f, 518f)
         cubicTo(514f, 515f, 533.2f, 505.2f, 540.5f, 502f)
@@ -123,7 +123,7 @@ private fun createLeftForearmPath(): Path{
     }
 }
 
-private fun createRightForearmPath(): Path{
+private fun createLeftForearmPath(): Path{
     return Path().apply {
         moveTo(91.5f, 519f)
         cubicTo(81.5f, 516f, 62.3f, 506.2f, 55f, 503f)
@@ -139,7 +139,7 @@ private fun createRightForearmPath(): Path{
     }
 }
 
-private fun createLeftElbowPath(): Path{
+private fun createRightElbowPath(): Path{
     return Path().apply {
         moveTo(507.5f, 385.5f)
         cubicTo(503.3f, 374.8f, 500.4f, 369.3f, 494.5f, 360f)
@@ -150,7 +150,7 @@ private fun createLeftElbowPath(): Path{
     }
 }
 
-private fun createRightElbowPath(): Path{
+private fun createLeftElbowPath(): Path{
     return Path().apply {
         moveTo(88f, 385.5f)
         cubicTo(92.2f, 374.8f, 95.1f, 369.3f, 101f, 360f)
@@ -161,7 +161,7 @@ private fun createRightElbowPath(): Path{
     }
 }
 
-private fun createLeftArmPath(): Path{
+private fun createRightArmPath(): Path{
     return Path().apply {
         moveTo(438.5f, 384f)
         cubicTo(451.5f, 382.5f, 484f, 368.5f, 495.5f, 359.5f)
@@ -177,7 +177,7 @@ private fun createLeftArmPath(): Path{
     }
 }
 
-private fun createRightArmPath(): Path{
+private fun createLeftArmPath(): Path{
     return Path().apply {
         moveTo(158f, 384f)
         cubicTo(145f, 382.5f, 112.5f, 368.5f, 101f, 359.5f)
@@ -193,7 +193,7 @@ private fun createRightArmPath(): Path{
     }
 }
 
-private fun createLeftShoulderPath(): Path{
+private fun createRightShoulderPath(): Path{
     return Path().apply {
         moveTo(439f, 247.5f)
         cubicTo(448.5f, 254.5f, 455f, 266f, 462.5f, 277.5f)
@@ -205,7 +205,7 @@ private fun createLeftShoulderPath(): Path{
     }
 }
 
-private fun createRightShoulderPath(): Path{
+private fun createLeftShoulderPath(): Path{
     return Path().apply {
         moveTo(157.5f, 247.5f)
         cubicTo(148f, 254.5f, 141.5f, 266f, 134f, 277.5f)
@@ -317,7 +317,7 @@ private fun createButtocksPath(): Path{
     }
 }
 
-private fun createRightHamstringPath(): Path{
+private fun createLeftHamstringPath(): Path{
     return Path().apply {
         moveTo(204f, 600.5f)
         lineTo(188.5f, 576f)
@@ -333,7 +333,7 @@ private fun createRightHamstringPath(): Path{
     }
 }
 
-private fun createLeftHamstringPath(): Path{
+private fun createRightHamstringPath(): Path{
     return Path().apply {
         moveTo(393f, 600.5f)
         lineTo(408.5f, 576f)
@@ -349,7 +349,7 @@ private fun createLeftHamstringPath(): Path{
     }
 }
 
-private fun createRightKneePath(): Path{
+private fun createLeftKneePath(): Path{
     return Path().apply {
         moveTo(203f, 760.5f)
         cubicTo(203f, 760.5f, 244.4f, 770.3f, 270.5f, 767f)
@@ -362,7 +362,7 @@ private fun createRightKneePath(): Path{
     }
 }
 
-private fun createLeftKneePath(): Path{
+private fun createRightKneePath(): Path{
     return Path().apply {
         moveTo(393.5f, 760f)
         cubicTo(393.5f, 760f, 352.1f, 769.8f, 326f, 766.5f)
@@ -375,7 +375,7 @@ private fun createLeftKneePath(): Path{
     }
 }
 
-private fun createRightCalfPath(): Path{
+private fun createLeftCalfPath(): Path{
     return Path().apply {
         moveTo(258f, 842.5f)
         cubicTo(234.2f, 839.1f, 220.8f, 839f, 197f, 842.5f)
@@ -390,7 +390,7 @@ private fun createRightCalfPath(): Path{
     }
 }
 
-private fun createLeftCalfPath(): Path{
+private fun createRightCalfPath(): Path{
     return Path().apply {
         moveTo(338.5f, 842f)
         cubicTo(362.3f, 838.6f, 375.7f, 838.5f, 399.5f, 842f)
@@ -405,7 +405,7 @@ private fun createLeftCalfPath(): Path{
     }
 }
 
-private fun createRightAnklePath(): Path{
+private fun createLeftAnklePath(): Path{
     return Path().apply {
         moveTo(247.5f, 1049f)
         cubicTo(234.9f, 1051.8f, 226.5f, 1050.8f, 215f, 1049f)
@@ -422,7 +422,7 @@ private fun createRightAnklePath(): Path{
     }
 }
 
-private fun createLeftAnklePath(): Path{
+private fun createRightAnklePath(): Path{
     return Path().apply {
         moveTo(349f, 1048.5f)
         cubicTo(361.6f, 1051.3f, 370f, 1050.3f, 381.5f, 1048.5f)
@@ -439,7 +439,7 @@ private fun createLeftAnklePath(): Path{
     }
 }
 
-private fun createRightSolePath(): Path{
+private fun createLeftSolePath(): Path{
     return Path().apply {
         moveTo(253f, 1119f)
         cubicTo(235.1f, 1110.1f, 225.8f, 1111.4f, 210.5f, 1126f)
@@ -450,7 +450,7 @@ private fun createRightSolePath(): Path{
     }
 }
 
-private fun createLeftSolePath(): Path{
+private fun createRightSolePath(): Path{
     return Path().apply {
         moveTo(343.5f, 1118.5f)
         cubicTo(361.4f, 1109.6f, 370.7f, 1110.9f, 386f, 1125.5f)
@@ -461,7 +461,7 @@ private fun createLeftSolePath(): Path{
     }
 }
 
-private fun createRightFootPath(): Path{
+private fun createLeftFootPath(): Path{
     return Path().apply {
         moveTo(210.5f, 1095f)
         moveTo(210.5f, 1095.5f)
@@ -474,7 +474,7 @@ private fun createRightFootPath(): Path{
     }
 }
 
-private fun createLeftFootPath(): Path{
+private fun createRightFootPath(): Path{
     return Path().apply {
         moveTo(386f, 1094.5f)
         moveTo(386f, 1095f)

@@ -962,7 +962,7 @@ val FemaleBackAnatomy: ImageVector
                 curveTo(381.82f, 960.69f, 378.98f, 965.03f, 375.8f, 969f)
             }
             path(
-                name = "left_hand",
+                name = "right_hand",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1035,7 +1035,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "right_hand",
+                name = "left_hand",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1108,7 +1108,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "left_wrist",
+                name = "right_wrist",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1124,7 +1124,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "right_wrist",
+                name = "left_wrist",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1140,7 +1140,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "left_forearm",
+                name = "right_forearm",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1161,7 +1161,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "right_forearm",
+                name = "left_forearm",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1182,7 +1182,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "left_elbow",
+                name = "right_elbow",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1198,7 +1198,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "right_elbow",
+                name = "left_elbow",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1214,7 +1214,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "left_arm",
+                name = "right_arm",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1237,7 +1237,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "left_shoulder",
+                name = "right_shoulder",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1256,7 +1256,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "right_arm",
+                name = "left_arm",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1279,7 +1279,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "right_shoulder",
+                name = "left_shoulder",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1463,7 +1463,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "right_hamstring",
+                name = "left_hamstring",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1490,7 +1490,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "left_hamstring",
+                name = "right_hamstring",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1517,7 +1517,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "right_knee",
+                name = "left_knee",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1536,7 +1536,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "right_calf",
+                name = "left_calf",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1561,7 +1561,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "right_ankle",
+                name = "left_ankle",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1590,7 +1590,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "right_sole",
+                name = "left_sole",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1606,7 +1606,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "right_foot",
+                name = "left_foot",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1621,7 +1621,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "left_knee",
+                name = "right_knee",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1640,7 +1640,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "left_calf",
+                name = "right_calf",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1665,7 +1665,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "left_ankle",
+                name = "right_ankle",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1694,7 +1694,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "left_sole",
+                name = "right_sole",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round
@@ -1710,7 +1710,7 @@ val FemaleBackAnatomy: ImageVector
                 close()
             }
             path(
-                name = "left_foot",
+                name = "right_foot",
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = 1f,
                 strokeLineJoin = StrokeJoin.Round

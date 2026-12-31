@@ -354,6 +354,8 @@
     <string name="anatomy_tab">Anatómia</string>
     <string name="anatomy_front_view">Spredu</string>
     <string name="anatomy_back_view">Zozadu</string>
+    <string name="anatomy_right_side">Pravá strana</string>
+    <string name="anatomy_left_side">Ľavá strana</string>
 
     <string name="date_time_at_format">%1$s o %2$s</string>
 

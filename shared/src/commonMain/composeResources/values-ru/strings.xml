@@ -354,6 +354,8 @@
     <string name="anatomy_tab">Анатомия</string>
     <string name="anatomy_front_view">Спереди</string>
     <string name="anatomy_back_view">Сзади</string>
+    <string name="anatomy_right_side">Правая сторона</string>
+    <string name="anatomy_left_side">Левая сторона</string>
 
     <string name="date_time_at_format">%1$s в %2$s</string>
 

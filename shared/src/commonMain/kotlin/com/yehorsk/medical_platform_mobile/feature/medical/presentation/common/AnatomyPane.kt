@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.BodyHitRegion
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.BodyRegion
@@ -38,10 +39,14 @@ import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.b
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.body.backBodyRegions
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.body.frontBodyRegions
 import kotlin.collections.forEach
+import medicalplatformmobile.shared.generated.resources.anatomy_left_side
+import medicalplatformmobile.shared.generated.resources.anatomy_right_side
 import medicalplatformmobile.shared.generated.resources.body_region_front_short
 import medicalplatformmobile.shared.generated.resources.body_region_back_short
 import medicalplatformmobile.shared.generated.resources.UiRes
 import org.jetbrains.compose.resources.stringResource
+
+private const val SIDE_LABEL_WIDTH = 0.4f
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -102,6 +107,19 @@ fun AnatomyPane(
                     onBodyPartToggled(hit)
                 }
             )
+            val rightSide = stringResource(UiRes.string.anatomy_right_side)
+            val leftSide = stringResource(UiRes.string.anatomy_left_side)
+            val isFront = selectedRegion == BodyRegion.FRONT
+            SideLabel(
+                text = if (isFront) rightSide else leftSide,
+                textAlign = TextAlign.End,
+                modifier = Modifier.align(Alignment.TopStart)
+            )
+            SideLabel(
+                text = if (isFront) leftSide else rightSide,
+                textAlign = TextAlign.Start,
+                modifier = Modifier.align(Alignment.TopEnd)
+            )
         }
 
         FlowRow(
@@ -138,4 +156,19 @@ fun AnatomyPane(
             }
         }
     }
+}
+
+@Composable
+private fun SideLabel(
+    text: String,
+    textAlign: TextAlign,
+    modifier: Modifier = Modifier
+) {
+    Text(
+        text = text,
+        modifier = modifier.fillMaxWidth(SIDE_LABEL_WIDTH),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = textAlign
+    )
 }

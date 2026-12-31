@@ -7,6 +7,7 @@ import com.yehorsk.medical_platform_mobile.core.data.network.ConnectivityObserve
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Gender
 import com.yehorsk.medical_platform_mobile.feature.medical.data.service.MedicalRecordServiceImpl
 import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.BodyHitRegion
+import com.yehorsk.medical_platform_mobile.feature.medical.domain.models.BodyPart
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.body.FemaleBackAnatomy
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.body.FemaleFrontAnatomy
 import com.yehorsk.medical_platform_mobile.feature.medical.presentation.common.body.backBodyRegions
@@ -62,6 +63,33 @@ class BodyByGenderTest {
     fun femaleBodyHasItsOwnOutlineForEveryPart() {
         assertOwnOutlines(frontBodyRegions, femaleFrontBodyRegions, FemaleFrontAnatomy)
         assertOwnOutlines(backBodyRegions, femaleBackBodyRegions, FemaleBackAnatomy)
+    }
+
+    private fun List<BodyHitRegion>.centerOf(part: BodyPart) = single { it.part == part }.path.getBounds().center.x
+
+    private fun List<BodyHitRegion>.pairedParts(): List<Pair<BodyPart, BodyPart>> =
+        map { it.part }
+            .filter { it.name.startsWith("LEFT_") }
+            .map { left -> left to BodyPart.valueOf(left.name.replace("LEFT_", "RIGHT_")) }
+
+    @Test
+    fun leftPartsAreOnTheRightOfTheFrontView() {
+        for (regions in listOf(frontBodyRegions, femaleFrontBodyRegions)) {
+            assertEquals(11, regions.pairedParts().size)
+            regions.pairedParts().forEach { (left, right) ->
+                assertTrue(regions.centerOf(left) > regions.centerOf(right), "$left")
+            }
+        }
+    }
+
+    @Test
+    fun leftPartsAreOnTheLeftOfTheBackView() {
+        for (regions in listOf(backBodyRegions, femaleBackBodyRegions)) {
+            assertEquals(12, regions.pairedParts().size)
+            regions.pairedParts().forEach { (left, right) ->
+                assertTrue(regions.centerOf(left) < regions.centerOf(right), "$left")
+            }
+        }
     }
 
     @Test
