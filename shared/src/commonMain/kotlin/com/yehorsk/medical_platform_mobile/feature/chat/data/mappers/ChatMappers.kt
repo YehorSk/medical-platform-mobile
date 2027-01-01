@@ -24,7 +24,6 @@ fun ParticipantDto.toDomain(): Participant =
         userId = userId,
         firstName = firstName,
         lastName = lastName,
-        email = email,
         title = title
     )
 

@@ -5,7 +5,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,9 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -60,12 +57,11 @@ import medicalplatformmobile.shared.generated.resources.create_doctor_account
 import medicalplatformmobile.shared.generated.resources.create_patient_account
 import medicalplatformmobile.shared.generated.resources.join_medconnect_today
 import medicalplatformmobile.shared.generated.resources.sign_in
-import medicalplatformmobile.shared.generated.resources.stethoscope_24px
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import com.yehorsk.medical_platform_mobile.core.domain.model.AppLanguage
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultLanguageMenu
+import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultAppLogo
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageAction
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageViewModel
 
@@ -141,18 +137,7 @@ fun RegisterScreenRoot(
                     modifier = Modifier.padding(vertical = 48.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .background(MaterialTheme.colorScheme.primary, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Image(
-                            painter = painterResource(UiRes.drawable.stethoscope_24px),
-                            contentDescription = null,
-                            modifier = Modifier.size(36.dp)
-                        )
-                    }
+                    DefaultAppLogo()
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = stringResource(UiRes.string.create_account),

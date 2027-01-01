@@ -1,6 +1,6 @@
-# MedConnect
+# Likiatra
 
-MedConnect connects patients and doctors: booking appointments, chatting, and keeping medical records in one place. The patient decides which doctors can see their data.
+Likiatra connects patients and doctors: booking appointments, chatting, and keeping medical records in one place. The patient decides which doctors can see their data.
 
 This repository contains the client app for **Android** and **Desktop** (Windows, macOS, Linux), written in Kotlin Multiplatform with Compose Multiplatform. Both apps share almost all of their code, including the UI.
 

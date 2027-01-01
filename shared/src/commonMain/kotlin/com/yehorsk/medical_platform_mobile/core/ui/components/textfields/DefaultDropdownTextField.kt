@@ -92,7 +92,7 @@ fun <T> DefaultDropdownTextField(
                 unfocusedContainerColor = Color(0xFFF5F5F5),
                 focusedContainerColor = Color(0xFFF5F5F5),
                 unfocusedBorderColor = Color.Transparent,
-                focusedBorderColor = Color(0xFF2B5CE6)
+                focusedBorderColor = MaterialTheme.colorScheme.primary
             ),
             singleLine = true
         )

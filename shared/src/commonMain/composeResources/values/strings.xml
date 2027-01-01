@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MedConnect</string>
+    <string name="app_name">Likiatra</string>
     <string name="app_description">Doctor-Patient Healthcare Platform</string>
     <string name="email_input">Email Address</string>
     <string name="email_input_placeholder">Email:</string>
@@ -15,7 +15,7 @@
     <string name="sign_in">Sign In</string>
     <string name="sign_up">Sign Up</string>
     <string name="create_account">Create Account</string>
-    <string name="join_medconnect_today">Join MedConnect Today</string>
+    <string name="join_medconnect_today">Join Likiatra Today</string>
     <string name="create_patient_account">Create Patient Account</string>
     <string name="create_doctor_account">Create Doctor Account</string>
     <string name="first_name">First Name</string>
@@ -168,7 +168,7 @@
     <string name="open_chat_with_doctor">Open Chat</string>
     <string name="book_appointment">Book Appointment</string>
 
-    <string name="account_successfully_created">MedConnect account successfully created!</string>
+    <string name="account_successfully_created">Likiatra account successfully created!</string>
     <string name="verification_email_sent_to_x">We've sent a verification email to %1$s</string>
     <string name="resend_verification_email">Resend verification email</string>
     <string name="resent_verification_email">Successfully resent verification email</string>
@@ -471,7 +471,6 @@
     <string name="chat_connecting">Connecting…</string>
     <string name="chat_role_doctor">Doctor</string>
     <string name="chat_role_patient">Patient</string>
-    <string name="chat_participant_email">Email</string>
     <string name="chat_close">Close</string>
     <string name="chat_doctor_details">Doctor details</string>
     <string name="chat_you_prefix">You: </string>
@@ -587,7 +586,7 @@
     <string name="auth_password_changed">Password changed</string>
     <string name="auth_password_change_failed">Password change failed</string>
     <string name="auth_ip_address">IP: %1$s</string>
-    <string name="auth_device_app">Medical Platform app</string>
+    <string name="auth_device_app">Likiatra app</string>
     <string name="auth_device_browser">%1$s on %2$s</string>
 
     <string name="notifications">Notifications</string>
@@ -684,13 +683,13 @@
     <string name="terms_section_doctors_title">Extra data for doctors</string>
     <string name="terms_section_doctors_body">License number, specialization, workplace or clinic, working schedule, profile description, and approval status (who approved the account and when).</string>
     <string name="terms_dialog_title">Review our Terms of Use</string>
-    <string name="terms_dialog_description">To keep using MedConnect, please accept our Terms of Use. They explain what data we collect and how we protect it.</string>
+    <string name="terms_dialog_description">To keep using Likiatra, please accept our Terms of Use. They explain what data we collect and how we protect it.</string>
     <string name="terms_dialog_accept">Agree</string>
     <string name="terms_dialog_read">Read Terms of Use</string>
     <string name="terms_dialog_later">Not now</string>
 
     <string name="terms_banner_title">Accept our Terms of Use</string>
-    <string name="terms_banner_subtitle">Needed to keep using MedConnect</string>
+    <string name="terms_banner_subtitle">Needed to keep using Likiatra</string>
     <string name="terms_banner_review">Review</string>
 
     <string name="ok_btn">OK</string>

@@ -1,7 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.auth.presentation.email_verification
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -47,13 +45,12 @@ import medicalplatformmobile.shared.generated.resources.email_verified_failed
 import medicalplatformmobile.shared.generated.resources.email_verified_successfully
 import medicalplatformmobile.shared.generated.resources.email_verified_successfully_desc
 import medicalplatformmobile.shared.generated.resources.sign_in
-import medicalplatformmobile.shared.generated.resources.stethoscope_24px
 import medicalplatformmobile.shared.generated.resources.verifying_account
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import com.yehorsk.medical_platform_mobile.core.domain.model.AppLanguage
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultLanguageMenu
+import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultAppLogo
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageAction
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.language.viewmodel.LanguageViewModel
 
@@ -112,18 +109,7 @@ fun EmailVerificationScreenRoot(
                     modifier = Modifier.padding(vertical = 48.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(72.dp)
-                            .background(Color(0xFF4A72F0), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Image(
-                            painter = painterResource(UiRes.drawable.stethoscope_24px),
-                            contentDescription = null,
-                            modifier = Modifier.size(36.dp)
-                        )
-                    }
+                    DefaultAppLogo()
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = stringResource(UiRes.string.app_name),

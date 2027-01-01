@@ -123,7 +123,6 @@ private fun ChatTopBarPreview() {
                 userId = "1",
                 firstName = "John",
                 lastName = "Smith",
-                email = "john@example.com",
                 title = "MUDr."
             ),
             subtitle = "Doctor",

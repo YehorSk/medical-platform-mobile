@@ -25,6 +25,12 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "com.yehorsk.medical_platform_mobile"
             packageVersion = "1.0.0"
+            windows {
+                iconFile.set(project.file("icons/likiatra.ico"))
+            }
+            linux {
+                iconFile.set(project.file("icons/likiatra.png"))
+            }
         }
     }
 }

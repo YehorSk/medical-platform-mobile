@@ -125,7 +125,6 @@ private fun DashChatItemPreview() {
         userId = "2",
         firstName = "Sarah",
         lastName = "Johnson",
-        email = "sarah@example.com",
         title = "Dr."
     )
     AppTheme {
@@ -135,8 +134,7 @@ private fun DashChatItemPreview() {
                 patient = Participant(
                     userId = "1",
                     firstName = "John",
-                    lastName = "Doe",
-                    email = "john@example.com"
+                    lastName = "Doe"
                 ),
                 doctor = doctor,
                 lastMessage = Message(

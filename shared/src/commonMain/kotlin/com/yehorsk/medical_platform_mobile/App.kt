@@ -18,6 +18,7 @@ import com.yehorsk.medical_platform_mobile.core.util.ObserveAsEvents
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
 import com.yehorsk.medical_platform_mobile.core.util.toUiText
+import com.yehorsk.medical_platform_mobile.core.ui.SplashScreen
 import com.yehorsk.medical_platform_mobile.core.ui.permissions.NotificationPermissionEffect
 import com.yehorsk.medical_platform_mobile.core.ui.locale.ProvideAppLanguage
 import com.yehorsk.medical_platform_mobile.navigation.AppLockEffect
@@ -34,7 +35,8 @@ import org.koin.compose.viewmodel.koinViewModel
 @Preview
 fun App(
     viewModel: MainViewModel = koinViewModel(),
-    authEventManager: AuthEventManager = koinInject()
+    authEventManager: AuthEventManager = koinInject(),
+    onReady: () -> Unit = {}
 ) {
 
     val navController = rememberNavController()
@@ -81,36 +83,42 @@ fun App(
         }
     }
 
-    val language = state.language ?: return
+    val language = state.language
+    if (language == null || state.isCheckingAuth) {
+        SplashScreen()
+        return
+    }
+
+    LaunchedEffect(Unit) {
+        onReady()
+    }
 
     ProvideAppLanguage(language = language) {
         AppTheme {
             CompositionLocalProvider(
                 LocalSnackbarHostState provides snackbarHostState
             ) {
-                if(!state.isCheckingAuth){
-                    NavigationRoot(
-                        navController = navController,
-                        isAuthenticated = state.isLoggedIn,
-                        userId = state.userId,
-                        userRole = state.userRole,
-                        unreadMessageCount = state.unreadMessageCount
-                    )
-                    AppLockEffect(
-                        navController = navController,
-                        isLoggedIn = state.isLoggedIn,
-                        userId = state.userId,
-                        userRole = state.userRole
-                    )
-                    PushNavigationEffect(
-                        navController = navController,
-                        isCheckingAuth = state.isCheckingAuth,
-                        isLoggedIn = state.isLoggedIn
-                    )
-                    NotificationPermissionEffect(
-                        isLoggedIn = state.isLoggedIn
-                    )
-                }
+                NavigationRoot(
+                    navController = navController,
+                    isAuthenticated = state.isLoggedIn,
+                    userId = state.userId,
+                    userRole = state.userRole,
+                    unreadMessageCount = state.unreadMessageCount
+                )
+                AppLockEffect(
+                    navController = navController,
+                    isLoggedIn = state.isLoggedIn,
+                    userId = state.userId,
+                    userRole = state.userRole
+                )
+                PushNavigationEffect(
+                    navController = navController,
+                    isCheckingAuth = state.isCheckingAuth,
+                    isLoggedIn = state.isLoggedIn
+                )
+                NotificationPermissionEffect(
+                    isLoggedIn = state.isLoggedIn
+                )
             }
         }
     }

@@ -69,7 +69,7 @@ class OlderChatMessagesTest {
             Message(
                 id = "$chatId-id-${number.toString().padStart(3, '0')}",
                 conversationId = chatId,
-                sender = Participant("d", "Anna", "Nova", "d@test.com", null),
+                sender = Participant("d", "Anna", "Nova"),
                 content = "$chatId-${number.toString().padStart(3, '0')}",
                 createdAt = start + step * number
             )
@@ -103,7 +103,7 @@ class OlderChatMessagesTest {
     }
 
     private fun participant(id: String) =
-        """{"userId":"$id","firstName":"Anna","lastName":"Nova","email":"$id@test.com"}"""
+        """{"userId":"$id","firstName":"Anna","lastName":"Nova"}"""
 
     private fun viewModel(): ChatDetailViewModel {
         val session = InMemorySession(authDto("user", "access", "refresh"))

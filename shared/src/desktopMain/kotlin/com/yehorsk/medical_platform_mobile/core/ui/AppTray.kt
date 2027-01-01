@@ -17,7 +17,7 @@ import com.yehorsk.medical_platform_mobile.core.util.ActiveChatTracker
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.service.ChatConnectionClient
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.app_name
-import medicalplatformmobile.shared.generated.resources.stethoscope_24px
+import medicalplatformmobile.shared.generated.resources.likiatra_logo
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -32,7 +32,7 @@ fun ApplicationScope.AppTray(
     var lastTarget by remember { mutableStateOf<PushTarget?>(null) }
 
     Tray(
-        icon = painterResource(UiRes.drawable.stethoscope_24px),
+        icon = painterResource(UiRes.drawable.likiatra_logo),
         state = trayState,
         tooltip = stringResource(UiRes.string.app_name),
         onAction = {

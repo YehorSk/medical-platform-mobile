@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MedConnect</string>
+    <string name="app_name">Likiatra</string>
     <string name="app_description">Медицинская платформа для врачей и пациентов</string>
     <string name="email_input">Электронная почта</string>
     <string name="email_input_placeholder">Эл. почта:</string>
@@ -15,7 +15,7 @@
     <string name="sign_in">Войти</string>
     <string name="sign_up">Зарегистрироваться</string>
     <string name="create_account">Создать аккаунт</string>
-    <string name="join_medconnect_today">Присоединяйтесь к MedConnect сегодня</string>
+    <string name="join_medconnect_today">Присоединяйтесь к Likiatra сегодня</string>
     <string name="create_patient_account">Создать аккаунт пациента</string>
     <string name="create_doctor_account">Создать аккаунт врача</string>
     <string name="first_name">Имя</string>
@@ -168,7 +168,7 @@
     <string name="open_chat_with_doctor">Открыть чат</string>
     <string name="book_appointment">Записаться на приём</string>
 
-    <string name="account_successfully_created">Аккаунт MedConnect успешно создан!</string>
+    <string name="account_successfully_created">Аккаунт Likiatra успешно создан!</string>
     <string name="verification_email_sent_to_x">Мы отправили письмо для подтверждения на %1$s</string>
     <string name="resend_verification_email">Отправить письмо ещё раз</string>
     <string name="resent_verification_email">Письмо для подтверждения отправлено повторно</string>
@@ -467,7 +467,6 @@
     <string name="chat_connecting">Подключение…</string>
     <string name="chat_role_doctor">Врач</string>
     <string name="chat_role_patient">Пациент</string>
-    <string name="chat_participant_email">Эл. почта</string>
     <string name="chat_close">Закрыть</string>
     <string name="chat_doctor_details">Подробнее о враче</string>
     <string name="chat_you_prefix">Вы: </string>
@@ -587,7 +586,7 @@
     <string name="auth_password_changed">Пароль изменён</string>
     <string name="auth_password_change_failed">Не удалось изменить пароль</string>
     <string name="auth_ip_address">IP: %1$s</string>
-    <string name="auth_device_app">Приложение Medical Platform</string>
+    <string name="auth_device_app">Приложение Likiatra</string>
     <string name="auth_device_browser">%1$s, %2$s</string>
 
     <string name="notifications">Уведомления</string>
@@ -684,13 +683,13 @@
     <string name="terms_section_doctors_title">Дополнительные данные для врачей</string>
     <string name="terms_section_doctors_body">Номер лицензии, специализация, место работы или клиника, рабочее расписание, описание профиля и статус одобрения (кто и когда одобрил аккаунт).</string>
     <string name="terms_dialog_title">Ознакомьтесь с Условиями использования</string>
-    <string name="terms_dialog_description">Чтобы и дальше пользоваться MedConnect, примите Условия использования. Они объясняют, какие данные мы собираем и как их защищаем.</string>
+    <string name="terms_dialog_description">Чтобы и дальше пользоваться Likiatra, примите Условия использования. Они объясняют, какие данные мы собираем и как их защищаем.</string>
     <string name="terms_dialog_accept">Согласен / согласна</string>
     <string name="terms_dialog_read">Читать Условия использования</string>
     <string name="terms_dialog_later">Не сейчас</string>
 
     <string name="terms_banner_title">Примите Условия использования</string>
-    <string name="terms_banner_subtitle">Нужно для дальнейшего использования MedConnect</string>
+    <string name="terms_banner_subtitle">Нужно для дальнейшего использования Likiatra</string>
     <string name="terms_banner_review">Посмотреть</string>
 
     <string name="ok_btn">OK</string>

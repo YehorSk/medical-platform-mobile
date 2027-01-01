@@ -156,7 +156,7 @@ private fun DefaultActivityCardPreview() {
             DefaultActivityCard(
                 icon = painterResource(UiRes.drawable.shield_24px),
                 title = "Signed in",
-                details = listOf("Medical Platform app"),
+                details = listOf("Likiatra app"),
                 timestamp = "17.11.2026, 09:02",
                 onClick = {}
             )

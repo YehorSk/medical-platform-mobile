@@ -79,7 +79,7 @@ class DashboardViewModelTest {
         """{"id":"$id","patient":${participant("p")},"doctor":${participant("d")},"lastMessage":$lastMessage}"""
 
     private fun participant(id: String) =
-        """{"userId":"$id","firstName":"$id","lastName":"N","email":"$id@test.com"}"""
+        """{"userId":"$id","firstName":"$id","lastName":"N"}"""
 
     private val JsonObject.statuses: List<String>
         get() = getValue("statuses").jsonArray.map { it.jsonPrimitive.content }

@@ -28,7 +28,6 @@ data class ExtendedColors(
     val textDisabled: Color,
     val surfaceHigher: Color,
     val surfaceLower: Color,
-    val accentBlue: Color,
 
     // Status colors
     val statusPending: Color,
@@ -50,7 +49,6 @@ val LightExtendedColors = ExtendedColors(
     surfaceHigher = surfaceContainerHighLight,
     surfaceLower = surfaceContainerLowLight,
 
-    accentBlue = primaryLight,
     statusPending = statusPendingLight,
     statusConfirmed = statusConfirmedLight,
     statusRejected = statusRejectedLight,
@@ -69,7 +67,6 @@ val DarkExtendedColors = ExtendedColors(
     surfaceHigher = surfaceContainerHighDark,
     surfaceLower = surfaceContainerLowDark,
 
-    accentBlue = primaryDark,
     statusPending = statusPendingDark,
     statusConfirmed = statusConfirmedDark,
     statusRejected = statusRejectedDark,

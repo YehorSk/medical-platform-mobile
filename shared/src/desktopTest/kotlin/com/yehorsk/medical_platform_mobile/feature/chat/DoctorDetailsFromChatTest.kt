@@ -23,7 +23,7 @@ class DoctorDetailsFromChatTest {
     private var doctorIdJson = "\"doctor-1\""
 
     private fun participant(id: String, name: String) =
-        """{"userId":"$id","firstName":"$name","lastName":"Nova","email":"$name@test.com"}"""
+        """{"userId":"$id","firstName":"$name","lastName":"Nova"}"""
 
     private fun conversation() =
         """{"id":"c","patient":${participant(patientUserId, "Jana")},"doctor":${participant(doctorUserId, "Anna")},"doctorId":$doctorIdJson,"lastMessage":${message()}}"""
@@ -57,7 +57,7 @@ class DoctorDetailsFromChatTest {
 
     private suspend fun AppScene.openDoctor() {
         click("Anna Nova")
-        settleUntil("the dialog") { shows("Anna@test.com") }
+        settleUntil("the dialog") { shows("Close") }
         click("Doctor details")
         settleUntil("the doctor page") { shows("Heart specialist") }
     }
@@ -124,7 +124,7 @@ class DoctorDetailsFromChatTest {
         withAppScene(Graph.Doctor, respond = ::respond) {
             openChat()
             click("Jana Nova")
-            settleUntil("the dialog") { shows("Jana@test.com") }
+            settleUntil("the dialog") { shows("Close") }
             assertFalse(shows("Doctor details"))
         }
     }
@@ -135,7 +135,7 @@ class DoctorDetailsFromChatTest {
         withAppScene(Graph.Patient, respond = ::respond) {
             openChat()
             click("Anna Nova")
-            settleUntil("the dialog") { shows("Anna@test.com") }
+            settleUntil("the dialog") { shows("Close") }
             assertFalse(shows("Doctor details"))
         }
     }

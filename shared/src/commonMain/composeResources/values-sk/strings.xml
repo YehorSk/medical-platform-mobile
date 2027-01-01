@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MedConnect</string>
+    <string name="app_name">Likiatra</string>
     <string name="app_description">Zdravotnícka platforma pre lekárov a pacientov</string>
     <string name="email_input">E-mailová adresa</string>
     <string name="email_input_placeholder">E-mail:</string>
@@ -15,7 +15,7 @@
     <string name="sign_in">Prihlásiť sa</string>
     <string name="sign_up">Zaregistrovať sa</string>
     <string name="create_account">Vytvoriť účet</string>
-    <string name="join_medconnect_today">Pridajte sa k MedConnect ešte dnes</string>
+    <string name="join_medconnect_today">Pridajte sa k Likiatre ešte dnes</string>
     <string name="create_patient_account">Vytvoriť účet pacienta</string>
     <string name="create_doctor_account">Vytvoriť účet lekára</string>
     <string name="first_name">Meno</string>
@@ -168,7 +168,7 @@
     <string name="open_chat_with_doctor">Otvoriť chat</string>
     <string name="book_appointment">Rezervovať termín</string>
 
-    <string name="account_successfully_created">Účet MedConnect bol úspešne vytvorený!</string>
+    <string name="account_successfully_created">Účet Likiatra bol úspešne vytvorený!</string>
     <string name="verification_email_sent_to_x">Overovací e-mail sme poslali na adresu %1$s</string>
     <string name="resend_verification_email">Znova odoslať overovací e-mail</string>
     <string name="resent_verification_email">Overovací e-mail bol znova odoslaný</string>
@@ -467,7 +467,6 @@
     <string name="chat_connecting">Pripája sa…</string>
     <string name="chat_role_doctor">Lekár</string>
     <string name="chat_role_patient">Pacient</string>
-    <string name="chat_participant_email">E-mail</string>
     <string name="chat_close">Zavrieť</string>
     <string name="chat_doctor_details">Podrobnosti o lekárovi</string>
     <string name="chat_you_prefix">Vy:</string>
@@ -587,7 +586,7 @@
     <string name="auth_password_changed">Heslo bolo zmenené</string>
     <string name="auth_password_change_failed">Zmena hesla zlyhala</string>
     <string name="auth_ip_address">IP: %1$s</string>
-    <string name="auth_device_app">Aplikácia Medical Platform</string>
+    <string name="auth_device_app">Aplikácia Likiatra</string>
     <string name="auth_device_browser">%1$s, %2$s</string>
 
     <string name="notifications">Upozornenia</string>
@@ -684,13 +683,13 @@
     <string name="terms_section_doctors_title">Ďalšie údaje pre lekárov</string>
     <string name="terms_section_doctors_body">Číslo licencie, špecializácia, pracovisko alebo klinika, pracovný rozvrh, popis profilu a stav schválenia (kto a kedy účet schválil).</string>
     <string name="terms_dialog_title">Prečítajte si naše Podmienky používania</string>
-    <string name="terms_dialog_description">Ak chcete naďalej používať MedConnect, prijmite naše Podmienky používania. Vysvetľujú, aké údaje zhromažďujeme a ako ich chránime.</string>
+    <string name="terms_dialog_description">Ak chcete naďalej používať Likiatru, prijmite naše Podmienky používania. Vysvetľujú, aké údaje zhromažďujeme a ako ich chránime.</string>
     <string name="terms_dialog_accept">Súhlasím</string>
     <string name="terms_dialog_read">Prečítať Podmienky používania</string>
     <string name="terms_dialog_later">Teraz nie</string>
 
     <string name="terms_banner_title">Prijmite naše Podmienky používania</string>
-    <string name="terms_banner_subtitle">Potrebné na ďalšie používanie MedConnect</string>
+    <string name="terms_banner_subtitle">Potrebné na ďalšie používanie Likiatry</string>
     <string name="terms_banner_review">Zobraziť</string>
 
     <string name="ok_btn">OK</string>

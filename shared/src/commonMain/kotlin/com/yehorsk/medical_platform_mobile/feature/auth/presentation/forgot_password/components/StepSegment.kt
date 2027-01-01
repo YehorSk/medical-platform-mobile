@@ -43,7 +43,7 @@ fun StepIndicator(
             val color by animateColorAsState(
                 targetValue = when {
                     isDone    -> MaterialTheme.colorScheme.outline
-                    isCurrent -> MaterialTheme.colorScheme.secondary
+                    isCurrent -> MaterialTheme.colorScheme.onPrimary
                     else      -> MaterialTheme.colorScheme.outlineVariant
                 },
                 animationSpec = tween(durationMillis = 300),

@@ -24,7 +24,6 @@ import com.yehorsk.medical_platform_mobile.feature.chat.domain.model.Participant
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.chat_close
 import medicalplatformmobile.shared.generated.resources.chat_doctor_details
-import medicalplatformmobile.shared.generated.resources.chat_participant_email
 import org.jetbrains.compose.resources.stringResource
 
 /** Details of the other chat participant, opened from the chat top bar. */
@@ -75,38 +74,16 @@ fun ParticipantDetailsDialog(
                 )
             }
         },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                HorizontalDivider()
-                DetailRow(
-                    label = stringResource(UiRes.string.chat_participant_email),
-                    value = participant.email
-                )
-                if (onDoctorDetailsClick != null) {
+        text = onDoctorDetailsClick?.let { onClick ->
+            {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HorizontalDivider()
                     DefaultButton(
                         text = stringResource(UiRes.string.chat_doctor_details),
-                        onClick = onDoctorDetailsClick
+                        onClick = onClick
                     )
                 }
             }
         }
     )
-}
-
-@Composable
-private fun DetailRow(
-    label: String,
-    value: String
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyLarge
-        )
-    }
 }

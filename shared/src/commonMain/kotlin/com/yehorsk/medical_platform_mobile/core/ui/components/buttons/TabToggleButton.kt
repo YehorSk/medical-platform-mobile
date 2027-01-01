@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -60,14 +61,14 @@ fun TabToggleButton(
                         painter = it,
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
-                        tint = if (selected) Color(0xFF2B5CE6) else Color.Black
+                        tint = if (selected) MaterialTheme.colorScheme.primary else Color.Black
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                 }
                 Text(
                     text = label,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                    color = if (selected) Color(0xFF2B5CE6) else Color.Black
+                    color = if (selected) MaterialTheme.colorScheme.primary else Color.Black
                 )
             }
         }

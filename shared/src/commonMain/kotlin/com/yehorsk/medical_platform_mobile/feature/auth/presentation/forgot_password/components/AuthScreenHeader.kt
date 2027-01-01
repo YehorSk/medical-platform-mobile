@@ -42,7 +42,7 @@ fun ForgotPwdHeader(
             Box(
                 modifier = Modifier
                     .size(72.dp)
-                    .background(Color(0xFF4A72F0), CircleShape),
+                    .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Image(
