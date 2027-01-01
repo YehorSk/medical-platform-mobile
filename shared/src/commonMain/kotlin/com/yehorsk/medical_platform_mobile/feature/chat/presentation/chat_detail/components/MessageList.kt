@@ -15,10 +15,13 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
+import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultPagingFooter
 import com.yehorsk.medical_platform_mobile.feature.chat.presentation.chat_list.model.MessageUi
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.no_messages
@@ -28,13 +31,16 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun MessageList(
     messages: List<MessageUi>,
-    isPaginationLoading: Boolean,
+    isLoading: Boolean,
     listState: LazyListState,
     onMessageRetryClick: (MessageUi.LocalUserMessage) -> Unit,
     modifier: Modifier = Modifier,
-    onMessageDiscardClick: (MessageUi.LocalUserMessage) -> Unit = {}
+    onMessageDiscardClick: (MessageUi.LocalUserMessage) -> Unit = {},
+    hasOlder: Boolean = false,
+    olderLoadState: LoadState = LoadState.NotLoading(false),
+    onLoadOlder: () -> Unit = {}
 ) {
-    if(messages.isEmpty() && !isPaginationLoading) {
+    if(messages.isEmpty() && !isLoading) {
         Box(
             modifier = modifier
                 .padding(vertical = 32.dp),
@@ -66,7 +72,7 @@ fun MessageList(
             }
 
             when {
-                isPaginationLoading -> {
+                isLoading -> {
                     item {
                         Box(
                             modifier = Modifier
@@ -75,6 +81,21 @@ fun MessageList(
                         ) {
                             CircularProgressIndicator()
                         }
+                    }
+                }
+                hasOlder -> {
+                    item {
+                        LaunchedEffect(olderLoadState, messages.size) {
+                            when (olderLoadState) {
+                                is LoadState.NotLoading -> onLoadOlder()
+                                is LoadState.Error -> listState.animateScrollToItem(listState.layoutInfo.totalItemsCount - 1)
+                                is LoadState.Loading -> Unit
+                            }
+                        }
+                        DefaultPagingFooter(
+                            loadState = if (olderLoadState is LoadState.Error) olderLoadState else LoadState.Loading,
+                            onRetry = onLoadOlder
+                        )
                     }
                 }
             }

@@ -20,14 +20,24 @@ class NotificationServiceImpl(
     private val httpClient: HttpClient
 ) : NotificationService {
 
-    override suspend fun getMyNotifications(): Result<List<Notification>, DataError.Remote> {
+    override suspend fun getMyNotifications(page: Int, size: Int): Result<PagedResponseDto<Notification>, DataError.Remote> {
         return httpClient.get<ApiResponseWithData<PagedResponseDto<NotificationDto>>>(
             route = "/notifications",
             queryParams = mapOf(
-                "page" to 0,
-                "size" to FETCH_SIZE
+                "page" to page,
+                "size" to size
             )
-        ).map { response -> response.data.content.mapNotNull { it.toNotificationOrNull() } }
+        ).map { response ->
+            val data = response.data
+            PagedResponseDto(
+                content = data.content.mapNotNull { it.toNotificationOrNull() },
+                page = data.page,
+                size = data.size,
+                hasNext = data.hasNext,
+                totalElements = data.totalElements,
+                totalPages = data.totalPages
+            )
+        }
     }
 
     override suspend fun markRead(id: String): EmptyResult<DataError.Remote> {
@@ -42,9 +52,5 @@ class NotificationServiceImpl(
             route = "/notifications/read-all",
             body = Unit
         ).map { }
-    }
-
-    private companion object {
-        const val FETCH_SIZE = 500
     }
 }

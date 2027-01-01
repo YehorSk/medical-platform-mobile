@@ -1,5 +1,7 @@
 package com.yehorsk.medical_platform_mobile.navigation
 
+import com.yehorsk.medical_platform_mobile.feature.appointments.presentation.appointments_list.viewmodel.AppointmentsListAction
+import com.yehorsk.medical_platform_mobile.feature.appointments.presentation.appointments_list.viewmodel.AppointmentsListViewModel
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.devices.DevicesScreen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -361,10 +363,15 @@ fun NavGraphBuilder.doctorNavGraph(
                 },
             )
         }
-        composable<Screen.MyAppointments> {
+        composable<Screen.MyAppointments> { backStackEntry ->
+            val viewModel: AppointmentsListViewModel = koinViewModel()
+            NavigationResultEffect<Boolean>(backStackEntry, APPOINTMENT_CHANGED_RESULT) {
+                viewModel.onAction(AppointmentsListAction.OnAppointmentChanged)
+            }
             AppointmentsListScreen(
                 modifier = modifier
                     .fillMaxSize(),
+                viewModel = viewModel,
                 onGoBackClicked = {
                     navController.popBackStack()
                 },
@@ -384,6 +391,7 @@ fun NavGraphBuilder.doctorNavGraph(
                 onRescheduleClicked = { doctorId, appointmentId ->
                     navController.navigate(Screen.BookAppointment(doctorId, appointmentId))
                 },
+                onAppointmentChanged = { navController.setResult(APPOINTMENT_CHANGED_RESULT, true) },
                 userRole = UserRole.DOCTOR,
                 onCreateMedicalRecordClicked = { appointmentId ->
                     navController.navigate(Screen.CreateMedicalRecord(appointmentId))

@@ -95,15 +95,19 @@ All versions are in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 
 2. Start the backend by following its README. On first start it creates demo doctors and patients that you can sign in with; their accounts are defined in [`DoctorSeeder.kt`](https://github.com/YehorSk/medical-platform-backend/blob/master/src/main/kotlin/com/yehorsk/medicalplatformbackend/doctor/database/seeder/DoctorSeeder.kt) and [`UserSeeder.kt`](https://github.com/YehorSk/medical-platform-backend/blob/master/src/main/kotlin/com/yehorsk/medicalplatformbackend/auth/database/seeder/UserSeeder.kt).
 
-3. Set the backend address in [`UrlConstants.kt`](shared/src/commonMain/kotlin/com/yehorsk/medical_platform_mobile/core/data/network/UrlConstants.kt):
+3. Set the backend address in `local.properties` in the project folder. Create the file if it doesn't exist; Git ignores it.
 
-   | The app runs on | `HOST` |
+   ```properties
+   server.url=http://localhost:8080
+   ```
+
+   | The app runs on | `server.url` |
    |---|---|
-   | Desktop, same computer as the backend | `localhost:8080` |
-   | Android emulator | `10.0.2.2:8080` |
-   | Android phone on the same network | `<your computer's IP>:8080` |
+   | Desktop, same computer as the backend | `http://localhost:8080` |
+   | Android emulator | `http://10.0.2.2:8080` |
+   | Android phone on the same network | `http://<your computer's IP>:8080` |
 
-   Your computer's IP address works in all three cases.
+   Your computer's IP address works in all three cases. The chat uses the same address. Build the app again after changing it.
 
 4. For Android, register an app with the package name `com.yehorsk.medical_platform_mobile` in the Firebase project the backend uses, and save its `google-services.json` in `androidApp/`. Git ignores this file.
 

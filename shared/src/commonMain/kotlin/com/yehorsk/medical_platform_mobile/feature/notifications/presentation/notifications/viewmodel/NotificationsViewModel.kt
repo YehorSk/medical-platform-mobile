@@ -2,9 +2,13 @@ package com.yehorsk.medical_platform_mobile.feature.notifications.presentation.n
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.LoadState
+import com.yehorsk.medical_platform_mobile.core.util.DataError
+import com.yehorsk.medical_platform_mobile.core.util.DataErrorException
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarController
 import com.yehorsk.medical_platform_mobile.core.util.SnackbarEvent
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
+import com.yehorsk.medical_platform_mobile.core.util.onSuccess
 import com.yehorsk.medical_platform_mobile.feature.notifications.data.mappers.toPushTarget
 import com.yehorsk.medical_platform_mobile.feature.notifications.domain.NotificationRepository
 import com.yehorsk.medical_platform_mobile.feature.notifications.domain.model.Notification
@@ -21,6 +25,8 @@ import kotlinx.coroutines.launch
 class NotificationsViewModel(
     private val notificationRepository: NotificationRepository
 ) : ViewModel() {
+
+    private var nextPage = 1
 
     private val _uiState = MutableStateFlow(NotificationsState())
     val uiState = _uiState.stateIn(
@@ -44,6 +50,7 @@ class NotificationsViewModel(
         when (action) {
             is NotificationsAction.OnNotificationClick -> onNotificationClick(action.notification)
             NotificationsAction.OnMarkAllReadClick -> markAllAsRead()
+            NotificationsAction.OnLoadOlder -> loadOlder()
             NotificationsAction.OnGoBackClicked -> {}
         }
     }
@@ -52,9 +59,28 @@ class NotificationsViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             notificationRepository
-                .refresh()
+                .loadPage(0)
+                .onSuccess { hasOlder -> _uiState.update { it.copy(hasOlder = hasOlder) } }
                 .onFailure { error -> SnackbarController.sendEvent(SnackbarEvent(error = error)) }
             _uiState.update { it.copy(isLoading = false) }
+        }
+    }
+
+    private fun loadOlder() {
+        val state = _uiState.value
+        if (!state.hasOlder || state.olderLoadState is LoadState.Loading) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(olderLoadState = LoadState.Loading) }
+            notificationRepository
+                .loadPage(nextPage)
+                .onSuccess { hasOlder ->
+                    nextPage++
+                    _uiState.update { it.copy(hasOlder = hasOlder, olderLoadState = LoadState.NotLoading(false)) }
+                }
+                .onFailure { error ->
+                    val remoteError = error as? DataError.Remote ?: DataError.Remote.Status.UNKNOWN
+                    _uiState.update { it.copy(olderLoadState = LoadState.Error(DataErrorException(remoteError))) }
+                }
         }
     }
 

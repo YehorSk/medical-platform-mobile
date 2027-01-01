@@ -43,6 +43,7 @@ fun ChatDetailScreen(
     chatId: String?,
     onGoBackClicked: () -> Unit,
     showGoBackButton: Boolean = true,
+    onDoctorDetailsClick: ((String) -> Unit)? = null,
     viewModel: ChatDetailViewModel = koinViewModel()
 ){
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -58,7 +59,8 @@ fun ChatDetailScreen(
         state = shownState,
         onAction = { viewModel.onAction(it) },
         onGoBackClicked = { onGoBackClicked() },
-        showGoBackButton = showGoBackButton
+        showGoBackButton = showGoBackButton,
+        onDoctorDetailsClick = onDoctorDetailsClick
     )
 }
 
@@ -69,6 +71,7 @@ fun ChatDetailScreenRoot(
     onAction: (ChatDetailAction) -> Unit,
     onGoBackClicked: () -> Unit,
     showGoBackButton: Boolean = true,
+    onDoctorDetailsClick: ((String) -> Unit)? = null
 ) {
     val messageListState = rememberLazyListState()
     val scrollState = rememberChatScrollState(
@@ -95,11 +98,19 @@ fun ChatDetailScreenRoot(
     }
     var showParticipantDetails by rememberSaveable { mutableStateOf(false) }
 
+    val doctorId = conversation?.doctorId?.takeIf { isLocalPatient && onDoctorDetailsClick != null }
+
     if (showParticipantDetails && otherParticipant != null) {
         ParticipantDetailsDialog(
             participant = otherParticipant,
             role = otherRole,
-            onDismiss = { showParticipantDetails = false }
+            onDismiss = { showParticipantDetails = false },
+            onDoctorDetailsClick = doctorId?.let { id ->
+                {
+                    showParticipantDetails = false
+                    onDoctorDetailsClick?.invoke(id)
+                }
+            }
         )
     }
 
@@ -129,14 +140,17 @@ fun ChatDetailScreenRoot(
                 MessageList(
                     modifier = Modifier.fillMaxSize(),
                     messages = state.messages,
-                    isPaginationLoading = state.isLoading,
+                    isLoading = state.isLoading,
                     listState = messageListState,
                     onMessageRetryClick = { message ->
                         message.localId?.let { onAction(ChatDetailAction.OnRetryMessageClick(it)) }
                     },
                     onMessageDiscardClick = { message ->
                         message.localId?.let { onAction(ChatDetailAction.OnDiscardMessageClick(it)) }
-                    }
+                    },
+                    hasOlder = state.hasOlder,
+                    olderLoadState = state.olderLoadState,
+                    onLoadOlder = { onAction(ChatDetailAction.OnLoadOlder) }
                 )
                 JumpToLatestButton(
                     scrollState = scrollState,

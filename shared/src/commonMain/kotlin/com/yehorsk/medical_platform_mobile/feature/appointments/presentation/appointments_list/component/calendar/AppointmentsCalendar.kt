@@ -259,6 +259,13 @@ internal fun weekDaysOf(date: LocalDate, firstDayOfWeek: DayOfWeek): List<LocalD
     return (0 until 7).map { start.plus(it, DateTimeUnit.DAY) }
 }
 
+internal fun visibleDays(mode: CalendarMode, date: LocalDate, firstDayOfWeek: DayOfWeek): ClosedRange<LocalDate> =
+    when (mode) {
+        CalendarMode.MONTH -> date.yearMonth().let { it.firstDay..it.lastDay }
+        CalendarMode.WEEK -> weekDaysOf(date, firstDayOfWeek).let { it.first()..it.last() }
+        CalendarMode.DAY -> date..date
+    }
+
 private fun isSamePeriod(mode: CalendarMode, date: LocalDate, today: LocalDate, firstDayOfWeek: DayOfWeek) =
     when (mode) {
         CalendarMode.MONTH -> date.yearMonth() == today.yearMonth()

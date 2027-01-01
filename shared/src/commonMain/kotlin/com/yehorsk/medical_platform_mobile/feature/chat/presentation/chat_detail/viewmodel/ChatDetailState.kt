@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.chat.presentation.chat_detail.viewmodel
 
+import androidx.paging.LoadState
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.model.Conversation
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.model.ConversationBlockReason
 import com.yehorsk.medical_platform_mobile.feature.chat.presentation.chat_list.model.MessageUi
@@ -12,9 +13,8 @@ data class ChatDetailState(
     val messages: List<MessageUi> = emptyList(),
     val error: UiText? = null,
     val canSendMessage: Boolean = false,
-    val isPaginationLoading: Boolean = false,
-    val paginationError: UiText? = null,
-    val endReached: Boolean = false,
+    val hasOlder: Boolean = false,
+    val olderLoadState: LoadState = LoadState.NotLoading(false),
     val message: String = "",
     val localUserId: String? = null,
     val blockReason: ConversationBlockReason? = null,

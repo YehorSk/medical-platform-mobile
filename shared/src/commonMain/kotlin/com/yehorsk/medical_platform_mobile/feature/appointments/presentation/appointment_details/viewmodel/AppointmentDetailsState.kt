@@ -10,4 +10,12 @@ data class AppointmentDetailsState(
     val appointment: Appointment? = null,
     val showBottomSheet: Boolean = false,
     val pendingStatusChange: AppointmentStatus? = null,
-)
+    val hasChanges: Boolean = false,
+) {
+    fun withLoaded(loaded: Appointment) = copy(
+        isLoading = false,
+        isRefreshing = false,
+        appointment = loaded,
+        hasChanges = hasChanges || (appointment != null && appointment != loaded)
+    )
+}

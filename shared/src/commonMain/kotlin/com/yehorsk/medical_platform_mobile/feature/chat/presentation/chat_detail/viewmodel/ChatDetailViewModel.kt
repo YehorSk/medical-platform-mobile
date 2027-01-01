@@ -2,10 +2,12 @@ package com.yehorsk.medical_platform_mobile.feature.chat.presentation.chat_detai
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.LoadState
 import com.yehorsk.medical_platform_mobile.core.data.network.ConnectionState
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
 import com.yehorsk.medical_platform_mobile.core.util.DataError
+import com.yehorsk.medical_platform_mobile.core.util.DataErrorException
 import com.yehorsk.medical_platform_mobile.core.util.onFailure
 import com.yehorsk.medical_platform_mobile.core.util.onSuccess
 import com.yehorsk.medical_platform_mobile.core.util.toUiText
@@ -81,6 +83,7 @@ class ChatDetailViewModel(
     private var conversationJob: Job? = null
     private var connectionJob: Job? = null
     private var messagesJob: Job? = null
+    private var olderMessagesJob: Job? = null
 
     private val blockAndConnection = combine(blockReason, connectionClient.connectionState) { block, connection ->
         block to connection
@@ -145,6 +148,7 @@ class ChatDetailViewModel(
             is ChatDetailAction.OnMessageChange -> _state.update { it.copy(message = action.text) }
             ChatDetailAction.OnSendMessageClick -> sendMessage()
             ChatDetailAction.OnRetryClick -> retry()
+            ChatDetailAction.OnLoadOlder -> loadOlderMessages()
             is ChatDetailAction.OnRetryMessageClick -> connectionClient.retryMessage(action.localId)
             is ChatDetailAction.OnDiscardMessageClick -> connectionClient.discardMessage(action.localId)
         }
@@ -154,6 +158,12 @@ class ChatDetailViewModel(
         conversationJob?.cancel()
         connectionJob?.cancel()
         messagesJob?.cancel()
+        cancelLoadingOlder()
+    }
+
+    private fun cancelLoadingOlder() {
+        olderMessagesJob?.cancel()
+        _state.update { it.copy(olderLoadState = LoadState.NotLoading(false)) }
     }
 
     fun switchChat(chatId: String?) {
@@ -175,7 +185,7 @@ class ChatDetailViewModel(
 
     private fun markConversationAsRead(chatId: String, refreshFirst: Boolean) {
         viewModelScope.launch {
-            if (refreshFirst) notificationRepository.refresh()
+            if (refreshFirst) notificationRepository.refreshNewest()
             notificationRepository
                 .markConversationAsRead(chatId)
                 .onFailure { logger.debug("Mark conversation $chatId as read failed -> $it") }
@@ -247,11 +257,11 @@ class ChatDetailViewModel(
 
         messagesJob?.cancel()
         messagesJob = viewModelScope.launch {
-            conversationService.getConversationMessages(chatId, limit = 50)
+            conversationService.getConversationMessages(chatId, limit = MESSAGES_PAGE_SIZE)
                 .onSuccess { response ->
                     if (_chatId.value != chatId) return@onSuccess
-                    _messages.update { it.mergeWith(response.data) }
-                    _state.update { it.copy(isLoading = false, error = null, endReached = true) }
+                    showNewest(response.data)
+                    _state.update { it.copy(isLoading = false, error = null) }
                 }
                 .onFailure { error ->
                     if (_chatId.value != chatId) return@onFailure
@@ -267,6 +277,49 @@ class ChatDetailViewModel(
                             it.copy(isLoading = false)
                         }
                     }
+                }
+        }
+    }
+
+    private fun showNewest(newest: List<Message>) {
+        val shown = _messages.value
+        val oldest = newest.minWithOrNull(chatOrder)
+        when {
+            oldest == null || newest.size < MESSAGES_PAGE_SIZE -> {
+                _messages.update { it.mergeWith(newest) }
+                _state.update { it.copy(hasOlder = false) }
+            }
+            shown.any { it.id == oldest.id } -> _messages.update { it.mergeWith(newest) }
+            else -> {
+                cancelLoadingOlder()
+                _messages.update { messages -> messages.filter { chatOrder.compare(it, oldest) > 0 }.mergeWith(newest) }
+                _state.update { it.copy(hasOlder = true) }
+            }
+        }
+    }
+
+    private fun loadOlderMessages() {
+        val chatId = _chatId.value ?: return
+        val oldest = _messages.value.lastOrNull() ?: return
+        if (!_state.value.hasOlder || _state.value.olderLoadState is LoadState.Loading) return
+
+        _state.update { it.copy(olderLoadState = LoadState.Loading) }
+        olderMessagesJob = viewModelScope.launch {
+            conversationService.getConversationMessages(chatId, limit = MESSAGES_PAGE_SIZE, before = oldest.id)
+                .onSuccess { response ->
+                    val shownIds = _messages.value.map { it.id }.toSet()
+                    val older = response.data.filter { it.id !in shownIds }
+                    _messages.update { it.mergeWith(older) }
+                    _state.update {
+                        it.copy(
+                            hasOlder = older.isNotEmpty() && response.data.size >= MESSAGES_PAGE_SIZE,
+                            olderLoadState = LoadState.NotLoading(false)
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    logger.debug("REST older messages failed -> $error")
+                    _state.update { it.copy(olderLoadState = LoadState.Error(DataErrorException(error))) }
                 }
         }
     }
@@ -295,7 +348,7 @@ class ChatDetailViewModel(
     private fun List<Message>.mergeWith(incoming: List<Message>): List<Message> =
         (incoming + this)
             .distinctBy { it.id }
-            .sortedByDescending { it.createdAt }
+            .sortedWith(chatOrder.reversed())
 
     private fun observeConnectionAndLoadMessages(chatId: String) {
         loadMessages(chatId)
@@ -318,5 +371,7 @@ class ChatDetailViewModel(
 
     private companion object {
         const val MAX_MESSAGE_LENGTH = 255
+        const val MESSAGES_PAGE_SIZE = 50
+        val chatOrder = compareBy<Message>({ it.createdAt }, { it.id })
     }
 }

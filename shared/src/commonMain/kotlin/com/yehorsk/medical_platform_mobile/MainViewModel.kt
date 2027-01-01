@@ -72,7 +72,7 @@ class MainViewModel(
 
         connectionClient.chatMessages
             .filter { it.sender.userId != _uiState.value.userId }
-            .onEach { notificationRepository.refresh() }
+            .onEach { notificationRepository.refreshNewest() }
             .launchIn(viewModelScope)
     }
 

@@ -32,6 +32,15 @@ interface NotificationDao {
     @Query("DELETE FROM notifications")
     suspend fun deleteAll()
 
+    @Query("DELETE FROM notifications WHERE createdAt > :createdAt")
+    suspend fun deleteNewerThan(createdAt: Long)
+
+    @Transaction
+    suspend fun replaceNewest(notifications: List<NotificationEntity>) {
+        notifications.minOfOrNull { it.createdAt }?.let { deleteNewerThan(it) }
+        upsertAll(notifications)
+    }
+
     @Transaction
     suspend fun replaceAll(notifications: List<NotificationEntity>) {
         deleteAll()

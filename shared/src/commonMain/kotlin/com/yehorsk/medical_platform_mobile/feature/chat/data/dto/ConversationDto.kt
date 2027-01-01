@@ -7,6 +7,7 @@ data class ConversationDto(
     val id: String,
     val patient: ParticipantDto,
     val doctor: ParticipantDto,
+    val doctorId: String? = null,
     val lastMessageAt: String? = null,
     val lastMessage: MessageDto? = null,
     val active: Boolean = true

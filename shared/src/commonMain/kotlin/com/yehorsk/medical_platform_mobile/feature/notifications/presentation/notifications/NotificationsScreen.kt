@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Badge
@@ -14,16 +15,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
 import com.yehorsk.medical_platform_mobile.core.domain.push.PushTarget
 import com.yehorsk.medical_platform_mobile.core.ui.components.cards.DefaultActivityCard
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultEmptyState
+import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultPagingFooter
 import com.yehorsk.medical_platform_mobile.core.util.ObserveAsEvents
 import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
 import com.yehorsk.medical_platform_mobile.feature.notifications.domain.model.Notification
@@ -123,6 +127,17 @@ fun NotificationsScreenRoot(
                                 }
                             }
                         )
+                    }
+                    if (state.hasOlder) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            LaunchedEffect(state.olderLoadState) {
+                                if (state.olderLoadState is LoadState.NotLoading) onAction(NotificationsAction.OnLoadOlder)
+                            }
+                            DefaultPagingFooter(
+                                loadState = state.olderLoadState,
+                                onRetry = { onAction(NotificationsAction.OnLoadOlder) }
+                            )
+                        }
                     }
                 }
             }

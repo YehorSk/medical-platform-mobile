@@ -469,6 +469,7 @@
     <string name="chat_role_patient">Pacient</string>
     <string name="chat_participant_email">E-mail</string>
     <string name="chat_close">Zavrieť</string>
+    <string name="chat_doctor_details">Podrobnosti o lekárovi</string>
     <string name="chat_you_prefix">Vy:</string>
     <string name="chat_select_conversation">Vyberte konverzáciu a začnite písať</string>
 

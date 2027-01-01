@@ -8,7 +8,7 @@ data class AppointmentsFilter(
     val from: LocalDate? = null,
     val to: LocalDate? = null,
     val upcoming: Boolean = false,
-    val sortDirection: SortDirection = SortDirection.ASC
+    val sortDirection: SortDirection = SortDirection.DESC
 ) {
     val isActive: Boolean
         get() = statuses.isNotEmpty() || from != null || to != null || upcoming

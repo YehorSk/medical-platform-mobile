@@ -1,6 +1,7 @@
 package com.yehorsk.medical_platform_mobile.feature.appointments.presentation.appointments_list.viewmodel
 
 import com.yehorsk.medical_platform_mobile.core.domain.model.DaySchedule
+import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Appointment
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.AppointmentsFilter
 import kotlinx.datetime.LocalDate
@@ -9,7 +10,8 @@ import kotlinx.datetime.todayIn
 import kotlin.time.Clock
 
 data class AppointmentsListState(
-    val appointments: List<Appointment> = emptyList(),
+    val calendarAppointments: List<Appointment> = emptyList(),
+    val calendarError: DataError.Remote? = null,
     val isConnected: Boolean = true,
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,

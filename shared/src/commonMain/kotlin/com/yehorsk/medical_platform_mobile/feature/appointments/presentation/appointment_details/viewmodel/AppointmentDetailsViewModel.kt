@@ -86,12 +86,7 @@ class AppointmentDetailsViewModel(
             appointmentService
                 .updateAppointmentStatus(appointmentId, status)
                 .onSuccess { data ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            appointment = data.data
-                        )
-                    }
+                    _uiState.update { it.withLoaded(data.data) }
                 }
                 .onFailure { error ->
                     _uiState.update { it.copy(isLoading = false) }
@@ -132,13 +127,7 @@ class AppointmentDetailsViewModel(
                 .onSuccess { data ->
                     mainLogger.debug("Appointment ${data.data}")
                     hasLoadedOnce = true
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            isRefreshing = false,
-                            appointment = data.data
-                        )
-                    }
+                    _uiState.update { it.withLoaded(data.data) }
                 }
                 .onFailure { error ->
                     _uiState.update {
@@ -159,12 +148,7 @@ class AppointmentDetailsViewModel(
             appointmentService
                 .cancelAppointment(appointmentId)
                 .onSuccess { data ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            appointment = data.data
-                        )
-                    }
+                    _uiState.update { it.withLoaded(data.data) }
                 }
                 .onFailure { error ->
                     _uiState.update {

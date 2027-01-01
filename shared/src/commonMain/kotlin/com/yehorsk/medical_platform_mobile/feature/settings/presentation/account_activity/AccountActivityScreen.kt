@@ -1,30 +1,24 @@
 package com.yehorsk.medical_platform_mobile.feature.settings.presentation.account_activity
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.yehorsk.medical_platform_mobile.core.domain.model.AuditLogOutcome
 import com.yehorsk.medical_platform_mobile.core.ui.components.cards.DefaultActivityCard
 import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.AppTopBar
-import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultEmptyState
+import com.yehorsk.medical_platform_mobile.core.ui.components.layouts.DefaultPagedGrid
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.DefaultOutcomeBadge
 import com.yehorsk.medical_platform_mobile.core.ui.components.other.NoConnectionBanner
 import com.yehorsk.medical_platform_mobile.core.util.currentWindowLayout
@@ -39,6 +33,7 @@ import com.yehorsk.medical_platform_mobile.feature.settings.presentation.account
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.account_activity.viewmodel.AccountActivityViewModel
 import com.yehorsk.medical_platform_mobile.util.toLocalShortDisplay
 import com.yehorsk.theme.AppTheme
+import kotlinx.coroutines.flow.flowOf
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.account_activity
 import medicalplatformmobile.shared.generated.resources.account_activity_empty
@@ -54,10 +49,12 @@ fun AccountActivityScreen(
     onGoBackClicked: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val events = viewModel.events.collectAsLazyPagingItems()
 
     AccountActivityScreenRoot(
         modifier = modifier,
         state = state,
+        events = events,
         onAction = { action ->
             when (action) {
                 AccountActivityAction.OnGoBackClicked -> onGoBackClicked()
@@ -70,6 +67,7 @@ fun AccountActivityScreen(
 fun AccountActivityScreenRoot(
     modifier: Modifier = Modifier,
     state: AccountActivityState,
+    events: LazyPagingItems<AuthEvent>,
     onAction: (AccountActivityAction) -> Unit
 ) {
     val columns = if (currentWindowLayout().isExpanded) 2 else 1
@@ -80,47 +78,31 @@ fun AccountActivityScreenRoot(
             showGoBackButton = true,
             onGoBackClicked = { onAction(AccountActivityAction.OnGoBackClicked) }
         )
-        Box(modifier = Modifier.fillMaxSize()) {
-            when {
-                !state.isConnected -> NoConnectionBanner(modifier = Modifier.fillMaxSize())
-                !state.isLoading && state.events.isEmpty() ->
-                    DefaultEmptyState(stringResource(UiRes.string.account_activity_empty))
-                else -> LazyVerticalGrid(
-                    columns = GridCells.Fixed(columns),
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text(
-                            text = stringResource(UiRes.string.account_activity_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 4.dp)
-                        )
-                    }
-                    items(state.events, key = { it.id }) { event ->
-                        DefaultActivityCard(
-                            icon = event.icon(),
-                            title = event.title(),
-                            details = event.detailLines(),
-                            timestamp = event.createdAt?.toLocalShortDisplay(),
-                            highlighted = event.outcome.isWarning,
-                            badges = { DefaultOutcomeBadge(outcome = event.outcome) }
-                        )
-                    }
+        if (!state.isConnected) {
+            NoConnectionBanner(modifier = Modifier.fillMaxSize())
+        } else {
+            DefaultPagedGrid(
+                items = events,
+                itemId = { it.id },
+                emptyText = stringResource(UiRes.string.account_activity_empty),
+                columns = columns,
+                header = {
+                    Text(
+                        text = stringResource(UiRes.string.account_activity_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
                 }
-            }
-            if (state.isLoading) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+            ) { event ->
+                DefaultActivityCard(
+                    icon = event.icon(),
+                    title = event.title(),
+                    details = event.detailLines(),
+                    timestamp = event.createdAt?.toLocalShortDisplay(),
+                    highlighted = event.outcome.isWarning,
+                    badges = { DefaultOutcomeBadge(outcome = event.outcome) }
+                )
             }
         }
     }
@@ -131,8 +113,9 @@ fun AccountActivityScreenRoot(
 private fun AccountActivityScreenPreview() {
     AppTheme {
         AccountActivityScreenRoot(
-            state = AccountActivityState(
-                events = listOf(
+            state = AccountActivityState(),
+            events = remember {
+                flowOf(PagingData.from(listOf(
                     AuthEvent(
                         id = "1",
                         type = AuthEventType.LOGIN,
@@ -151,8 +134,8 @@ private fun AccountActivityScreenPreview() {
                         userAgent = "okhttp/4.12.0",
                         createdAt = Instant.parse("2026-11-18T08:02:41Z")
                     )
-                )
-            ),
+                )))
+            }.collectAsLazyPagingItems(),
             onAction = {}
         )
     }

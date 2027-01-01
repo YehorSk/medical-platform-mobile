@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -8,6 +9,40 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+}
+
+abstract class GenerateServerUrlTask : DefaultTask() {
+    @get:Input
+    @get:Optional
+    abstract val serverUrl: Property<String>
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val url = serverUrl.orNull?.trim()?.removeSuffix("/")
+        if (url == null || !url.matches(Regex("https?://[A-Za-z0-9.:\\[\\]-]+"))) {
+            throw GradleException(
+                "Set the backend address in local.properties, for example: server.url=http://localhost:8080"
+            )
+        }
+        outputDir.file("ServerUrl.kt").get().asFile.writeText(
+            """
+            package com.yehorsk.medical_platform_mobile.core.data.network
+
+            internal const val SERVER_URL = "$url"
+            """.trimIndent() + "\n"
+        )
+    }
+}
+
+val generateServerUrl by tasks.registering(GenerateServerUrlTask::class) {
+    serverUrl = providers
+        .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+        .asText
+        .map { text -> Properties().apply { load(text.reader()) }.getProperty("server.url").orEmpty() }
+    outputDir = layout.buildDirectory.dir("generated/serverUrl")
 }
 
 kotlin {
@@ -52,6 +87,9 @@ kotlin {
             implementation(libs.firebase.messaging)
 
             implementation(libs.androidx.paging.runtime)
+        }
+        commonMain.configure {
+            kotlin.srcDir(generateServerUrl)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)

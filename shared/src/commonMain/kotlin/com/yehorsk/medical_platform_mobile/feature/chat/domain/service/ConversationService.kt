@@ -12,7 +12,8 @@ interface ConversationService {
 
     suspend fun getConversationMessages(
         conversationId: String,
-        limit: Int = 50
+        limit: Int = 50,
+        before: String? = null
     ): Result<ApiResponseWithData<List<Message>>, DataError.Remote>
 
     suspend fun getConversationById(id: String): Result<ApiResponseWithData<Conversation>, DataError.Remote>

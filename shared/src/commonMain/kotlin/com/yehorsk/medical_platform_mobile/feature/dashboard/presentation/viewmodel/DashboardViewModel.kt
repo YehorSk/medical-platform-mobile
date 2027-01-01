@@ -3,6 +3,7 @@ package com.yehorsk.medical_platform_mobile.feature.dashboard.presentation.viewm
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yehorsk.medical_platform_mobile.core.domain.logging.MainLogger
+import com.yehorsk.medical_platform_mobile.core.domain.model.SortDirection
 import com.yehorsk.medical_platform_mobile.core.domain.model.UserRole
 import com.yehorsk.medical_platform_mobile.core.domain.repository.SessionStorage
 import com.yehorsk.medical_platform_mobile.core.domain.repository.setTermsAccepted
@@ -197,7 +198,8 @@ class DashboardViewModel(
             getAppointments(
                 filter = AppointmentsFilter(
                     upcoming = true,
-                    statuses = setOf(AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED)
+                    statuses = setOf(AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED),
+                    sortDirection = SortDirection.ASC
                 ),
                 size = UPCOMING_APPOINTMENTS_COUNT
             )
@@ -261,7 +263,8 @@ class DashboardViewModel(
                     getAppointments(
                         filter = AppointmentsFilter(
                             statuses = setOf(AppointmentStatus.PENDING),
-                            upcoming = true
+                            upcoming = true,
+                            sortDirection = SortDirection.ASC
                         ),
                         size = APPOINTMENT_REQUESTS_COUNT
                     )
@@ -271,7 +274,8 @@ class DashboardViewModel(
                         filter = AppointmentsFilter(
                             statuses = setOf(AppointmentStatus.CONFIRMED),
                             from = today,
-                            to = today
+                            to = today,
+                            sortDirection = SortDirection.ASC
                         ),
                         size = TODAY_APPOINTMENTS_COUNT
                     )
@@ -280,7 +284,8 @@ class DashboardViewModel(
                     getAppointments(
                         filter = AppointmentsFilter(
                             statuses = setOf(AppointmentStatus.CONFIRMED),
-                            from = today.plus(1, DateTimeUnit.DAY)
+                            from = today.plus(1, DateTimeUnit.DAY),
+                            sortDirection = SortDirection.ASC
                         ),
                         size = UPCOMING_APPOINTMENTS_COUNT
                     )

@@ -54,6 +54,7 @@ fun ChatListDetailAdaptiveLayout(
      * which would otherwise show up without the bottom bar.
      */
     onExitChat: (() -> Unit)? = null,
+    onDoctorDetailsClick: ((String) -> Unit)? = null,
     chatListDetailViewModel: ChatListDetailViewModel = koinViewModel()
 ) {
     val sharedState by chatListDetailViewModel.state.collectAsStateWithLifecycle()
@@ -154,7 +155,8 @@ fun ChatListDetailAdaptiveLayout(
                         modifier = Modifier.fillMaxSize(),
                         chatId = chatId,
                         showGoBackButton = !isListVisible,
-                        onGoBackClicked = { goBackFromChat() }
+                        onGoBackClicked = { goBackFromChat() },
+                        onDoctorDetailsClick = onDoctorDetailsClick
                     )
                 }
             }

@@ -34,11 +34,15 @@ class ConversationServiceImpl(
 
     override suspend fun getConversationMessages(
         conversationId: String,
-        limit: Int
+        limit: Int,
+        before: String?
     ): Result<ApiResponseWithData<List<Message>>, DataError.Remote> {
         return httpClient.get<ApiResponseWithData<List<MessageDto>>>(
             route = "/conversations/$conversationId/messages",
-            queryParams = mapOf("pageSize" to limit)
+            queryParams = buildMap {
+                put("pageSize", limit)
+                before?.let { put("before", it) }
+            }
         ).map { response ->
             ApiResponseWithData(
                 data = response.data.map { it.toDomain() },

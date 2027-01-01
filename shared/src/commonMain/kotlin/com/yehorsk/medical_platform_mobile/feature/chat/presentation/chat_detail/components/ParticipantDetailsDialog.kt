@@ -19,9 +19,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
 import com.yehorsk.medical_platform_mobile.feature.chat.domain.model.Participant
 import medicalplatformmobile.shared.generated.resources.UiRes
 import medicalplatformmobile.shared.generated.resources.chat_close
+import medicalplatformmobile.shared.generated.resources.chat_doctor_details
 import medicalplatformmobile.shared.generated.resources.chat_participant_email
 import org.jetbrains.compose.resources.stringResource
 
@@ -30,7 +32,8 @@ import org.jetbrains.compose.resources.stringResource
 fun ParticipantDetailsDialog(
     participant: Participant,
     role: String,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onDoctorDetailsClick: (() -> Unit)? = null
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -79,6 +82,12 @@ fun ParticipantDetailsDialog(
                     label = stringResource(UiRes.string.chat_participant_email),
                     value = participant.email
                 )
+                if (onDoctorDetailsClick != null) {
+                    DefaultButton(
+                        text = stringResource(UiRes.string.chat_doctor_details),
+                        onClick = onDoctorDetailsClick
+                    )
+                }
             }
         }
     )

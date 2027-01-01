@@ -58,6 +58,7 @@ class DashboardViewModelTest {
     private val tomorrow = today.plus(1, DateTimeUnit.DAY)
 
     private val filters = CopyOnWriteArrayList<JsonObject>()
+    private val sortOrders = CopyOnWriteArrayList<String?>()
     private val recordRequests = CopyOnWriteArrayList<Request>()
     private var requestsResponse = page(appointment("request", "PENDING", tomorrow), total = 7)
     private var todayResponse = page(appointment("today", "CONFIRMED", today))
@@ -94,6 +95,7 @@ class DashboardViewModelTest {
                 "/appointments/search" -> {
                     val filter = Json.parseToJsonElement(request.bodyText).jsonObject
                     filters += filter
+                    sortOrders += request.url.queryParameter("sort")
                     when {
                         "PENDING" in filter.statuses -> requestsResponse
                         filter.text("to") != null -> todayResponse
@@ -143,6 +145,7 @@ class DashboardViewModelTest {
         assertEquals("upcoming", state.upcomingAppointments.single().id)
         assertNull(state.appointmentsError)
         assertEquals(3, filters.size)
+        assertEquals(setOf<String?>("dateTime,asc"), sortOrders.toSet())
 
         val requests = filters.single { "PENDING" in it.statuses }
         assertEquals(listOf("PENDING"), requests.statuses)
@@ -169,6 +172,7 @@ class DashboardViewModelTest {
 
         assertEquals(setOf("PENDING", "CONFIRMED"), filters.single().statuses.toSet())
         assertTrue(filters.single().upcoming)
+        assertEquals("dateTime,asc", sortOrders.single())
         assertTrue(state.appointmentRequests.isEmpty())
         assertTrue(state.todayAppointments.isEmpty())
     }

@@ -473,6 +473,7 @@
     <string name="chat_role_patient">Patient</string>
     <string name="chat_participant_email">Email</string>
     <string name="chat_close">Close</string>
+    <string name="chat_doctor_details">Doctor details</string>
     <string name="chat_you_prefix">You: </string>
     <string name="chat_select_conversation">Select a conversation to start messaging</string>
 

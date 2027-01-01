@@ -4,7 +4,9 @@ import androidx.sqlite.SQLiteException
 import com.yehorsk.medical_platform_mobile.core.util.DataError
 import com.yehorsk.medical_platform_mobile.core.util.EmptyResult
 import com.yehorsk.medical_platform_mobile.core.util.Result
+import com.yehorsk.medical_platform_mobile.core.util.map
 import com.yehorsk.medical_platform_mobile.feature.notifications.data.local.NotificationDao
+import com.yehorsk.medical_platform_mobile.feature.notifications.data.local.NotificationEntity
 import com.yehorsk.medical_platform_mobile.feature.notifications.data.mappers.toEntity
 import com.yehorsk.medical_platform_mobile.feature.notifications.data.mappers.toNotification
 import com.yehorsk.medical_platform_mobile.feature.notifications.domain.NotificationRepository
@@ -30,12 +32,17 @@ class OfflineFirstNotificationRepository(
     override suspend fun save(notification: Notification): EmptyResult<DataError.Local> =
         safeDbCall { dao.upsertAll(listOf(notification.toEntity())) }
 
-    override suspend fun refresh(): EmptyResult<DataError> {
-        return when (val remote = service.getMyNotifications()) {
-            is Result.Failure -> remote
-            is Result.Success -> safeDbCall { dao.replaceAll(remote.data.map { it.toEntity() }) }
+    override suspend fun refresh(): EmptyResult<DataError> = loadPage(0).map { }
+
+    override suspend fun refreshNewest(): EmptyResult<DataError> =
+        fetchPage(0) { notifications, hasNext ->
+            if (hasNext) dao.replaceNewest(notifications) else dao.replaceAll(notifications)
+        }.map { }
+
+    override suspend fun loadPage(page: Int): Result<Boolean, DataError> =
+        fetchPage(page) { notifications, _ ->
+            if (page == 0) dao.replaceAll(notifications) else dao.upsertAll(notifications)
         }
-    }
 
     override suspend fun markAsRead(id: String): EmptyResult<DataError> {
         return when (val remote = service.markRead(id)) {
@@ -64,6 +71,17 @@ class OfflineFirstNotificationRepository(
         return Result.Success(Unit)
     }
 
+    private suspend fun fetchPage(
+        page: Int,
+        store: suspend (List<NotificationEntity>, hasNext: Boolean) -> Unit
+    ): Result<Boolean, DataError> =
+        when (val remote = service.getMyNotifications(page, PAGE_SIZE)) {
+            is Result.Failure -> remote
+            is Result.Success -> safeDbCall {
+                store(remote.data.content.map { it.toEntity() }, remote.data.hasNext)
+            }.map { remote.data.hasNext }
+        }
+
     private suspend fun safeDbCall(block: suspend () -> Any): EmptyResult<DataError.Local> {
         return try {
             block()
@@ -76,5 +94,9 @@ class OfflineFirstNotificationRepository(
             }
             Result.Failure(error)
         }
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 50
     }
 }

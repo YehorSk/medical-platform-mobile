@@ -469,6 +469,7 @@
     <string name="chat_role_patient">Пациент</string>
     <string name="chat_participant_email">Эл. почта</string>
     <string name="chat_close">Закрыть</string>
+    <string name="chat_doctor_details">Подробнее о враче</string>
     <string name="chat_you_prefix">Вы: </string>
     <string name="chat_select_conversation">Выберите разговор, чтобы начать общение</string>
 

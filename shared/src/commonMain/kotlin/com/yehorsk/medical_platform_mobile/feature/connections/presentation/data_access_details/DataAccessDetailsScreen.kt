@@ -22,14 +22,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.yehorsk.medical_platform_mobile.core.ui.components.buttons.DefaultButton
 import com.yehorsk.medical_platform_mobile.core.ui.components.cards.DefaultContentCard
 import com.yehorsk.medical_platform_mobile.core.ui.components.cards.DefaultInfoCard
@@ -88,12 +93,18 @@ fun DataAccessDetailsScreen(
     onGoBackClicked: () -> Unit,
     onManageAccessClicked: (doctorId: String) -> Unit
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val logs = viewModel.logs.collectAsLazyPagingItems()
+    val loadedLog = logs.itemSnapshotList.items.find { it.id == logId }
+    var log by remember { mutableStateOf(loadedLog) }
+
+    LaunchedEffect(loadedLog) {
+        if (loadedLog != null) log = loadedLog
+    }
 
     DataAccessDetailsScreenRoot(
         modifier = modifier,
-        log = state.logs.find { it.id == logId },
-        isLoading = state.isLoading,
+        log = log ?: loadedLog,
+        isLoading = logs.loadState.refresh is LoadState.Loading,
         onAction = { action ->
             when (action) {
                 DataAccessDetailsAction.OnGoBackClicked -> onGoBackClicked()

@@ -16,6 +16,8 @@ sealed interface AppointmentsListAction {
 
     data object OnRefreshClicked: AppointmentsListAction
 
+    data object OnAppointmentChanged: AppointmentsListAction
+
     data class OnViewModeChanged(val mode: AppointmentsViewMode): AppointmentsListAction
 
     data class OnCalendarModeChanged(val mode: CalendarMode): AppointmentsListAction

@@ -8,6 +8,7 @@ import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 
 internal const val RECORD_CHANGED_RESULT = "recordChanged"
+internal const val APPOINTMENT_CHANGED_RESULT = "appointmentChanged"
 internal const val DELETED_EXPORT_RESULT = "deletedExportId"
 
 internal fun NavController.setResult(key: String, value: Any) {

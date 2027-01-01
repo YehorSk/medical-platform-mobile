@@ -1,5 +1,8 @@
 package com.yehorsk.medical_platform_mobile.navigation
 
+import androidx.navigation.NavDestination.Companion.hasRoute
+import com.yehorsk.medical_platform_mobile.feature.appointments.presentation.appointments_list.viewmodel.AppointmentsListAction
+import com.yehorsk.medical_platform_mobile.feature.appointments.presentation.appointments_list.viewmodel.AppointmentsListViewModel
 import com.yehorsk.medical_platform_mobile.feature.settings.presentation.devices.DevicesScreen
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
@@ -108,10 +111,15 @@ fun NavGraphBuilder.patientNavGraph(
                 role = UserRole.PATIENT
             )
         }
-        composable<Screen.MyAppointments> {
+        composable<Screen.MyAppointments> { backStackEntry ->
+            val viewModel: AppointmentsListViewModel = koinViewModel()
+            NavigationResultEffect<Boolean>(backStackEntry, APPOINTMENT_CHANGED_RESULT) {
+                viewModel.onAction(AppointmentsListAction.OnAppointmentChanged)
+            }
             AppointmentsListScreen(
                 modifier = modifier
                     .fillMaxSize(),
+                viewModel = viewModel,
                 onGoBackClicked = {
                     navController.popBackStack()
                 },
@@ -142,7 +150,8 @@ fun NavGraphBuilder.patientNavGraph(
             ChatListDetailAdaptiveLayout(
                 modifier = modifier,
                 initialChatId = null,
-                onFullScreenDetailChange = onChatFullScreenChange
+                onFullScreenDetailChange = onChatFullScreenChange,
+                onDoctorDetailsClick = { navController.navigateToDoctorFromChat(it) }
             )
         }
         composable<Screen.ChatDetails> { backStackEntry ->
@@ -151,7 +160,8 @@ fun NavGraphBuilder.patientNavGraph(
                 modifier = modifier
                     .fillMaxSize(),
                 initialChatId = args.chatId,
-                onExitChat = { navController.popBackStack() }
+                onExitChat = { navController.popBackStack() },
+                onDoctorDetailsClick = { navController.navigateToDoctorFromChat(it) }
             )
         }
         composable<Screen.Settings> {
@@ -262,7 +272,11 @@ fun NavGraphBuilder.patientNavGraph(
                     navController.navigate(Screen.BookAppointment(doctorId = it.id))
                 },
                 onOpenChatClicked = { conversationId ->
-                    navController.navigate(Screen.ChatDetails(conversationId))
+                    if (navController.isOpenedFromChat()) {
+                        navController.popBackStack()
+                    } else {
+                        navController.navigate(Screen.ChatDetails(conversationId))
+                    }
                 }
             )
         }
@@ -276,6 +290,7 @@ fun NavGraphBuilder.patientNavGraph(
                 onRescheduleClicked = { doctorId, appointmentId ->
                     navController.navigate(Screen.BookAppointment(doctorId, appointmentId))
                 },
+                onAppointmentChanged = { navController.setResult(APPOINTMENT_CHANGED_RESULT, true) },
                 userRole = UserRole.PATIENT,
                 onViewMedicalRecordClicked = { recordId, _ ->
                     navController.navigate(Screen.PatientMedicalRecordDetails(recordId))
@@ -477,3 +492,10 @@ fun NavGraphBuilder.patientNavGraph(
         }
     }
 }
+
+private fun NavController.navigateToDoctorFromChat(doctorId: String) {
+    navigate(Screen.DoctorDetails(doctorId)) { launchSingleTop = true }
+}
+
+private fun NavController.isOpenedFromChat(): Boolean =
+    previousBackStackEntry?.destination?.let { it.hasRoute<Screen.Chat>() || it.hasRoute<Screen.ChatDetails>() } == true

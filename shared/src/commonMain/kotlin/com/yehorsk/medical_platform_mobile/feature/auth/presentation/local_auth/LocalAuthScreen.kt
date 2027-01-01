@@ -94,8 +94,6 @@ fun LocalAuthScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
 
     ObserveAsEvents(viewModel.events) { event ->
-        // Close the keyboard before leaving: otherwise it stays up through the exit
-        // transition, and MainScaffold keeps the nav bar hidden while it is visible
         focusManager.clearFocus()
         keyboardController?.hide()
         when (event) {
@@ -122,8 +120,6 @@ fun LocalAuthScreenRoot(
     onLanguageSelected: (AppLanguage) -> Unit = {},
     windowLayout: WindowLayout = currentWindowLayout()
 ) {
-    // Until we know whether a PIN exists, show no form at all, so a "create PIN"
-    // form can never appear for an account that already has one.
     val authType = state.localAuthType
     if (authType == null) {
         Box(

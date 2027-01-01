@@ -1,5 +1,6 @@
 package com.yehorsk.medical_platform_mobile.feature.appointments.presentation.appointment_details
 
+import androidx.compose.runtime.LaunchedEffect
 import com.yehorsk.medical_platform_mobile.feature.appointments.domain.model.Gender
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -83,9 +84,14 @@ fun AppointmentDetailsScreen(
     onGoBackClicked: () -> Unit,
     onCreateMedicalRecordClicked: (String) -> Unit = {},
     onViewMedicalRecordClicked: (recordId: String, patientGender: Gender) -> Unit,
-    onRescheduleClicked: (String, String) -> Unit
+    onRescheduleClicked: (String, String) -> Unit,
+    onAppointmentChanged: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(state.hasChanges) {
+        if (state.hasChanges) onAppointmentChanged()
+    }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME){
         viewModel.onResume()

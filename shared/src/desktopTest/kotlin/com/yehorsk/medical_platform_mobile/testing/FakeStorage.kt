@@ -31,7 +31,8 @@ class InMemoryNotificationDao : NotificationDao {
         val ids = notifications.map { it.id }
         rows.update { current -> current.filterNot { it.id in ids } + notifications }
     }
-    override fun observeAll(): Flow<List<NotificationEntity>> = rows
+    override fun observeAll(): Flow<List<NotificationEntity>> =
+        rows.map { all -> all.sortedByDescending { it.createdAt } }
     override fun observeUnreadCount(): Flow<Int> = rows.map { all -> all.count { !it.isRead } }
     override fun observeUnreadCountByType(type: String): Flow<Int> =
         rows.map { all -> all.count { !it.isRead && it.type == type } }
@@ -45,6 +46,8 @@ class InMemoryNotificationDao : NotificationDao {
     override suspend fun deleteAll() {
         rows.value = emptyList()
     }
+    override suspend fun deleteNewerThan(createdAt: Long) =
+        rows.update { all -> all.filterNot { it.createdAt > createdAt } }
 }
 
 fun sessionManager(

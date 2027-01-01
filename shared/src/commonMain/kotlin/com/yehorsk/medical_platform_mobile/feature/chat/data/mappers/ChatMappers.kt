@@ -13,6 +13,7 @@ fun ConversationDto.toDomain(): Conversation =
         id = id,
         patient = patient.toDomain(),
         doctor = doctor.toDomain(),
+        doctorId = doctorId,
         lastMessageAt = lastMessageAt?.let(Instant::parse),
         lastMessage = lastMessage?.toDomain(),
         active = active
